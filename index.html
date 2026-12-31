@@ -198,10 +198,9 @@ main{order:1;flex:1 1 0;min-height:0;overflow-y:auto;padding:24px 20px;max-width
    <div class="sec plain" id="tasteSec">
  <div class="chips" id="shelves" style="padding-top:0"></div>
  <div id="shelf-0">
-  <div class="cols">
-   <div><div class="label" style="margin-top:16px">출근 조합 <span id="outfitN"></span></div><div class="slots" id="slots"></div></div>
-   <div><div class="label">갖출 것</div><div id="styleSteps"></div></div>
-  </div>
+  <div class="split" style="align-items:center"><div class="chips" id="clTabs"></div><button class="rb" data-act="clAdd" id="clAddBtn" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><path d="M12 5.5v13M5.5 12h13"/></svg></button></div>
+  <input type="file" id="lookFile" accept="image/*" multiple hidden>
+  <div id="clBody"></div>
  </div>
  <div id="shelf-1" hidden>
   <div class="cols">
@@ -450,6 +449,19 @@ select.field:invalid,select.field option[value=""]{color:var(--mute)}
 .bubble input{width:0;min-width:100%}
 .grad::-webkit-slider-thumb{background:rgba(255,255,255,.42);border:1px solid rgba(255,255,255,.95);box-shadow:0 4px 14px rgba(40,50,80,.22),inset 0 1px 1px rgba(255,255,255,.95),inset 0 -7px 10px rgba(255,255,255,.3)}
 .grad::-moz-range-thumb{background:rgba(255,255,255,.42);border:1px solid rgba(255,255,255,.95);box-shadow:0 4px 14px rgba(40,50,80,.22),inset 0 1px 1px rgba(255,255,255,.95),inset 0 -7px 10px rgba(255,255,255,.3)}
+.sz{display:flex;padding:3px;border-radius:999px;background:var(--fill);margin-top:4px}
+.sz button{flex:1;padding:7px 0;border-radius:999px;font-size:13px;color:var(--mute)}
+.sz button.on{background:var(--acc);color:var(--onacc);box-shadow:0 4px 14px rgba(0,0,0,.08)}
+.hs{display:flex;gap:8px;overflow-x:auto;padding:12px 0}.hs .chip{flex:none}
+.cg{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.cg.two{grid-template-columns:repeat(2,1fr);margin-top:6px}
+.ci{position:relative;aspect-ratio:3/4;border-radius:16px;background:var(--card);border:1px solid var(--cardb);overflow:hidden;display:flex;align-items:flex-end;padding:8px;font-size:12px;text-align:left}
+.ci img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ci span{position:relative;z-index:1;overflow-wrap:anywhere}
+.ci img+span{padding:2px 8px;border-radius:999px;background:color-mix(in srgb,var(--paper) 82%,transparent)}
+.ci img+span:empty{display:none}
+.ci .x{position:absolute;top:2px;right:2px;z-index:2}
+.tt.dn{text-decoration:line-through;color:var(--mute)}
+#clPhotoL.has{color:var(--ink);background:var(--fill);border-radius:999px}
 .grab{width:36px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 10px}
 .fl{display:flex;flex-direction:column;gap:5px;flex:1;min-width:0;font-size:11px;color:var(--mute)}
 .field{min-height:40px;padding:9px 11px}
@@ -480,6 +492,20 @@ select.field:invalid,select.field option[value=""]{color:var(--mute)}
   <div class="line"><label class="fl">날짜<input class="field" type="date" id="evDate"></label><label class="fl">시각<input class="field" type="time" id="evTime"></label></div>
  </form>
 </div></div>
+<div class="modal bottom" id="clSheet" hidden><div class="sheet card" role="dialog" aria-modal="true" aria-label="옷 더하기">
+ <div class="grab"></div>
+ <form id="clForm">
+  <div class="line" style="align-items:flex-end"><label class="fl">이름<input class="field" id="clName" maxlength="30"></label><label class="fl" style="flex:0 0 32%">구분<select class="field" id="clCat"></select></label></div>
+  <div class="line" style="align-items:center"><div class="chips" id="clSe" style="padding:0;flex:1"></div><label class="ib" for="clPhoto" aria-label="사진" title="사진" id="clPhotoL"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="8.5" cy="10" r="1.6"/><path d="m4 17 5-4.5 3.5 3 3-2.5 4.5 4"/></svg></label><input type="file" id="clPhoto" accept="image/*" hidden><button class="ib" aria-label="저장" title="저장"><svg viewBox="0 0 24 24"><path d="M5 4.5h11l3 3v12H5zM8 4.5v5h7v-5M8 19.5v-6h8v6"/></svg></button></div>
+ </form>
+</div></div>
+<div class="modal bottom" id="wsSheet" hidden><div class="sheet card" role="dialog" aria-modal="true" aria-label="구매 희망 더하기">
+ <div class="grab"></div>
+ <form id="wsForm">
+  <div class="line" style="align-items:flex-end"><label class="fl">이름<input class="field" id="wsName" maxlength="40"></label><label class="fl" style="flex:0 0 30%">가격<input class="field" id="wsPrice" inputmode="numeric" style="text-align:right"></label><button class="ib" aria-label="저장" title="저장" style="margin-bottom:5px;width:34px;height:34px"><svg viewBox="0 0 24 24"><path d="M5 4.5h11l3 3v12H5zM8 4.5v5h7v-5M8 19.5v-6h8v6"/></svg></button></div>
+ </form>
+</div></div>
+<div class="modal" id="lookView" hidden><div style="position:relative;max-width:100%;max-height:100%"><img id="lookImg" alt="" style="display:block;max-width:100%;max-height:78vh;border-radius:20px"><button class="rb" data-act="lookDel" aria-label="지우기" style="position:absolute;top:10px;right:10px"><svg viewBox="0 0 24 24"><path d="m7 7 10 10M17 7 7 17"/></svg></button></div></div>
 <div class="modal bottom" id="tdModal" hidden><div class="sheet card" role="dialog" aria-modal="true" aria-label="할 일 더하기">
  <div class="grab"></div>
  <form id="tdForm">
@@ -512,7 +538,7 @@ const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 const moodColor=v=>{const a=hex(PAL[look].mood[0]),b=hex(PAL[look].mood[1]);return 'rgb('+a.map((x,i)=>Math.round(x+(b[i]-x)*v/100)).join(',')+')'};
 
 const seed=()=>({mandal:null,todos:[],events:[],days:{},trips:[0,0,0,0],license:0,outfits:0,style:[0,0,0,0],budgets:[],
- lib:[],travel:[{p:'그리스 · 이탈리아',st:1}],manual:[],weeks:{}});
+ closet:[],looks:[],wish:[],lib:[],travel:[{p:'그리스 · 이탈리아',st:1}],manual:[],weeks:{}});
 let state=seed(), kind='책', shelf=0, selDay=TODAY, weekOff=0, editing=false, mcur=4, medit=false, hsel=null, hoff=0, calOff=0, spOpen=false;
 const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}}};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}};
@@ -686,12 +712,41 @@ function rGoals(){
 }
 
 /* 취향 */
+/* 옷장: 옷(계절·구분별), 닮고 싶은 스타일 사진, 구매 희망 */
+const CLTABS=['옷','스타일','위시'], SEASONS=['봄','여름','가을','겨울'], CATS=['상의','바지','치마','원피스','아우터','악세서리','신발','잡화'];
+let clTab=0, clSeason=[3,3,0,0,0,1,1,1,2,2,2,3][NOW.getMonth()], clCat='상의', clOpen=false, wsOpen=false, clPick=[], clShot='', lookCur=null;
+/* 사진은 용량이 커서 브라우저의 별도 저장 공간(IndexedDB)에 줄여서 넣는다 */
+const IMG={}; let idb=null;
+(()=>{try{const r=indexedDB.open('life2027',1);r.onupgradeneeded=()=>r.result.createObjectStore('img');
+ r.onsuccess=()=>{idb=r.result;try{const c=idb.transaction('img').objectStore('img').openCursor();c.onsuccess=()=>{const u=c.result;if(u){IMG[u.key]=u.value;u.continue()}else if(typeof refresh==='function')refresh()}}catch(e){}}}catch(e){}})();
+const imgPut=(id,v)=>{IMG[id]=v;try{idb&&idb.transaction('img','readwrite').objectStore('img').put(v,id)}catch(e){}};
+const imgDel=id=>{delete IMG[id];try{idb&&idb.transaction('img','readwrite').objectStore('img').delete(id)}catch(e){}};
+const shrink=(file,max)=>new Promise((ok,no)=>{const im=new Image(),u=URL.createObjectURL(file);
+ im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
+  c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.8))};
+ im.onerror=()=>{URL.revokeObjectURL(u);no()};im.src=u});
 function rTaste(){
  $('shelves').innerHTML=SHELVES.map((n,i)=>`<button class="chip ${i===shelf?'on':''}" data-act="shelf" data-i="${i}">${n}</button>`).join('');
  SHELVES.forEach((_,i)=>$('shelf-'+i).hidden=i!==shelf);
- $('outfitN').textContent=state.outfits+' / 10';
- $('slots').innerHTML=Array.from({length:10},(_,i)=>`<button class="slot ${state.outfits>i?'on':''}" data-act="outfit" data-i="${i}" aria-label="조합 ${i+1}">${pad(i+1)}</button>`).join('');
- $('styleSteps').innerHTML=STYLE.map((n,i)=>`<div class="row"><span><span class="small" style="margin-right:12px">${i+1}분기</span>${n}</span><button class="sq ${state.style[i]?'on':''}" data-act="style" data-i="${i}" aria-label="${n}" aria-pressed="${!!state.style[i]}"></button></div>`).join('');
+ $('clTabs').innerHTML=CLTABS.map((n,i)=>`<button class="chip ${i===clTab?'on':''}" data-act="clTab" data-i="${i}">${n}</button>`).join('');
+ $('clAddBtn').setAttribute('aria-label',['옷 더하기','스타일 사진 올리기','구매 희망 더하기'][clTab]);
+ let h='';
+ if(clTab===0){
+  const inS=state.closet.filter(x=>!x.se||!x.se.length||x.se.includes(clSeason)), list=inS.filter(x=>x.cat===clCat);
+  h=`<div class="sz">${SEASONS.map((n,i)=>`<button class="${i===clSeason?'on':''}" data-act="clSeason" data-i="${i}" aria-pressed="${i===clSeason}">${n}</button>`).join('')}</div>`+
+   `<div class="hs">${CATS.map(c=>{const n=inS.filter(x=>x.cat===c).length;return `<button class="chip ${c===clCat?'on':''}" data-act="clCat" data-k="${c}">${c}${n?` <span class="small">${n}</span>`:''}</button>`}).join('')}</div>`+
+   `<div class="cg">${list.map(x=>`<div class="ci">${x.img&&IMG[x.img]?`<img src="${IMG[x.img]}" alt="">`:''}<span>${esc(x.n)}</span><button class="x" data-act="clDel" data-k="${x.id}" aria-label="지우기" title="지우기">${XI}</button></div>`).join('')}</div>`;
+ }else if(clTab===1){
+  h=`<div class="cg two">${state.looks.map(id=>IMG[id]?`<button class="ci" data-act="lookOpen" data-k="${id}" aria-label="스타일 사진 크게 보기"><img src="${IMG[id]}" alt=""></button>`:'').join('')}</div>`;
+ }else{
+  h=state.wish.map(x=>`<div class="trow" style="align-items:center"><button class="ck ${x.d?'on':''}" data-act="wsDone" data-k="${x.id}" aria-pressed="${!!x.d}" aria-label="샀어요" style="margin-top:0"></button><div class="tb"><div class="tt ${x.d?'dn':''}">${esc(x.n)}</div></div><span style="white-space:nowrap">${x.a?won(x.a)+'원':''}<button class="x" data-act="wsDel" data-k="${x.id}" aria-label="지우기" title="지우기">${XI}</button></span></div>`).join('');
+ }
+ $('clBody').innerHTML=h;
+ $('clCat').innerHTML=CATS.map(c=>`<option ${c===clCat?'selected':''}>${c}</option>`).join('');
+ $('clSe').innerHTML=SEASONS.map((n,i)=>`<button type="button" class="chip ${clPick.includes(i)?'on':''}" data-act="clPick" data-i="${i}" aria-pressed="${clPick.includes(i)}">${n}</button>`).join('');
+ $('clPhotoL').classList.toggle('has',!!clShot);
+ for(const [id,on] of [['clSheet',clOpen],['wsSheet',wsOpen],['lookView',!!lookCur]]) if($(id).hidden===on) $(id).hidden=!on;
+ if(lookCur) $('lookImg').src=IMG[lookCur]||'';
  $('libKind').innerHTML=['책','영화'].map(k=>`<button type="button" class="chip ${k===kind?'on':''}" data-act="kind" data-k="${k}">${k}</button>`).join('');
  $('libList').innerHTML=state.lib.map((b,i)=>`<div class="item"><div class="t"><h3>${esc(b.t)}${b.ex?'<span class="ex">예시</span>':''}</h3><span class="star">★ ${b.s.toFixed(1)}</span></div><p>${b.k}${b.r?' · '+esc(b.r):''}<button class="x" data-act="dellib" data-i="${i}" title="지우기">${XI}</button></p></div>`).join('');
  $('tripList').innerHTML=state.travel.map((t,i)=>`<div class="item"><div class="t"><h3>${esc(t.p)}${t.ex?'<span class="ex">예시</span>':''}</h3><button class="chip" data-act="stage" data-i="${i}">${STAGES[t.st]}</button></div><p><button class="x" style="padding-left:0" data-act="deltrip" data-i="${i}" title="지우기">${XI}</button></p></div>`).join('');
@@ -924,6 +979,19 @@ const refresh=()=>{save();route()};
 
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-act]'); if(!b) return;
+ {const a=b.dataset.act,i=+b.dataset.i,k=b.dataset.k;let hit=true;
+  if(a==='clTab') clTab=i;
+  else if(a==='clSeason') clSeason=i;
+  else if(a==='clCat') clCat=k;
+  else if(a==='clAdd'){if(clTab===0){clOpen=true;clPick=[clSeason];clShot='';$('clName').value=''}else if(clTab===1){$('lookFile').click();return}else wsOpen=true}
+  else if(a==='clPick') clPick=clPick.includes(i)?clPick.filter(x=>x!==i):[...clPick,i];
+  else if(a==='clDel'){const n=state.closet.findIndex(x=>x.id===k);if(n>=0){if(state.closet[n].img)imgDel(state.closet[n].img);state.closet.splice(n,1)}}
+  else if(a==='lookOpen') lookCur=k;
+  else if(a==='lookDel'){state.looks=state.looks.filter(x=>x!==lookCur);imgDel(lookCur);lookCur=null}
+  else if(a==='wsDone'){const x=state.wish.find(o=>o.id===k);if(x)x.d=x.d?0:1}
+  else if(a==='wsDel') state.wish=state.wish.filter(o=>o.id!==k);
+  else hit=false;
+  if(hit){refresh();return}}
  const a=b.dataset.act, i=+b.dataset.i, d=day();
  const stepTo=cur=>cur===i+1?i:i+1;
  if(a==='calmode'){flipTo(!sched);return}
@@ -970,6 +1038,20 @@ $('tdForm').addEventListener('submit',e=>{e.preventDefault();
  const t=$('tdText').value.trim(); if(!t) return;
  state.todos.push({id:uid(),t,due:$('tdDate').value||'',d:0});
  $('tdText').value='';tdOpen=false;refresh()});
+$('clForm').addEventListener('submit',e=>{e.preventDefault();
+ const n=$('clName').value.trim(); if(!n&&!clShot) return;
+ const it={id:uid(),n,cat:$('clCat').value,se:clPick.slice().sort()};
+ if(clShot){it.img=uid();imgPut(it.img,clShot)}
+ state.closet.push(it);clCat=it.cat;clOpen=false;clShot='';$('clName').value='';refresh()});
+$('clPhoto').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{clShot=await shrink(f,600)}catch(err){clShot=''}refresh()});
+$('clCat').addEventListener('change',e=>{clCat=e.target.value});
+$('lookFile').addEventListener('change',async e=>{const fs=[...e.target.files];e.target.value='';
+ for(const f of fs){try{const id=uid();imgPut(id,await shrink(f,1100));state.looks.unshift(id)}catch(err){}}refresh()});
+$('wsForm').addEventListener('submit',e=>{e.preventDefault();
+ const n=$('wsName').value.trim(); if(!n) return;
+ state.wish.push({id:uid(),n,a:digits($('wsPrice').value),d:0});$('wsName').value='';$('wsPrice').value='';wsOpen=false;refresh()});
+$('wsPrice').addEventListener('input',money);
+for(const [id,f] of [['clSheet',()=>clOpen=false],['wsSheet',()=>wsOpen=false],['lookView',()=>lookCur=null]]) $(id).addEventListener('click',e=>{if(e.target===$(id)){f();refresh()}});
 $('tdModal').addEventListener('click',e=>{if(e.target===$('tdModal')){tdOpen=false;refresh()}});
 $('evForm').addEventListener('submit',e=>{e.preventDefault();
  const t=$('evText').value.trim(); if(!t) return;
