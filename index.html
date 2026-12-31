@@ -46,7 +46,7 @@ body.t .seg{display:flex}
 body.t main{padding-bottom:100px}
 .seg button{flex:1;position:relative;padding:10px 0;border-radius:999px;font-size:13px;color:var(--mute);transition:color .2s}
 .seg button.on{color:var(--onacc)}
-.seg .thumb{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/4);border-radius:999px;background:var(--acc);transition:transform .28s cubic-bezier(.2,.8,.2,1)}
+.seg .thumb{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/3);border-radius:999px;background:var(--acc);transition:transform .28s cubic-bezier(.2,.8,.2,1)}
 .seg.drag .thumb{transition:none}
 .pop .looks{display:flex;gap:14px;padding:10px 18px 6px;margin-top:6px;border-top:1px solid var(--line)}
 .looks button{font-size:12px;color:var(--mute);border-bottom:1px solid transparent;padding:2px 0}
@@ -175,12 +175,6 @@ main{order:1;flex:1 1 0;min-height:0;overflow-y:auto;padding:24px 20px;max-width
     <div class="counts" id="tdCounts"></div>
     <div id="tdList"></div>
    </div>
-   <div class="sec">
-    <div class="label">저널</div>
-    <div class="moodwrap"><input type="range" class="grad unset" id="moodV" min="0" max="100" value="50" aria-label="기분의 위치"><div class="bubble" id="moodBub" hidden><input id="moodName" placeholder="기분 이름" maxlength="12" aria-label="기분 이름"></div></div>
-    <input class="field" id="weather" placeholder="날씨" maxlength="20" aria-label="날씨" style="margin-bottom:8px">
-    <textarea class="field" id="note" rows="7" maxlength="500" aria-label="일기"></textarea>
-   </div>
    <div class="sec plain">
     <div class="split" style="align-items:center;padding:0 4px"><div><div class="small">오늘 지출</div><b id="spToday" style="font:600 22px/1.3 var(--body)"></b></div><span style="display:flex;gap:8px"><button class="addb" id="budBtn" data-act="goBudget" aria-label="예산 정하기" title="예산 정하기" style="height:46px"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H17v3M4 7.5V17a2.5 2.5 0 0 0 2.5 2.5H20V8H6.5A2.5 2.5 0 0 1 4 7.5zM16.2 13.7h.1"/></svg></button><button class="addb" data-act="spAdd" aria-label="지출 더하기" aria-haspopup="dialog" style="height:46px">+</button></span></div>
     <div class="card pad" style="margin-top:12px">
@@ -193,16 +187,13 @@ main{order:1;flex:1 1 0;min-height:0;overflow-y:auto;padding:24px 20px;max-width
    <div class="sec" id="calSec">
     <div class="label">캘린더</div>
     <button class="modeb" id="calMode" data-act="calmode"></button>
+    <button class="modeb" id="calAdd" data-act="calAdd" aria-haspopup="dialog" style="right:58px"><svg viewBox="0 0 24 24"><path d="M12 5.5v13M5.5 12h13"/></svg></button>
     <div id="calFront">
-    <div class="cdate"><div><div class="num" id="calDay"></div><b id="calMonth"></b><span class="small" id="calYear"></span></div>
-     <div style="text-align:right"><span style="display:inline-flex;gap:2px;margin:0 -8px 6px 0"><button class="ib sm" data-act="calm" data-i="-1" aria-label="이전 달"><svg viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></svg></button><button class="ib sm" data-act="calm" data-i="1" aria-label="다음 달"><svg viewBox="0 0 24 24"><path d="m10 6 6 6-6 6"/></svg></button></span><span class="small" id="calWd"></span></div></div>
+    <div class="cdate"><div><div class="num" id="calDay"></div><b id="calMonth"></b></div>
+     <div style="text-align:right"><span style="display:inline-flex;gap:2px;margin:0 -8px 6px 0"><button class="ib sm" data-act="calm" data-i="-1" aria-label="이전 달"><svg viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></svg></button><button class="ib sm" data-act="calm" data-i="1" aria-label="다음 달"><svg viewBox="0 0 24 24"><path d="m10 6 6 6-6 6"/></svg></button></span></div></div>
     <div class="cal" id="cal"></div>
     <div id="dayView"></div>
-    <div id="schedExtra" hidden>
-     <form id="evForm" class="line" style="margin-top:10px"><input class="field" id="evText" placeholder="일정" maxlength="60" aria-label="일정"><input class="field" type="time" id="evTime" aria-label="시각" style="flex:0 0 122px"><button class="ib" aria-label="저장" title="저장"><svg viewBox="0 0 24 24"><path d="M5 4.5h11l3 3v12H5zM8 4.5v5h7v-5M8 19.5v-6h8v6"/></svg></button></form>
-     <div class="gh" style="margin-top:22px">이번 주</div>
-     <div id="weekView"></div>
-    </div>
+    <div id="weekView"></div>
     </div>
    </div>
   </div>
@@ -449,6 +440,9 @@ select.field:invalid,select.field option[value=""]{color:var(--mute)}
 #budBtn[aria-pressed=true]{border-color:var(--ink)}
 .fl .field{color:var(--ink)}
 .lc:last-child,#lgCats .row:last-child{border-bottom:0}
+.wt th:last-child,.wt td:last-child{text-align:left;white-space:normal}
+.wt{margin-top:14px}.wt td:first-child{white-space:nowrap}.wt tr.dn td{text-decoration:line-through;color:var(--mute)}
+#evForm .ib{width:34px;height:34px}
 .grab{width:36px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 10px}
 .fl{display:flex;flex-direction:column;gap:5px;flex:1;min-width:0;font-size:11px;color:var(--mute)}
 .field{min-height:40px;padding:9px 11px}
@@ -465,6 +459,20 @@ select.field:invalid,select.field option[value=""]{color:var(--mute)}
   <div class="line"><label class="fl">지급처<input class="field" id="spPayee" maxlength="30"></label><label class="fl">내용<input class="field" id="spMemo" maxlength="40"></label></div>
  </form>
  <div id="ocr" aria-live="polite"></div>
+</div></div>
+<div class="modal bottom" id="jnSheet" hidden><div class="sheet card" role="dialog" aria-modal="true" aria-label="저널 쓰기">
+ <div class="grab"></div>
+ <div class="small" id="jnDate" style="margin-bottom:4px"></div>
+ <div class="moodwrap"><input type="range" class="grad unset" id="moodV" min="0" max="100" value="50" aria-label="기분의 위치"><div class="bubble" id="moodBub" hidden><input id="moodName" placeholder="기분 이름" maxlength="12" aria-label="기분 이름"></div></div>
+ <label class="fl" style="margin:14px 0 8px">날씨<input class="field" id="weather" maxlength="20"></label>
+ <textarea class="field" id="note" rows="6" maxlength="500" aria-label="일기"></textarea>
+</div></div>
+<div class="modal bottom" id="evSheet" hidden><div class="sheet card" role="dialog" aria-modal="true" aria-label="일정 더하기">
+ <div class="grab"></div>
+ <form id="evForm">
+  <div class="line" style="align-items:flex-end"><label class="fl" style="flex:0 0 30%">구분<input class="field" id="evCat" maxlength="12" list="evCats"><datalist id="evCats"></datalist></label><label class="fl">내용<input class="field" id="evText" maxlength="60"></label><button class="ib" aria-label="저장" title="저장" style="margin-bottom:5px"><svg viewBox="0 0 24 24"><path d="M5 4.5h11l3 3v12H5zM8 4.5v5h7v-5M8 19.5v-6h8v6"/></svg></button></div>
+  <div class="line"><label class="fl">날짜<input class="field" type="date" id="evDate"></label><label class="fl">시각<input class="field" type="time" id="evTime"></label></div>
+ </form>
 </div></div>
 <div class="modal" id="tdModal" hidden><div class="mcard card" role="dialog" aria-modal="true" aria-label="할 일이나 일정 더하기">
  <form id="tdForm">
@@ -541,10 +549,13 @@ function rToday(){
  const d=day();
  $('dateTxt').innerHTML='<span>'+NOW.getFullYear()+'년 '+(NOW.getMonth()+1)+'월 '+NOW.getDate()+'일 '+WD[NOW.getDay()]+'요일</span>';
  rTodo();rReview();rLedger();bubPos();
- const mv=$('moodV'); mv.classList.toggle('unset',d.moodV==null);
- $('moodBub').hidden=d.moodV==null||moodDrag;
- if(document.activeElement!==mv) mv.value=d.moodV==null?50:d.moodV;
- for(const [id,f] of [['moodName','moodName'],['weather','weather'],['note','note']]) if(document.activeElement!==$(id)) $(id).value=d[f]||'';
+ const jd=day(jKey), mv=$('moodV'); mv.classList.toggle('unset',jd.moodV==null);
+ $('moodBub').hidden=jd.moodV==null||moodDrag;
+ if(document.activeElement!==mv) mv.value=jd.moodV==null?50:jd.moodV;
+ $('jnDate').textContent=(+jKey.slice(5,7))+'/'+(+jKey.slice(8));
+ if($('jnSheet').hidden===jnOpen){$('jnSheet').hidden=!jnOpen;if(jnOpen)setTimeout(bubPos,30)}
+ if($('evSheet').hidden===evOpen){$('evSheet').hidden=!evOpen;if(evOpen)setTimeout(()=>$('evText').focus(),30)}
+ for(const [id,f] of [['moodName','moodName'],['weather','weather'],['note','note']]) if(document.activeElement!==$(id)) $(id).value=jd[f]||'';
  if($('spSheet').hidden===spOpen) $('spSheet').hidden=!spOpen;
  $('spToday').textContent=won(d.spend.reduce((a,x)=>a+x.a,0))+'원';
  const sc=$('spCat'),cur=sc.value;
@@ -557,7 +568,7 @@ function rToday(){
 }
 
 /* 오늘의 할 일 · 일정 · 습관: 한 줄 목록과 동그라미 체크. 일정은 돌아보기 달력과 같은 기록을 쓴다 */
-let tdOpen=false, tdKind='todo', tdFilter=null;
+let tdOpen=false, tdKind='todo', tdFilter=null, jnOpen=false, evOpen=false, jKey=TODAY;
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const rel=k=>k===TODAY?'오늘':k===dkey(addDays(NOW,1))?'내일':md(k);
 const evSort=(a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||''));
@@ -697,8 +708,8 @@ function rReview(){
  const sd=new Date(selDay+'T00:00:00'), d=state.days[selDay]&&day(selDay);
  $('calMode').innerHTML=sched?'<svg viewBox="0 0 24 24"><path d="M4.5 19.5h4L19.5 8.5l-4-4-11 11v4zM13.5 6.5l4 4"/></svg>':'<svg viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14" rx="2"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4M9 14.5l2 2 4-4"/></svg>';
  $('calMode').setAttribute('aria-label',sched?'저널 보기':'일정 보기');
- $('calDay').textContent=sd.getDate();$('calMonth').textContent=MON[sd.getMonth()];$('calYear').textContent=sd.getFullYear();$('calWd').textContent=WDE[sd.getDay()];
- $('schedExtra').hidden=!sched;
+ $('calDay').textContent=sd.getDate();$('calMonth').textContent=MON[sd.getMonth()];
+ $('calAdd').setAttribute('aria-label',sched?'일정 더하기':'저널 쓰기');$('weekView').hidden=!sched;$('dayView').hidden=sched;
  const evOn={};for(const x of state.events)(evOn[x.date]=evOn[x.date]||[]).push(x);
  let h=WD.map(w=>`<span>${w}</span>`).join('')+'<i></i>'.repeat(first);
  for(let i=1;i<=n;i++){const k=ym+'-'+pad(i), x=state.days[k], has=!sched&&x&&x.moodV!=null, ev=evOn[k];
@@ -709,12 +720,12 @@ function rReview(){
   const jr=d&&(d.moodV!=null||d.moodName||d.note||d.weather), more=d&&(d.note||d.weather);
   $('dayView').innerHTML=jr?`<button class="row acc" data-act="jopen" aria-expanded="${jOpen}" ${more?'':'disabled'}><span>${d.moodV!=null?`<i class="mdot" style="background:${moodColor(d.moodV)}"></i>`:''}${esc(d.moodName||(d.moodV!=null?'기분':'일기'))}</span>${more?'<svg viewBox="0 0 24 24"><path d="m6 9.5 6 6 6-6"/></svg>':''}</button>`+
     (jOpen&&more?`<div class="jtxt">${d.weather?`<span class="tg" style="display:inline-block;margin-bottom:8px">${esc(d.weather)}</span>\n`:''}${esc(d.note||'')}</div>`:'')
-   :'<div class="row" style="border-bottom:0"><span class="small">적은 것이 없어요</span></div>';
+   :'';
   return}
- $('dayView').innerHTML=(evOn[selDay]||[]).slice().sort(evSort).map(evRow).join('')||'<div class="row" style="border-bottom:0"><span class="small">일정이 없어요</span></div>';
  const m0=new Date(sd);m0.setDate(m0.getDate()-((m0.getDay()+6)%7));
- $('weekView').innerHTML=Array.from({length:7},(_,i)=>{const dt=addDays(m0,i),k=dkey(dt),ev=(evOn[k]||[]).slice().sort(evSort);
-  return `<button class="wk ${k===selDay?'on':''} ${k===TODAY?'td':''}" data-act="day" data-k="${k}"><span class="wkd"><b>${WD[dt.getDay()]}</b>${dt.getDate()}</span><span class="wke">${ev.map(o=>`<span class="${o.d?'dn':''}">${esc(o.t)}${o.time?` <span class="small">${clock(mins(o.time))}</span>`:''}</span>`).join('')||'<span class="small">—</span>'}</span></button>`}).join('');
+ const wk=[];for(let i=0;i<7;i++){const dt=addDays(m0,i);for(const o of (evOn[dkey(dt)]||[]).slice().sort(evSort))wk.push([dt,o])}
+ $('weekView').innerHTML=wk.length?`<table class="lt wt"><thead><tr><th>날짜</th><th>구분</th><th>내용</th></tr></thead><tbody>${wk.map(([dt,o])=>`<tr class="${o.d?'dn':''}"><td>${dt.getMonth()+1}/${dt.getDate()} ${WD[dt.getDay()]}</td><td>${esc(o.c||'')}</td><td>${esc(o.t)}${o.time?` <span class="small">${clock(mins(o.time))}</span>`:''}</td></tr>`).join('')}</tbody></table>`:'';
+ $('evCats').innerHTML=[...new Set(state.events.map(o=>o.c).filter(Boolean))].map(c=>`<option value="${esc(c)}">`).join('');
 }
 /* 가계부: 지출 칸 안에서 이번 달 합계와 구분별 예산 대비 지출을 본다 */
 function rLedger(){
@@ -858,9 +869,9 @@ $('shot').addEventListener('change',async e=>{
 /* 화면 전환 */
 const VIEWS=['today','habits','goals','taste'], R={today:rToday,habits:rHabits,goals:rGoals,taste:rTaste};
 /* 오늘 안의 항목은 아래쪽 토글로, 여섯 메뉴는 오른쪽 위 메뉴 버튼으로 옮겨 다닌다 */
-const SICON=['<circle cx="12" cy="12" r="8.5"/><path d="m8.4 12.3 2.4 2.4 4.8-5.2"/>','<path d="M4.5 19.5h4L19.5 8.5l-4-4-11 11v4zM13.5 6.5l4 4"/>',
+const SICON=['<circle cx="12" cy="12" r="8.5"/><path d="m8.4 12.3 2.4 2.4 4.8-5.2"/>',
  '<rect x="3.5" y="6" width="17" height="12" rx="2"/><path d="M3.5 10h17M7 14.5h3"/>','<rect x="4" y="5.5" width="16" height="14" rx="2"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/>'];
-const NAMES=['할 일','저널','지출','캘린더'], VNAMES={today:'오늘',habits:'습관',goals:'목표',money:'가계부',taste:'취향',review:'돌아보기'};
+const NAMES=['할 일','지출','캘린더'], VNAMES={today:'오늘',habits:'습관',goals:'목표',money:'가계부',taste:'취향',review:'돌아보기'};
 const dateStr=()=>NOW.getFullYear()+'년 '+(NOW.getMonth()+1)+'월 '+NOW.getDate()+'일 '+WD[NOW.getDay()]+'요일';
 let secCur=0;
 $('seg').innerHTML='<i class="thumb"></i>'+NAMES.map((n,j)=>`<button data-i="${j}" aria-label="${n}"><svg viewBox="0 0 24 24">${SICON[j]}</svg></button>`).join('');
@@ -891,11 +902,11 @@ document.addEventListener('click',e=>{const t=e.target.closest('button[data-look
 const popSet=o=>{$('pop').classList.toggle('on',o);$('menuBtn').setAttribute('aria-expanded',o)};
 $('menuBtn').addEventListener('click',e=>{e.stopPropagation();popSet(!$('pop').classList.contains('on'))});
 document.addEventListener('click',()=>popSet(false));
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){popSet(false);if(tdOpen||spOpen){tdOpen=spOpen=false;refresh()}}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){popSet(false);if(tdOpen||spOpen||jnOpen||evOpen){tdOpen=spOpen=jnOpen=evOpen=false;refresh()}}});
 
 function route(){
- if(location.hash==='#review'){secOpen(3)}
- if(location.hash==='#money'){secOpen(2)}
+ if(location.hash==='#review'){secOpen(2)}
+ if(location.hash==='#money'){secOpen(1)}
  const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'today';
  VIEWS.forEach(n=>$('v-'+n).classList.toggle('on',n===v));
  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v));
@@ -912,6 +923,7 @@ document.addEventListener('click',e=>{
  const a=b.dataset.act, i=+b.dataset.i, d=day();
  const stepTo=cur=>cur===i+1?i:i+1;
  if(a==='calmode'){flipTo(!sched);return}
+ if(a==='calAdd'){if(sched){evOpen=true;$('evDate').value=selDay}else{jnOpen=true;jKey=selDay}refresh();return}
  if(a==='lgm') lgOff+=i;
  if(a==='lgcat') lgOpen=lgOpen===b.dataset.k?null:b.dataset.k;
  if(a==='jopen') jOpen=!jOpen;
@@ -958,8 +970,9 @@ $('tdForm').addEventListener('submit',e=>{e.preventDefault();
 $('tdModal').addEventListener('click',e=>{if(e.target===$('tdModal')){tdOpen=false;refresh()}});
 $('evForm').addEventListener('submit',e=>{e.preventDefault();
  const t=$('evText').value.trim(); if(!t) return;
- state.events.push({id:uid(),t,date:selDay,time:$('evTime').value||'',d:0});
- $('evText').value='';$('evTime').value='';refresh()});
+ state.events.push({id:uid(),t,c:$('evCat').value.trim(),date:$('evDate').value||selDay,time:$('evTime').value||'',d:0});
+ $('evText').value='';$('evTime').value='';$('evCat').value='';evOpen=false;refresh()});
+for(const [id,f] of [['jnSheet',()=>jnOpen=false],['evSheet',()=>evOpen=false]]) $(id).addEventListener('click',e=>{if(e.target===$(id)){f();refresh()}});
 $('spendForm').addEventListener('submit',e=>{e.preventDefault();
  const n=digits($('amt').value); if(!n) return;
  const k=$('spDate').value||TODAY, c=$('spCat').value||'미분류', pe=$('spPayee').value.trim(), m=$('spMemo').value.trim();
@@ -972,12 +985,12 @@ let moodDrag=false;
 function bubPos(){const mv=$('moodV'),w=mv.clientWidth,bb=$('moodBub');if(!w)return;bb.dataset.v=$('moodName').value||$('moodName').placeholder;
  const x=15+(w-30)*mv.value/100,half=bb.offsetWidth/2||40,cx=Math.max(half,Math.min(w-half,x));
  $('moodBub').style.left=cx+'px';$('moodBub').style.setProperty('--ax',(x-cx)+'px')}
-$('moodV').addEventListener('input',e=>{day().moodV=+e.target.value;e.target.classList.remove('unset');moodDrag=true;$('moodBub').hidden=true;save()});
+$('moodV').addEventListener('input',e=>{day(jKey).moodV=+e.target.value;e.target.classList.remove('unset');moodDrag=true;$('moodBub').hidden=true;save()});
 $('moodV').addEventListener('change',()=>{moodDrag=false;$('moodBub').hidden=false;bubPos();$('moodName').focus({preventScroll:true})});
 addEventListener('resize',bubPos);
 $('moodName').addEventListener('input',bubPos);
 for(const [id,f] of [['moodName','moodName'],['weather','weather'],['note','note']])
- $(id).addEventListener('input',e=>{day()[f]=e.target.value;save()});
+ $(id).addEventListener('input',e=>{day(jKey)[f]=e.target.value;save()});
 $('lgCats').addEventListener('input',e=>{const i=e.target.dataset.b;if(i==null)return;money(e);state.budgets[i].a=digits(e.target.value);save()});
 $('budgetForm').addEventListener('submit',e=>{e.preventDefault();
  const n=$('bName').value.trim(); if(!n) return;
