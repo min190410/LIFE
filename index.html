@@ -536,7 +536,8 @@ input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and
 .wo.on svg{fill:var(--h)}
 .wkr{align-items:center}#wkList .wrow:last-child .row{border-bottom:0}.wkb{display:flex;align-items:center;gap:12px;flex:1;min-width:0;text-align:left;padding:2px 0}.wkb span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .wkr a svg{fill:none}a.tg{text-decoration:none;color:inherit}
-.wos{flex-wrap:wrap;justify-content:flex-end;max-width:150px;gap:6px}.wkr span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.wos{position:relative;flex-wrap:nowrap;gap:0;height:40px;padding:0;max-width:none}.wos .wo{width:40px;height:40px;position:relative;z-index:1}.wos.gl .wo svg{opacity:0}
+.wogl{position:absolute;inset:0;pointer-events:none}.wogl canvas{width:100%;height:100%;display:block}.wkr span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .wkr svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 /* 휴대폰 화면: 화면은 고정, 긴 목록만 안에서 밀린다 */
 html.m main{overflow:hidden}
@@ -747,18 +748,19 @@ function rTodo(){
  if(show('habit')) h+='<div class="gh go">습관<a href="#habits" aria-label="습관 기록 보기"><svg viewBox="0 0 24 24"><path d="m10 6 6 6-6 6"/></svg></a></div>'+HABITS.map(([k,n])=>{const on=hon(TODAY,k),c=hstats(k).cur;
   const pl=plan(day()), tags=(k==='water'?`<span class="tg">${dn} / ${CUPS}컵</span>`:pl.map(o=>{const v=state.wk.find(x=>x.id===o.id);return v?`<a class="tg" href="${esc(v.u)}" target="_blank" rel="noopener">${esc(v.t||'영상')}</a>`:''}).join(''))+(c>1?`<span class="tg">연속 ${c}일</span>`:'');
   const cupRow=k==='water'?'<div class="cups" id="cupSlot">'+Array.from({length:CUPS},(_,i)=>{const full=i<CUPS-dn;return `<button class="cup ${full?'':'empty'}" data-act="cup" data-i="${full?1:-1}" aria-label="${full?'한 컵 마심':'한 컵 되돌리기'}"><svg viewBox="0 0 24 28"><path class="w" d="M5.3 10h13.4l-1.3 14H6.6z"/><path d="M4 3.5h16l-2 21.5H6z"/></svg></button>`}).join('')+'</div>':'';
-  const woRow=k==='workout'?'<div class="wos">'+pl.map((o,i)=>{const v=state.wk.find(x=>x.id===o.id);return `<button class="wo ${o.d?'on':''}" data-act="woDone" data-i="${i}" aria-pressed="${!!o.d}" aria-label="${esc((v&&v.t)||'홈트')} 했어요" title="${v?esc(v.t):''}"><svg viewBox="0 0 24 24">${HICON.workout}</svg></button>`}).join('')+'</div>':'';
+  const woRow=k==='workout'?`<div class="wos" id="woSlot" style="width:${pl.length*40}px">`+pl.map((o,i)=>{const v=state.wk.find(x=>x.id===o.id);return `<button class="wo ${o.d?'on':''}" data-act="woDone" data-i="${i}" aria-pressed="${!!o.d}" aria-label="${esc((v&&v.t)||'홈트')} 했어요" title="${v?esc(v.t):''}"><svg viewBox="0 0 24 24">${HICON.workout}</svg></button>`}).join('')+'</div>':'';
   return `<div class="trow" style="--h:${HCOL[k]};align-items:center"><button class="hi ${on?'on':''}" data-act="${k==='workout'?'woPick':'habit'}" data-k="${k}" aria-label="${k==='workout'?'홈트 영상 고르기':n}" style="margin-top:0">${hicon(k)}</button><div class="tb"><div class="tt">${n}</div><div class="tgs">${tags}</div></div>${cupRow}${woRow}</div>`}).join('');
  $('tdList').innerHTML=h;
  if(!state.wk) state.wk=[];
  if($('wkSheet').hidden===hwOpen) $('wkSheet').hidden=!hwOpen;
- const picked=plan(day()).map(o=>o.id);
+ const pl0=plan(day()), picked=pl0.map(o=>o.id);
  const wcats=[...new Set(state.wk.map(v=>v.c||'기타'))];if(!wcats.includes(hwCat))hwCat=wcats[0]||'';
  $('wkCatList').innerHTML=wcats.map(c=>{const n=state.wk.filter(v=>(v.c||'기타')===c&&picked.includes(v.id)).length;return `<button type="button" class="${c===hwCat?'on':''}" data-act="wkCat" data-k="${esc(c)}" aria-pressed="${c===hwCat}">${esc(c)}${n?`<i>${n}</i>`:''}</button>`}).join('');
  $('wkCats').innerHTML=wcats.map(c=>`<option value="${esc(c)}">`).join('');
  $('wkForm').hidden=!hwForm;$('wkAddB').setAttribute('aria-pressed',hwForm);
  $('wkList').innerHTML=state.wk.filter(v=>(v.c||'기타')===hwCat).map(v=>`<div class="sw wrow ${hwSw===v.id?'open':''}" data-sw="${v.id}"><span class="swa"><button class="rb" data-act="wkEdit" data-k="${v.id}" aria-label="고치기" title="고치기"><svg viewBox="0 0 24 24"><path d="M4.5 19.5h4L19.5 8.5l-4-4-11 11v4zM13.5 6.5l4 4"/></svg></button><button class="rb" data-act="wkDel" data-k="${v.id}" aria-label="지우기" title="지우기"><svg viewBox="0 0 24 24"><path d="M5 7.5h14M10 4.5h4M7 7.5l.8 11a1.5 1.5 0 0 0 1.5 1.4h5.4a1.5 1.5 0 0 0 1.5-1.4l.8-11M10.5 11v5.5M13.5 11v5.5"/></svg></button></span><div class="swc row wkr"><button class="wkb" data-act="wkGo" data-k="${v.id}" aria-pressed="${picked.includes(v.id)}"><span class="ck ${picked.includes(v.id)?'on':''}" style="margin:0"></span><span>${esc(v.t||v.u)}</span></button><a class="ib sm" href="${esc(v.u)}" target="_blank" rel="noopener" draggable="false" aria-label="영상 열기" title="영상 열기"><svg viewBox="0 0 24 24"><path d="M9 7.5v9l7.5-4.5z"/></svg></a></div></div>`).join('');
  const slot=$('cupSlot');if(slot){cups3d.mount(slot);cups3d.set(dn)}
+ const wsl=$('woSlot');if(wsl&&pl0.length){wo3d.mount(wsl);wo3d.set(pl0.map(o=>!!o.d))}
 }
 
 /* 습관: 카드마다 잔디 지도와 오늘 체크. 카드를 누르면 그 습관의 통계 화면 */
@@ -766,7 +768,7 @@ const HICON={water:'<path d="M12 3.5c3 3.6 5.5 6.6 5.5 9.8a5.5 5.5 0 0 1-11 0c0-
  bed:'<circle cx="12" cy="12" r="8.5"/><path class="cut" d="M12 7.5V12l3 2"/>',
  workout:'<rect x="2.5" y="9.2" width="3" height="5.6" rx="1"/><rect x="6.3" y="6.5" width="3.4" height="11" rx="1.2"/><rect x="14.3" y="6.5" width="3.4" height="11" rx="1.2"/><rect x="18.5" y="9.2" width="3" height="5.6" rx="1"/><rect x="9.7" y="11" width="4.6" height="2"/>',
  meal:'<path d="M4 11h16a8 8 0 0 1-16 0z"/><path class="nf" d="M9.5 8c0-1.5 1-1.5 1-3M13.5 8c0-1.5 1-1.5 1-3"/>'};
-const HCOL={water:'#7FA8FF',sleep:'#A892FF',bed:'#FF8FB3',workout:'#FFA667',meal:'#5FCFA6'}, HGOAL={workout:3};
+const HCOL={water:'#7FA8FF',sleep:'#A892FF',bed:'#FF8FB3',workout:'#FF8FB3',meal:'#5FCFA6'}, HGOAL={workout:3};
 const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 const hon=(kk,k)=>!!(state.days[kk]&&hval(day(kk),k));
 const hname=k=>HABITS.find(h=>h[0]===k)[1];
@@ -1094,6 +1096,34 @@ const orb=(()=>{
 })();
 
 /* 물 컵 다섯 개: 유리컵에 담긴 물이 마실 때마다 내려간다 */
+/* 아령: 고른 영상 수만큼 3D 아령을 늘어놓고, 한 것은 진하게 채운다 */
+const wo3d=(()=>{
+ let r,scene,cam,ok=false,run=false,items=[],n=0;
+ const el=document.createElement('div');el.className='wogl';
+ const col=()=>look==='mono'?'#ECECE8':'#FF8FB3';
+ function init(){if(!window.THREE)return;try{
+   r=new THREE.WebGLRenderer({antialias:true,alpha:true});r.setPixelRatio(Math.min(devicePixelRatio||1,2));el.appendChild(r.domElement);
+   scene=new THREE.Scene();cam=new THREE.OrthographicCamera(-1,1,.5,-.5,.1,30);cam.position.set(0,.5,6);cam.lookAt(0,0,0);
+   scene.add(new THREE.HemisphereLight(0xffffff,0xffd9e4,1.05));const dl=new THREE.DirectionalLight(0xffffff,.75);dl.position.set(-2,4,4);scene.add(dl);
+   const pt=new THREE.PointLight(0xffffff,.35);pt.position.set(2,1,3);scene.add(pt);ok=true}catch(e){ok=false}}
+ function build(c){for(const o of items){scene.remove(o.g);o.g.traverse(m=>m.geometry&&m.geometry.dispose());o.mat.dispose()}items=[];n=c;
+  r.setSize(c*40,40,false);cam.left=-c/2;cam.right=c/2;cam.updateProjectionMatrix();
+  for(let i=0;i<c;i++){const g=new THREE.Group(),mat=new THREE.MeshStandardMaterial({color:col(),roughness:.28,metalness:.08,transparent:true,opacity:.3});
+   const add=(geo,x)=>{const m=new THREE.Mesh(geo,mat);m.rotation.z=Math.PI/2;m.position.x=x;g.add(m)};
+   add(new THREE.CylinderGeometry(.045,.045,.5,24),0);
+   for(const sx of [-1,1]){add(new THREE.CylinderGeometry(.21,.21,.11,40),sx*.24);add(new THREE.CylinderGeometry(.15,.15,.08,40),sx*.34);add(new THREE.CylinderGeometry(.06,.06,.05,24),sx*.4)}
+   g.position.x=-c/2+.5+i;g.rotation.set(.25,.55,.5);scene.add(g);items.push({g,mat,v:0,t:0,spin:0})}}
+ function tick(){let moving=false;
+  for(const o of items){const d=o.t-o.v;if(Math.abs(d)>.004){o.v+=d*.16;moving=true}else o.v=o.t;
+   if(o.spin>.01){o.spin*=.88;moving=true}else o.spin=0;
+   o.mat.opacity=.3+.7*o.v;o.mat.color.set(col());o.g.rotation.y=.55+o.spin;const sc=.88+.12*o.v;o.g.scale.set(sc,sc,sc)}
+  r.render(scene,cam);if(moving)requestAnimationFrame(tick);else run=false}
+ function set(st){if(!ok)return;const first=st.length!==n;if(first)build(st.length);
+  st.forEach((v,i)=>{const o=items[i];if(first)o.v=v?1:0;else if(v&&!o.t)o.spin=Math.PI*2;o.t=v?1:0});
+  if(!run){run=true;requestAnimationFrame(tick)}}
+ function mount(slot){if(ok){slot.classList.add('gl');slot.prepend(el)}}
+ return {init,set,mount};
+})();
 const cups3d=(()=>{
  let r,scene,cam,items=[],ok=false,run=false,wmat,gmat,rmat;
  const el=document.createElement('div');el.className='cupgl';
@@ -1439,7 +1469,7 @@ function start(d){
  state.budgets=state.budgets||[];state.events=state.events||[];
  for(const k of ['todos','lib','travel','manual']) state[k]=(state[k]||[]).filter(x=>!x.ex);
  if(!Array.isArray(state.mandal)||state.mandal.length!==8) state.mandal=seedMandal();
- orb.init();cups3d.init();shelf3d.init();route();
+ orb.init();cups3d.init();wo3d.init();shelf3d.init();route();
 }
 window.claude?.hot?.snapshot?.(()=>state);
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
