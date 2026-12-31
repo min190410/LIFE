@@ -487,7 +487,7 @@ select.field:invalid,select.field option[value=""]{color:var(--mute)}
 .wimg .ck{position:absolute;top:8px;left:8px;margin:0;background:color-mix(in srgb,#fff 80%,transparent)}
 .wimg .ck.on{background:var(--ink)}
 .wn{font-size:14px;line-height:1.35;overflow-wrap:anywhere}.wn.dn{text-decoration:line-through;color:var(--mute)}
-.shelfgl{width:100%;touch-action:pan-y}.shelfgl canvas{display:block;width:100%}
+.shelfgl{width:calc(100% + 40px);margin:0 -20px;touch-action:pan-y}.shelfgl canvas{display:block;width:100%}
 .stars{display:flex;gap:6px;justify-content:center;padding:14px 0 6px;cursor:pointer}
 .stars.ro{justify-content:flex-start;padding:0;gap:2px;cursor:default}
 .st{position:relative;display:block;width:34px;height:34px;flex:none}.stars.ro .st{width:18px;height:18px}
@@ -510,9 +510,20 @@ select.field:invalid,select.field option[value=""]{color:var(--mute)}
 #goalSec .mzoom{flex:0 1 auto;aspect-ratio:1;min-height:0;margin-top:8px;grid-template-rows:repeat(3,minmax(0,1fr))}
 #goalSec .zc{aspect-ratio:auto;min-height:0;overflow:hidden}
 @media (min-width:960px){html:not(.phone) #goalSec.on{display:block;height:auto}html:not(.phone) #goalSec .cols{display:grid}html:not(.phone) #goalSec .cols>div:last-child{display:block}html:not(.phone) #goalSec .mmap{width:auto}html:not(.phone) #goalSec .mzoom{aspect-ratio:auto;grid-template-rows:none}html:not(.phone) #goalSec .zc{aspect-ratio:1}}
-.wr{display:grid;grid-template-columns:70px 64px minmax(0,1fr);gap:8px;padding:9px 4px;font-size:13px;border-bottom:1px solid var(--line);align-items:start}
-.wr.head{color:var(--mute);font-size:12px;margin-top:14px;padding-bottom:6px}
+.wr{border-bottom:1px solid var(--line)}
+#weekView{display:grid;grid-template-columns:max-content max-content minmax(0,1fr);align-content:start;grid-auto-rows:max-content;margin-top:12px;font-size:12px}
+#weekView .wr,#weekView .wrow{display:grid;grid-template-columns:subgrid;grid-column:1/-1}
+#weekView .wr>span{padding:8px 6px;overflow-wrap:anywhere}
+#weekView .wr.head{color:var(--mute);margin:0;padding:0}
+#weekView .wr.head>span{padding:6px}
 .wr>span:first-child{color:var(--mute);white-space:nowrap}.wr.dn>span{text-decoration:line-through;color:var(--mute)}
+#calSec.on{display:flex;flex-direction:column;max-height:calc(100dvh - 114px)}
+#calFront{flex:1;min-height:0;display:flex;flex-direction:column}
+#calFront>.cdate,#calFront>.cal{flex:none}
+#weekView,#dayView{flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-mask-image:linear-gradient(#000 calc(100% - 16px),transparent);mask-image:linear-gradient(#000 calc(100% - 16px),transparent);padding-bottom:12px}
+#dayView{min-height:46px}
+@media (min-width:960px){html:not(.phone) #calSec.on{display:block;max-height:none}html:not(.phone) #weekView,html:not(.phone) #dayView{overflow:visible;-webkit-mask-image:none;mask-image:none}}
+.swa.v{flex-direction:column}.sw.cardsw.open .swc{transform:translateX(-46px)}.sw.one.open .swc{transform:translateX(-46px)}
 .wrow{border-radius:0}.wrow.open .swc{transform:translateX(-88px)}
 .swa{position:absolute;right:2px;top:50%;transform:translateY(-50%);display:flex;gap:6px;opacity:0;pointer-events:none;transition:opacity .2s}
 .sw.open .swa{opacity:1;pointer-events:auto}
@@ -537,7 +548,7 @@ main{padding-top:14px}
 <div class="modal bottom" id="spSheet" hidden><div class="sheet card" role="dialog" aria-modal="true" aria-label="지출 더하기">
  <div class="grab"></div>
  <form id="spendForm">
-  <div class="line" style="align-items:center"><input class="field num" id="amt" inputmode="numeric" placeholder="0" aria-label="금액"><label class="ib" for="shot" aria-label="사진에서 읽기" title="사진에서 읽기"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="8.5" cy="10" r="1.6"/><path d="m4 17 5-4.5 3.5 3 3-2.5 4.5 4"/></svg></label><input type="file" id="shot" accept="image/*" hidden><button class="ib" aria-label="저장" title="저장"><svg viewBox="0 0 24 24"><path d="M5 4.5h11l3 3v12H5zM8 4.5v5h7v-5M8 19.5v-6h8v6"/></svg></button></div>
+  <div class="line" style="align-items:center"><input class="field num" id="amt" inputmode="numeric" placeholder="0" aria-label="금액"><label class="ib" for="shot" aria-label="사진에서 읽기" title="사진에서 읽기"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="8.5" cy="10" r="1.6"/><path d="m4 17 5-4.5 3.5 3 3-2.5 4.5 4"/></svg></label><input type="file" id="shot" accept="image/*" hidden><button class="ib" aria-label="저장" title="저장"><svg viewBox="0 0 24 24"><path d="m5.5 12.5 4.5 4.5 8.5-10"/></svg></button></div>
   <div class="line"><label class="fl">구분<select class="field" id="spCat"></select></label><label class="fl">날짜<input class="field" type="date" id="spDate"></label></div>
   <div class="line"><label class="fl">지급처<input class="field" id="spPayee" maxlength="30"></label><label class="fl">내용<input class="field" id="spMemo" maxlength="40"></label></div>
  </form>
@@ -552,7 +563,7 @@ main{padding-top:14px}
 <div class="modal bottom" id="evSheet" hidden><div class="sheet card" role="dialog" aria-modal="true" aria-label="일정 더하기">
  <div class="grab"></div>
  <form id="evForm">
-  <div class="line" style="align-items:flex-end"><label class="fl" style="flex:0 0 30%">구분<input class="field" id="evCat" maxlength="12" list="evCats"><datalist id="evCats"></datalist></label><label class="fl">내용<input class="field" id="evText" maxlength="60"></label><button class="ib" aria-label="저장" title="저장" style="margin-bottom:5px"><svg viewBox="0 0 24 24"><path d="M5 4.5h11l3 3v12H5zM8 4.5v5h7v-5M8 19.5v-6h8v6"/></svg></button></div>
+  <div class="line" style="align-items:flex-end"><label class="fl" style="flex:0 0 30%">구분<input class="field" id="evCat" maxlength="12" list="evCats"><datalist id="evCats"></datalist></label><label class="fl">내용<input class="field" id="evText" maxlength="60"></label><button class="ib" aria-label="저장" title="저장" style="margin-bottom:5px"><svg viewBox="0 0 24 24"><path d="m5.5 12.5 4.5 4.5 8.5-10"/></svg></button></div>
   <div class="line"><label class="fl">날짜<input class="field" type="date" id="evDate"></label></div>
   <div class="line"><label class="fl">시각<input class="field" type="time" id="evTime"></label></div>
  </form>
@@ -561,13 +572,13 @@ main{padding-top:14px}
  <div class="grab"></div>
  <form id="clForm">
   <div class="line" style="align-items:flex-end"><label class="fl">이름<input class="field" id="clName" maxlength="30"></label><label class="fl" style="flex:0 0 32%">구분<select class="field" id="clCat"></select></label></div>
-  <div class="line" style="align-items:center"><div class="chips" id="clSe" style="padding:0;flex:1"></div><label class="ib" for="clPhoto" aria-label="사진" title="사진" id="clPhotoL"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="8.5" cy="10" r="1.6"/><path d="m4 17 5-4.5 3.5 3 3-2.5 4.5 4"/></svg></label><input type="file" id="clPhoto" accept="image/*" hidden><button class="ib" aria-label="저장" title="저장"><svg viewBox="0 0 24 24"><path d="M5 4.5h11l3 3v12H5zM8 4.5v5h7v-5M8 19.5v-6h8v6"/></svg></button></div>
+  <div class="line" style="align-items:center"><div class="chips" id="clSe" style="padding:0;flex:1"></div><label class="ib" for="clPhoto" aria-label="사진" title="사진" id="clPhotoL"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="8.5" cy="10" r="1.6"/><path d="m4 17 5-4.5 3.5 3 3-2.5 4.5 4"/></svg></label><input type="file" id="clPhoto" accept="image/*" hidden><button class="ib" aria-label="저장" title="저장"><svg viewBox="0 0 24 24"><path d="m5.5 12.5 4.5 4.5 8.5-10"/></svg></button></div>
  </form>
 </div></div>
 <div class="modal bottom" id="wsSheet" hidden><div class="sheet card" role="dialog" aria-modal="true" aria-label="구매 희망 더하기">
  <div class="grab"></div>
  <form id="wsForm">
-  <div class="line" style="align-items:flex-end"><label class="fl">이름<input class="field" id="wsName" maxlength="40"></label><label class="fl" style="flex:0 0 28%">가격<input class="field" id="wsPrice" inputmode="numeric" style="text-align:right"></label><label class="ib" for="wsPhoto" id="wsPhotoL" aria-label="사진" title="사진" style="margin-bottom:5px"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="8.5" cy="10" r="1.6"/><path d="m4 17 5-4.5 3.5 3 3-2.5 4.5 4"/></svg></label><input type="file" id="wsPhoto" accept="image/*" hidden><button class="ib" aria-label="저장" title="저장" style="margin-bottom:5px"><svg viewBox="0 0 24 24"><path d="M5 4.5h11l3 3v12H5zM8 4.5v5h7v-5M8 19.5v-6h8v6"/></svg></button></div>
+  <div class="line" style="align-items:flex-end"><label class="fl">이름<input class="field" id="wsName" maxlength="40"></label><label class="fl" style="flex:0 0 28%">가격<input class="field" id="wsPrice" inputmode="numeric" style="text-align:right"></label><label class="ib" for="wsPhoto" id="wsPhotoL" aria-label="사진" title="사진" style="margin-bottom:5px"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="8.5" cy="10" r="1.6"/><path d="m4 17 5-4.5 3.5 3 3-2.5 4.5 4"/></svg></label><input type="file" id="wsPhoto" accept="image/*" hidden><button class="ib" aria-label="저장" title="저장" style="margin-bottom:5px"><svg viewBox="0 0 24 24"><path d="m5.5 12.5 4.5 4.5 8.5-10"/></svg></button></div>
  </form>
 </div></div>
 <div class="modal bottom" id="ofSheet" hidden><div class="sheet card" role="dialog" aria-modal="true" aria-label="조합 만들기">
@@ -576,12 +587,12 @@ main{padding-top:14px}
  <div class="ofp"><div class="ofc" id="ofCats"></div><div class="cg" id="ofGrid"></div></div>
 </div></div>
 <div class="modal" id="lookView" hidden><div class="vw"><div style="position:relative"><img id="lookImg" alt="" style="display:block;width:100%;max-height:64vh;object-fit:contain;border-radius:20px"><button class="rb" data-act="lookDel" id="lookDelB" aria-label="지우기" style="position:absolute;top:10px;right:10px"><svg viewBox="0 0 24 24"><path d="m7 7 10 10M17 7 7 17"/></svg></button></div><div class="chips" id="lookSe" style="padding:10px 0 0;justify-content:center"></div><textarea class="field" id="lookMemo" rows="2" maxlength="200" aria-label="메모" style="margin-top:10px"></textarea></div></div>
-<div class="modal" id="ofEdit" hidden><div class="vw"><div id="ofBoard"></div><div class="split" style="align-items:center;margin-top:10px"><button class="rb" data-act="ofBack" aria-label="옷 다시 고르기" title="옷 다시 고르기"><svg viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></svg></button><span style="display:flex;gap:8px"><button class="rb" data-act="ofRemove" aria-label="고른 옷 빼기" title="고른 옷 빼기"><svg viewBox="0 0 24 24"><path d="M5 7.5h14M10 4.5h4M7 7.5l.8 11a1.5 1.5 0 0 0 1.5 1.4h5.4a1.5 1.5 0 0 0 1.5-1.4l.8-11M10.5 11v5.5M13.5 11v5.5"/></svg></button><button class="rb" data-act="ofSave" aria-label="조합 저장" title="저장"><svg viewBox="0 0 24 24"><path d="M5 4.5h11l3 3v12H5zM8 4.5v5h7v-5M8 19.5v-6h8v6"/></svg></button></span></div></div></div>
+<div class="modal" id="ofEdit" hidden><div class="vw"><div id="ofBoard"></div><div class="split" style="align-items:center;margin-top:10px"><button class="rb" data-act="ofBack" aria-label="옷 다시 고르기" title="옷 다시 고르기"><svg viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></svg></button><span style="display:flex;gap:8px"><button class="rb" data-act="ofRemove" aria-label="고른 옷 빼기" title="고른 옷 빼기"><svg viewBox="0 0 24 24"><path d="M5 7.5h14M10 4.5h4M7 7.5l.8 11a1.5 1.5 0 0 0 1.5 1.4h5.4a1.5 1.5 0 0 0 1.5-1.4l.8-11M10.5 11v5.5M13.5 11v5.5"/></svg></button><button class="rb" data-act="ofSave" aria-label="조합 저장" title="저장"><svg viewBox="0 0 24 24"><path d="m5.5 12.5 4.5 4.5 8.5-10"/></svg></button></span></div></div></div>
 <div class="modal" id="ofView" hidden><div class="vw"><div id="ofBig"></div><div class="split" style="align-items:center;margin-top:10px;color:#fff"><b id="ofName"></b><span style="display:flex;gap:8px"><button class="rb" data-act="ofWear" id="ofWearB" title="오늘 입기"><svg viewBox="0 0 24 24"><path d="m6 12.5 4 4 8-9"/></svg></button><button class="rb" data-act="ofDel" aria-label="지우기" title="지우기"><svg viewBox="0 0 24 24"><path d="m7 7 10 10M17 7 7 17"/></svg></button></span></div></div></div>
 <div class="modal bottom" id="lbSheet" hidden><div class="sheet card" role="dialog" aria-modal="true" aria-label="책이나 영화 더하기">
  <div class="grab"></div>
  <form id="lbForm">
-  <div class="line" style="align-items:center;margin-top:0"><div class="chips" id="lbKind" style="padding:0;flex:1"></div><label class="ib" for="lbPhoto" id="lbPhotoL" aria-label="표지나 포스터" title="표지나 포스터"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="8.5" cy="10" r="1.6"/><path d="m4 17 5-4.5 3.5 3 3-2.5 4.5 4"/></svg></label><input type="file" id="lbPhoto" accept="image/*" hidden><button class="ib" aria-label="저장" title="저장"><svg viewBox="0 0 24 24"><path d="M5 4.5h11l3 3v12H5zM8 4.5v5h7v-5M8 19.5v-6h8v6"/></svg></button></div>
+  <div class="line" style="align-items:center;margin-top:0"><div class="chips" id="lbKind" style="padding:0;flex:1"></div><label class="ib" for="lbPhoto" id="lbPhotoL" aria-label="표지나 포스터" title="표지나 포스터"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="8.5" cy="10" r="1.6"/><path d="m4 17 5-4.5 3.5 3 3-2.5 4.5 4"/></svg></label><input type="file" id="lbPhoto" accept="image/*" hidden><button class="ib" aria-label="저장" title="저장"><svg viewBox="0 0 24 24"><path d="m5.5 12.5 4.5 4.5 8.5-10"/></svg></button></div>
   <div class="line"><label class="fl">제목<input class="field" id="lbTitle" maxlength="60"></label><label class="fl" style="flex:0 0 40%">날짜<input class="field" type="date" id="lbDate"></label></div>
   <div class="stars" id="lbStars" role="slider" aria-label="별점" aria-valuemin="0" aria-valuemax="5" tabindex="0"></div>
   <label class="fl">후기<textarea class="field" id="lbRev" rows="4" maxlength="600"></textarea></label>
@@ -595,7 +606,7 @@ main{padding-top:14px}
 <div class="modal bottom" id="tdModal" hidden><div class="sheet card" role="dialog" aria-modal="true" aria-label="할 일 더하기">
  <div class="grab"></div>
  <form id="tdForm">
-  <div class="line" style="align-items:flex-end"><label class="fl">내용<input class="field" id="tdText" maxlength="60"></label><label class="fl" style="flex:0 0 38%">날짜<input class="field" type="date" id="tdDate"></label><button class="ib" aria-label="저장" title="저장" style="margin-bottom:5px;width:34px;height:34px"><svg viewBox="0 0 24 24"><path d="M5 4.5h11l3 3v12H5zM8 4.5v5h7v-5M8 19.5v-6h8v6"/></svg></button></div>
+  <div class="line" style="align-items:flex-end"><label class="fl">내용<input class="field" id="tdText" maxlength="60"></label><label class="fl" style="flex:0 0 38%">날짜<input class="field" type="date" id="tdDate"></label><button class="ib" aria-label="저장" title="저장" style="margin-bottom:5px;width:34px;height:34px"><svg viewBox="0 0 24 24"><path d="m5.5 12.5 4.5 4.5 8.5-10"/></svg></button></div>
  </form></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -677,7 +688,7 @@ function rToday(){
  const sc=$('spCat'),cur=sc.value;
  sc.innerHTML='<option value=""></option>'+state.budgets.map(b=>`<option>${esc(b.n)}</option>`).join('')+'<option value="__new">＋ 구분 만들기</option>';
  sc.value=state.budgets.some(b=>b.n===cur)?cur:'';
- $('spendList').innerHTML=d.spend.map((x,i)=>({x,i})).reverse().map(({x,i})=>`<div class="row"><span>${esc(x.p||x.m||x.c)} <span class="small">${x.p||x.m?esc(x.c):''}${x.p&&x.m?' · '+esc(x.m):''}</span></span><span style="white-space:nowrap">${won(x.a)}원<button class="x" data-act="delspend" data-k="${TODAY}" data-i="${i}" aria-label="지우기" title="지우기">${XI}</button></span></div>`).join('');
+ $('spendList').innerHTML=d.spend.map((x,i)=>({x,i})).reverse().map(({x,i})=>`<div class="sw wrow ${spSw===String(i)?'open':''}" data-sw="${i}"><span class="swa "><button class="rb" data-act="spEdit" data-i="${i}" aria-label="고치기" title="고치기"><svg viewBox="0 0 24 24"><path d="M4.5 19.5h4L19.5 8.5l-4-4-11 11v4zM13.5 6.5l4 4"/></svg></button><button class="rb" data-act="delspend" data-k="${TODAY}" data-i="${i}" aria-label="지우기" title="지우기"><svg viewBox="0 0 24 24"><path d="M5 7.5h14M10 4.5h4M7 7.5l.8 11a1.5 1.5 0 0 0 1.5 1.4h5.4a1.5 1.5 0 0 0 1.5-1.4l.8-11M10.5 11v5.5M13.5 11v5.5"/></svg></button></span><div class="swc row"><span>${esc(x.p||x.m||x.c)} <span class="small">${x.p||x.m?esc(x.c):''}${x.p&&x.m?' · '+esc(x.m):''}</span></span><span style="white-space:nowrap">${won(x.a)}원</span></div></div>`).join('');
  $('spendCard').hidden=editing||!d.spend.length;
  $('spDate').max=TODAY;if(!$('spDate').value)$('spDate').value=TODAY;
  orb.update(progress());
@@ -802,7 +813,7 @@ function rGoals(){
 /* 옷장: 옷(계절·구분별), 닮고 싶은 스타일 사진, 구매 희망 */
 const CLTABS=['옷장','조합','스타일','위시'], SEASONS=['봄','여름','가을','겨울'], CATS=['상의','바지','치마','원피스','아우터','악세서리','신발','잡화'];
 const NOWSE=[3,3,0,0,0,1,1,1,2,2,2,3][NOW.getMonth()];
-let clTab=1, clSeason=-1, clCat='', clNewCat='상의', clOpen=false, wsOpen=false, ofOpen=false, clPick=[], ofPick=[], clShot='', wsShot='', viewCur=null, ofCur=null, wkOpen=null, evEdit=null, tdSw=null, tdEdit=null, lkSeason=-1, lkOpen=false, lkPick=[], swOpen=null, ofSe=-1, ofCat='상의';
+let clTab=1, clSeason=-1, clCat='', clNewCat='상의', clOpen=false, wsOpen=false, ofOpen=false, clPick=[], ofPick=[], clShot='', wsShot='', viewCur=null, ofCur=null, jSw=null, spSw=null, bgSw=null, trSw=null, spEdit=null, clEdit=null, wsEdit=null, wkOpen=null, evEdit=null, tdSw=null, tdEdit=null, lkSeason=-1, lkOpen=false, lkPick=[], swOpen=null, ofSe=-1, ofCat='상의';
 /* 조합 그림: 고른 옷 사진을 흰 판 위에 왼쪽(옷), 오른쪽(소품·신발)으로 늘어놓는다 */
 const WT={'상의':1.3,'아우터':1.3,'원피스':1.7,'바지':1.2,'치마':1,'신발':1.4}, LEFT=['아우터','상의','원피스','바지','치마'], RIGHT=['악세서리','잡화','신발'];
 /* 고른 옷 사진들을 흰 바탕 한 장의 사진으로 굽는다 */
@@ -856,9 +867,9 @@ let lbOpen=false, lbStar=0, lbShot='', lbCur=null;
 const STARP='M12 3.600l2.600 5.300 5.800.800-4.200 4.100 1 5.800L12 16.900l-5.200 2.700 1-5.800-4.200-4.100 5.800-.800z'.replace(/(\d)00/g,'$1');
 const starRow=v=>Array.from({length:5},(_,i)=>{const f=Math.max(0,Math.min(1,v-i));return `<span class="st"><svg viewBox="0 0 24 24"><path d="${STARP}"/></svg><span style="width:${f*100}%"><svg viewBox="0 0 24 24"><path d="${STARP}"/></svg></span></span>`}).join('');
 const shelf3d=(()=>{
- let r,scene,cam,grp,ok=false,sig='',meshes=[],tx=0,ty=0,cx=0,cy=0,run=false,pick=null,totalH=4.4;
+ let r,scene,cam,grp,ok=false,sig='',meshes=[],tx=0,ty=0,cx=0,cy=0,run=false,pick=null,totalH=4.4,rows=2,RH=2.05,last=null;
  const el=document.createElement('div');el.className='shelfgl';
- const COLS=4,CW=1.22,RH=2.05,BH=1.66,WW=COLS*CW+.5,FOV=24;
+ const COLS=4,CW=1.22,BH=1.66,WW=COLS*CW+.5,FOV=24;
  function init(){if(!window.THREE)return;try{
    r=new THREE.WebGLRenderer({antialias:true,alpha:true});r.setPixelRatio(Math.min(devicePixelRatio||1,2));el.appendChild(r.domElement);
    scene=new THREE.Scene();cam=new THREE.PerspectiveCamera(FOV,1,.1,200);
@@ -866,24 +877,22 @@ const shelf3d=(()=>{
    grp=new THREE.Group();scene.add(grp);
    const ray=new THREE.Raycaster(),v=new THREE.Vector2();let down=null;
    el.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY]});
-   el.addEventListener('pointermove',e=>{const b=el.getBoundingClientRect();tx=((e.clientX-b.left)/b.width-.5)*.3;ty=((e.clientY-b.top)/b.height-.5)*.08;kick()});
-   el.addEventListener('pointerleave',()=>{tx=ty=0;kick()});
    el.addEventListener('pointerup',e=>{const d=down;down=null;if(!d||Math.hypot(e.clientX-d[0],e.clientY-d[1])>8)return;const b=el.getBoundingClientRect();
     v.set((e.clientX-b.left)/b.width*2-1,-((e.clientY-b.top)/b.height*2-1));ray.setFromCamera(v,cam);const h=ray.intersectObjects(meshes)[0];if(h&&pick)pick(h.object.userData.id)});
-   addEventListener('resize',()=>{size();kick()});
+   addEventListener('resize',()=>{if(last&&el.clientWidth)show(...last)});
    ok=true}catch(e){ok=false}}
  function kick(){if(ok&&!run){run=true;requestAnimationFrame(tick)}}
- function tick(){cx+=(tx-cx)*.12;cy+=(ty-cy)*.12;grp.rotation.y=-.2+cx;grp.rotation.x=.07+cy;r.render(scene,cam);
+ function tick(){cx+=(tx-cx)*.12;cy+=(ty-cy)*.12;r.render(scene,cam);
   if(Math.abs(tx-cx)>.001||Math.abs(ty-cy)>.001)requestAnimationFrame(tick);else run=false}
  function label(t,bg,ink){const c=document.createElement('canvas');c.width=256;c.height=384;const g=c.getContext('2d');g.fillStyle=bg;g.fillRect(0,0,256,384);
   g.fillStyle=ink;g.font='600 36px Pretendard,sans-serif';g.textBaseline='top';let line='',y=36;
   for(const ch of [...t]){if(g.measureText(line+ch).width>200){g.fillText(line,28,y);line=ch;y+=46;if(y>300)break}else line+=ch}
   if(y<=300)g.fillText(line,28,y);return new THREE.CanvasTexture(c)}
  function size(){if(!ok)return;const w=el.clientWidth;if(!w)return;const h=Math.round(w*totalH/WW);r.setSize(w,h,false);r.domElement.style.width='100%';r.domElement.style.height='auto';
-  cam.aspect=w/h;cam.position.set(0,0,totalH/2/Math.tan(FOV*Math.PI/360)*1.12+.6);cam.updateProjectionMatrix()}
+  cam.aspect=w/h;cam.position.set(0,0,totalH/2/Math.tan(FOV*Math.PI/360)+.42);cam.updateProjectionMatrix()}
  function build(items){const mono=look==='mono';
   while(grp.children.length){const o=grp.children.pop();o.geometry&&o.geometry.dispose();[].concat(o.material||[]).forEach(m=>{m.map&&m.map.dispose();m.dispose()})}
-  meshes=[];const rows=Math.max(2,Math.ceil(items.length/COLS));totalH=rows*RH+.25;
+  meshes=[];totalH=rows*RH+.25;
   const bm=new THREE.MeshStandardMaterial({color:mono?'#26262B':'#FFFFFF',transparent:true,opacity:mono?.92:.72,roughness:.25}),
         back=new THREE.MeshStandardMaterial({color:mono?'#151518':'#F4F6FA',transparent:true,opacity:mono?.7:.5,roughness:.6});
   const bp=new THREE.Mesh(new THREE.BoxGeometry(WW,totalH,.04),back);bp.position.z=-.36;grp.add(bp);
@@ -898,8 +907,11 @@ const shelf3d=(()=>{
    if(it.img&&IMG[it.img]){const im=new Image();im.onload=()=>{const a=Math.max(.8,Math.min(1.14,im.width/im.height*BH));m.scale.x=a/1.06;const t=new THREE.Texture(im);t.needsUpdate=true;face.map=t;face.needsUpdate=true;kick()};im.src=IMG[it.img]}
    else{const pal=PAL[look].blocks;face.map=label(it.t||'',mono?'#2E2E33':pal[i%pal.length],mono?'#ECECE8':'#2B2B33')}});
   size()}
- function show(slot,items,cb){if(!ok)return false;pick=cb;if(el.parentNode!==slot)slot.appendChild(el);
-  const ns=look+'|'+items.map(b=>b.id+':'+(b.img&&IMG[b.img]?1:0)+b.t+b.k).join(',');
+ function show(slot,items,cb){if(!ok)return false;pick=cb;last=[slot,items,cb];if(el.parentNode!==slot)slot.appendChild(el);
+  const w=el.clientWidth,need=Math.max(1,Math.ceil(items.length/COLS));
+  if(w){const wide=matchMedia('(min-width:960px)').matches&&!document.documentElement.classList.contains('phone'),availU=wide?0:(document.body.clientHeight-el.getBoundingClientRect().top-104)*WW/w-.25,fit=Math.max(1,Math.floor(availU/2.05));
+   rows=Math.max(need,fit,2);RH=need<=fit&&fit>=2?availU/fit:2.05}
+  const ns=rows+'|'+RH.toFixed(3)+'|'+look+'|'+items.map(b=>b.id+':'+(b.img&&IMG[b.img]?1:0)+b.t+b.k).join(',');
   if(ns!==sig){sig=ns;build(items)}else size();kick();return true}
  return {init,show};
 })();
@@ -915,7 +927,7 @@ function rTaste(){
  if(clTab===0){
   const list=state.closet.filter(x=>(clSeason<0||!x.se||!x.se.length||x.se.includes(clSeason))&&(!clCat||x.cat===clCat));
   h=`<div class="line flt"><select class="field" data-f="se" aria-label="계절">${['계절',...SEASONS].map((n,i)=>`<option value="${i-1}" ${i-1===clSeason?'selected':''}>${n}</option>`).join('')}</select><select class="field" data-f="cat" aria-label="구분">${['구분',...CATS].map((n,i)=>`<option value="${i?n:''}" ${(i?n:'')===clCat?'selected':''}>${n}</option>`).join('')}</select></div>`+
-   `<div class="cg">${list.map(x=>`<div class="ci cl">${tile(x)}<button class="x" data-act="clDel" data-k="${x.id}" aria-label="지우기" title="지우기">${XI}</button></div>`).join('')}</div>`;
+   `<div class="cg">${list.map(x=>`<div class="sw cardsw ${swOpen===x.id?'open':''}" data-sw="${x.id}"><span class="swa v"><button class="rb" data-act="clEdit" data-k="${x.id}" aria-label="고치기" title="고치기"><svg viewBox="0 0 24 24"><path d="M4.5 19.5h4L19.5 8.5l-4-4-11 11v4zM13.5 6.5l4 4"/></svg></button><button class="rb" data-act="clDel" data-k="${x.id}" aria-label="지우기" title="지우기"><svg viewBox="0 0 24 24"><path d="M5 7.5h14M10 4.5h4M7 7.5l.8 11a1.5 1.5 0 0 0 1.5 1.4h5.4a1.5 1.5 0 0 0 1.5-1.4l.8-11M10.5 11v5.5M13.5 11v5.5"/></svg></button></span><div class="swc ci cl">${tile(x)}</div></div>`).join('')}</div>`;
  }else if(clTab===1){
   const fit=day().fit;
   h=`<div class="cg two">${state.fits.slice().sort((a,b)=>(b.id===fit)-(a.id===fit)).map(o=>`<button class="ci of ${o.id===fit?'pick':''}" data-act="ofOpen" data-k="${o.id}" aria-label="${esc(o.n||'조합')}">${collage(o)}</button>`).join('')}</div>`;
@@ -923,7 +935,7 @@ function rTaste(){
   h=`<div class="line flt"><select class="field" data-f="lse" aria-label="계절" style="flex:0 0 calc(50% - 4px)">${['계절',...SEASONS].map((n,i)=>`<option value="${i-1}" ${i-1===lkSeason?'selected':''}>${n}</option>`).join('')}</select></div>`+
    `<div class="cg two">${state.looks.filter(o=>lkSeason<0||!o.se||!o.se.length||o.se.includes(lkSeason)).map(o=>IMG[o.id]?`<button class="ci" data-act="lookOpen" data-k="${o.id}" aria-label="스타일 사진 크게 보기"><img src="${IMG[o.id]}" alt=""><span>${esc(o.m||'')}</span></button>`:'').join('')}</div>`;
  }else{
-  h=`<div class="cg two ws">${state.wish.map(x=>`<div class="sw ${swOpen===x.id?'open':''}" data-sw="${x.id}"><button class="swt rb" data-act="wsDel" data-k="${x.id}" aria-label="지우기" title="지우기"><svg viewBox="0 0 24 24"><path d="M5 7.500h14M10 4.500h4M7 7.500l.8 11a1.500 1.500 0 0 0 1.500 1.400h5.400a1.500 1.500 0 0 0 1.500-1.400l.8-11M10.500 11v5.500M13.500 11v5.500"/></svg></button><div class="swc"><div class="wimg">${x.img&&IMG[x.img]?`<button data-act="imgOpen" data-k="${x.img}" aria-label="사진 크게 보기"><img src="${IMG[x.img]}" alt="" draggable="false"></button>`:''}<button class="ck ${x.d?'on':''}" data-act="wsDone" data-k="${x.id}" aria-pressed="${!!x.d}" aria-label="샀어요"></button></div><div class="wn ${x.d?'dn':''}">${esc(x.n)}</div><div class="small">${x.a?won(x.a)+'원':''}</div></div></div>`).join('')}</div>`.replace(/(\d)\.500/g,'$1.5');
+  h=`<div class="cg two ws">${state.wish.map(x=>`<div class="sw cardsw ${swOpen===x.id?'open':''}" data-sw="${x.id}"><span class="swa v"><button class="rb" data-act="wsEdit" data-k="${x.id}" aria-label="고치기" title="고치기"><svg viewBox="0 0 24 24"><path d="M4.5 19.5h4L19.5 8.5l-4-4-11 11v4zM13.5 6.5l4 4"/></svg></button><button class="rb" data-act="wsDel" data-k="${x.id}" aria-label="지우기" title="지우기"><svg viewBox="0 0 24 24"><path d="M5 7.5h14M10 4.5h4M7 7.5l.8 11a1.5 1.5 0 0 0 1.5 1.4h5.4a1.5 1.5 0 0 0 1.5-1.4l.8-11M10.5 11v5.5M13.5 11v5.5"/></svg></button></span><div class="swc"><div class="wimg">${x.img&&IMG[x.img]?`<button data-act="imgOpen" data-k="${x.img}" aria-label="사진 크게 보기"><img src="${IMG[x.img]}" alt="" draggable="false"></button>`:''}<button class="ck ${x.d?'on':''}" data-act="wsDone" data-k="${x.id}" aria-pressed="${!!x.d}" aria-label="샀어요"></button></div><div class="wn ${x.d?'dn':''}">${esc(x.n)}</div><div class="small">${x.a?won(x.a)+'원':''}</div></div></div>`).join('')}</div>`.replace(/(\d)\.500/g,'$1.5');
  }
  $('clBody').innerHTML=h;
  $('clCat').innerHTML=CATS.map(c=>`<option ${c===clNewCat?'selected':''}>${c}</option>`).join('');
@@ -948,7 +960,7 @@ function rTaste(){
  const lc=lbCur&&state.lib.find(b=>b.id===lbCur);
  for(const [id,on] of [['lbSheet',lbOpen],['lbView',!!lc]]) if($(id).hidden===on) $(id).hidden=!on;
  if(lc) $('lbBody').innerHTML=`${lc.img&&IMG[lc.img]?`<img src="${IMG[lc.img]}" alt="" style="display:block;max-width:60%;max-height:38vh;margin:0 auto 14px;border-radius:10px;box-shadow:var(--shadow)">`:''}<b style="font-size:16px;display:block;padding-right:40px">${esc(lc.t)}</b><div class="small" style="margin:2px 0 8px">${lc.k==='책'?'도서':'영화'}${lc.d?' · '+lc.d.replace(/-/g,'.'):''}</div><div class="stars ro">${starRow(lc.s||0)}</div>${lc.r?`<div style="white-space:pre-wrap;margin-top:10px;font-size:14px">${esc(lc.r)}</div>`:''}`;
- $('tripList').innerHTML=state.travel.map((t,i)=>`<div class="item"><div class="t"><h3>${esc(t.p)}${t.ex?'<span class="ex">예시</span>':''}</h3><button class="chip" data-act="stage" data-i="${i}">${STAGES[t.st]}</button></div><p><button class="x" style="padding-left:0" data-act="deltrip" data-i="${i}" title="지우기">${XI}</button></p></div>`).join('');
+ $('tripList').innerHTML=state.travel.map((t,i)=>`<div class="sw wrow one ${trSw===String(i)?'open':''}" data-sw="${i}"><span class="swa "><button class="rb" data-act="deltrip" data-i="${i}" aria-label="지우기" title="지우기"><svg viewBox="0 0 24 24"><path d="M5 7.5h14M10 4.5h4M7 7.5l.8 11a1.5 1.5 0 0 0 1.5 1.4h5.4a1.5 1.5 0 0 0 1.5-1.4l.8-11M10.5 11v5.5M13.5 11v5.5"/></svg></button></span><div class="swc item"><div class="t"><h3>${esc(t.p)}${t.ex?'<span class="ex">예시</span>':''}</h3><button class="chip" data-act="stage" data-i="${i}">${STAGES[t.st]}</button></div></div></div>`).join('');
 }
 
 /* 캘린더: 앞면은 저널(기분 색과 일기), 뒤집으면 일정(그날의 일정 적기와 이번 주 한눈에 보기) */
@@ -975,7 +987,7 @@ function rReview(){
  $('cal').innerHTML=h;
  if(!sched){
   const jr=d&&(d.moodV!=null||d.moodName||d.note||d.weather), more=d&&d.note;
-  $('dayView').innerHTML=jr?`<button class="row acc" data-act="jopen" aria-expanded="${jOpen}" ${more?'':'disabled'}><span>${d.moodV!=null?`<i class="mdot" style="background:${moodColor(d.moodV)}"></i>`:''}${esc(d.moodName||(d.moodV!=null?'기분':'일기'))}</span>${more?'<svg viewBox="0 0 24 24"><path d="m6 9.5 6 6 6-6"/></svg>':''}</button>`+
+  $('dayView').innerHTML=jr?`<div class="sw wrow ${jSw?'open':''}" data-sw="j"><span class="swa "><button class="rb" data-act="jnEdit" aria-label="고치기" title="고치기"><svg viewBox="0 0 24 24"><path d="M4.5 19.5h4L19.5 8.5l-4-4-11 11v4zM13.5 6.5l4 4"/></svg></button><button class="rb" data-act="jnDel" aria-label="지우기" title="지우기"><svg viewBox="0 0 24 24"><path d="M5 7.5h14M10 4.5h4M7 7.5l.8 11a1.5 1.5 0 0 0 1.5 1.4h5.4a1.5 1.5 0 0 0 1.5-1.4l.8-11M10.5 11v5.5M13.5 11v5.5"/></svg></button></span><div class="swc"><button class="row acc" data-act="jopen" aria-expanded="${jOpen}" ${more?'':'disabled'}><span>${d.moodV!=null?`<i class="mdot" style="background:${moodColor(d.moodV)}"></i>`:''}${esc(d.moodName||(d.moodV!=null?'기분':'일기'))}</span>${more?'<svg viewBox="0 0 24 24"><path d="m6 9.5 6 6 6-6"/></svg>':''}</button></div></div>`+
     (jOpen&&more?`<div class="jtxt">${esc(d.note||'')}</div>`:'')
    :'';
   return}
@@ -997,7 +1009,7 @@ function rLedger(){
    t=rows.length?`<table class="lt"><thead><tr><th>날짜</th><th>지급처</th><th>내용</th><th>금액</th></tr></thead><tbody>${rows.map(([k,x])=>`<tr><td>${+k.slice(5,7)}/${+k.slice(8)}</td><td>${esc(x.p||(x.m&&!x.p?x.m:''))}</td><td>${esc(x.p?x.m||'':'')}</td><td>${won(x.a)}</td></tr>`).join('')}</tbody></table>`:'<div class="small" style="padding:10px 0 0 14px">쓴 돈이 없어요</div>'}
   if(editing) return '';
   return `<div class="lc"><button class="lcb" data-act="lgcat" data-k="${esc(c)}" aria-expanded="${open}"><i style="background:${catColor(i)}"></i><span class="lcn">${esc(c)}</span><span class="lcv">${bu&&v>bu?'<span class="tg late" style="margin-right:6px">초과</span>':''}<b>${won(v)}</b>${bu?' / '+won(bu):''}</span></button>${bu?`<div class="bar"><i style="width:${Math.min(100,v/bu*100)}%"></i></div>`:''}${t}</div>`}).join('');
- if(editing) $('lgCats').innerHTML=state.budgets.map((b,i)=>`<div class="row"><span>${esc(b.n)}</span><span style="white-space:nowrap;display:flex;align-items:center"><input class="field" inputmode="numeric" data-b="${i}" value="${b.a?won(b.a):''}" aria-label="${esc(b.n)} 한 달 예산" style="width:120px;text-align:right"><button class="x" data-act="delbudget" data-i="${i}" title="지우기">${XI}</button></span></div>`).join('');
+ if(editing) $('lgCats').innerHTML=state.budgets.map((b,i)=>`<div class="sw wrow one ${bgSw===String(i)?'open':''}" data-sw="${i}"><span class="swa "><button class="rb" data-act="delbudget" data-i="${i}" aria-label="지우기" title="지우기"><svg viewBox="0 0 24 24"><path d="M5 7.5h14M10 4.5h4M7 7.5l.8 11a1.5 1.5 0 0 0 1.5 1.4h5.4a1.5 1.5 0 0 0 1.5-1.4l.8-11M10.5 11v5.5M13.5 11v5.5"/></svg></button></span><div class="swc row"><span>${esc(b.n)}</span><input class="field" inputmode="numeric" data-b="${i}" value="${b.a?won(b.a):''}" aria-label="${esc(b.n)} 한 달 예산" style="width:120px;text-align:right"></div></div>`).join('');
  $('budgetForm').hidden=!editing;$('budBtn').setAttribute('aria-pressed',editing);
 }
 
@@ -1184,12 +1196,14 @@ document.addEventListener('click',e=>{
   if(a==='clTab') clTab=i;
   else if(a==='lbAdd'){lbOpen=true;lbStar=0;lbShot='';$('lbTitle').value='';$('lbRev').value='';$('lbDate').value=TODAY}
   else if(a==='lbDel'){const n=state.lib.findIndex(b=>b.id===lbCur);if(n>=0){if(state.lib[n].img)imgDel(state.lib[n].img);state.lib.splice(n,1)}lbCur=null}
-  else if(a==='clAdd'){if(clTab===0){clOpen=true;clPick=[clSeason<0?NOWSE:clSeason];clNewCat=clCat||'상의';clShot='';$('clName').value=''}
+  else if(a==='clEdit'){const x=state.closet.find(o=>o.id===k);if(x){clEdit=k;clOpen=true;swOpen=null;clPick=(x.se||[]).slice();clNewCat=x.cat;clShot='';$('clName').value=x.n||''}}
+  else if(a==='wsEdit'){const x=state.wish.find(o=>o.id===k);if(x){wsEdit=k;wsOpen=true;swOpen=null;wsShot='';$('wsName').value=x.n;$('wsPrice').value=x.a?won(x.a):''}}
+  else if(a==='clAdd'){clEdit=wsEdit=null;if(clTab===0){clOpen=true;clPick=[clSeason<0?NOWSE:clSeason];clNewCat=clCat||'상의';clShot='';$('clName').value=''}
    else if(clTab===1){ofOpen=true;ofPick=[];ofLay=[];ofSel=null;ofStep=0;ofSe=-1;ofCat='상의'}
    else if(clTab===2){lkOpen=true;lkPick=lkSeason<0?[]:[lkSeason]}
-   else{wsOpen=true;wsShot=''}}
+   else{wsOpen=true;wsShot='';$('wsName').value='';$('wsPrice').value=''}}
   else if(a==='clPick') clPick=clPick.includes(i)?clPick.filter(x=>x!==i):[...clPick,i];
-  else if(a==='clDel'){const n=state.closet.findIndex(x=>x.id===k);if(n>=0){if(state.closet[n].img)imgDel(state.closet[n].img);state.closet.splice(n,1)}}
+  else if(a==='clDel'){swOpen=null;const n=state.closet.findIndex(x=>x.id===k);if(n>=0){if(state.closet[n].img)imgDel(state.closet[n].img);state.closet.splice(n,1)}}
   else if(a==='ofToggle') ofPick=ofPick.includes(k)?ofPick.filter(x=>x!==k):[...ofPick,k];
   else if(a==='ofOpen') ofCur=k;
   else if(a==='ofBack'){ofStep=0;ofOpen=true}
@@ -1218,6 +1232,8 @@ document.addEventListener('click',e=>{
  if(a==='lgm') lgOff+=i;
  if(a==='lgcat') lgOpen=lgOpen===b.dataset.k?null:b.dataset.k;
  if(a==='jopen') jOpen=!jOpen;
+ if(a==='jnEdit'){jnOpen=true;jKey=selDay;moodShown=false;jSw=null;refresh();return}
+ if(a==='jnDel'){const d=state.days[selDay];if(d){delete d.moodV;delete d.moodName;delete d.note;delete d.weather}jSw=null;jOpen=false;refresh();return}
  if(a==='day') jOpen=false;
  if(a==='habit'||a==='hcheck') toggleToday(b.dataset.k);
  else if(a==='cup') drink(i);
@@ -1233,10 +1249,11 @@ document.addEventListener('click',e=>{
  else if(a==='hpage') hoff=Math.max(0,hoff+i);
  else if(a==='hcell'){const x=day(b.dataset.d);x.h[hsel]=!hval(x,hsel);if(!x.h[hsel]&&x.ht)delete x.ht[hsel]}
  else if(a==='pick'){$('amt').value=won(i);return}
- else if(a==='delspend') day(b.dataset.k).spend.splice(i,1);
+ else if(a==='delspend'){day(b.dataset.k).spend.splice(i,1);spSw=null}
+ else if(a==='spEdit'){const x=day().spend[i];if(x){spEdit=i;spOpen=true;spSw=null;$('amt').value=won(x.a);$('spPayee').value=x.p||'';$('spMemo').value=x.m||'';$('spDate').value=TODAY;setTimeout(()=>{$('spCat').value=state.budgets.some(o=>o.n===x.c)?x.c:''},0)}}
  else if(a==='editBudget'||a==='goBudget') editing=!editing;
- else if(a==='spAdd') spOpen=!spOpen;
- else if(a==='delbudget') state.budgets.splice(i,1);
+ else if(a==='spAdd'){spOpen=!spOpen;spEdit=null;$('amt').value='';$('spPayee').value='';$('spMemo').value='';$('spCat').value='';$('spDate').value=TODAY}
+ else if(a==='delbudget'){state.budgets.splice(i,1);bgSw=null}
  else if(a==='mblk') mcur=i;
  else if(a==='medit') medit=!medit;
  else if(a==='mz'){const it=state.mandal[MPOS.indexOf(mcur)].items[i];if(it.t) it.d=it.d?0:1; else medit=true}
@@ -1246,7 +1263,7 @@ document.addEventListener('click',e=>{
  else if(a==='kind') kind=b.dataset.k;
 
  else if(a==='stage') state.travel[i].st=(state.travel[i].st+1)%3;
- else if(a==='deltrip') state.travel.splice(i,1);
+ else if(a==='deltrip'){state.travel.splice(i,1);trSw=null}
  else if(a==='delman') state.manual.splice(i,1);
  else if(a==='day'){selDay=b.dataset.k;calOff=(+selDay.slice(0,4)-NOW.getFullYear())*12+(+selDay.slice(5,7)-1-NOW.getMonth())}
  refresh();
@@ -1260,10 +1277,10 @@ $('tdForm').addEventListener('submit',e=>{e.preventDefault();
  if(old){old.t=t;old.due=$('tdDate').value||''}else state.todos.push({id:uid(),t,due:$('tdDate').value||'',d:0});
  $('tdText').value='';tdOpen=false;tdEdit=null;refresh()});
 $('clForm').addEventListener('submit',e=>{e.preventDefault();
- const n=$('clName').value.trim(); if(!n&&!clShot) return;
- const it={id:uid(),n,cat:$('clCat').value,se:clPick.slice().sort()};
- if(clShot){it.img=uid();imgPut(it.img,clShot)}
- state.closet.push(it);clOpen=false;clShot='';$('clName').value='';refresh()});
+ const n=$('clName').value.trim(); if(!n&&!clShot&&!clEdit) return;
+ const old=clEdit&&state.closet.find(o=>o.id===clEdit), it=old||{id:uid()};Object.assign(it,{n,cat:$('clCat').value,se:clPick.slice().sort()});
+ if(clShot){if(it.img)imgDel(it.img);it.img=uid();imgPut(it.img,clShot)}
+ if(!old)state.closet.push(it);clEdit=null;clOpen=false;clShot='';$('clName').value='';refresh()});
 $('clPhoto').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{clShot=await shrink(f,640,true)}catch(err){clShot=''}refresh()});
 $('clCat').addEventListener('change',e=>{clNewCat=e.target.value});
 $('clBody').addEventListener('change',e=>{const f=e.target.dataset.f;if(!f)return;if(f==='se')clSeason=+e.target.value;else if(f==='lse')lkSeason=+e.target.value;else clCat=e.target.value;refresh()});
@@ -1274,7 +1291,7 @@ function swipeable(body,set){let g=null,moved=false;
   moved=true;const id=dx<0?g.w.dataset.sw:null;set(id);body.querySelectorAll('.sw').forEach(n=>n.classList.toggle('open',n.dataset.sw===id));g=null});
  addEventListener('pointerup',()=>{g=null});
  body.addEventListener('click',e=>{if(moved){moved=false;e.stopPropagation();e.preventDefault()}},true)}
-swipeable($('tdList'),id=>tdSw=id);swipeable($('clBody'),id=>swOpen=id);swipeable($('weekView'),id=>wkOpen=id);
+swipeable($('tdList'),id=>tdSw=id);swipeable($('dayView'),id=>jSw=id);swipeable($('spendList'),id=>spSw=id);swipeable($('lgCats'),id=>bgSw=id);swipeable($('tripList'),id=>trSw=id);swipeable($('clBody'),id=>swOpen=id);swipeable($('weekView'),id=>wkOpen=id);
 $('ofForm').addEventListener('submit',async e=>{e.preventDefault();if(!ofPick.length)return;
  await arrange();ofOpen=false;ofStep=1;ofSel=null;refresh()});
 /* 캔버스 위에서 옷을 끌어 옮기고, 모서리 손잡이나 두 손가락으로 크기를 바꾼다 */
@@ -1300,8 +1317,8 @@ $('lookFile').addEventListener('change',async e=>{const fs=[...e.target.files];e
  for(const f of fs){try{const id=uid();imgPut(id,await shrink(f,1100));state.looks.unshift({id,m:'',se:lkPick.slice()})}catch(err){}}lkOpen=false;refresh()});
 $('wsForm').addEventListener('submit',e=>{e.preventDefault();
  const n=$('wsName').value.trim(); if(!n) return;
- const w={id:uid(),n,a:digits($('wsPrice').value),d:0};if(wsShot){w.img=uid();imgPut(w.img,wsShot);wsShot=''}
- state.wish.push(w);$('wsName').value='';$('wsPrice').value='';wsOpen=false;refresh()});
+ const oldw=wsEdit&&state.wish.find(o=>o.id===wsEdit), w=oldw||{id:uid(),d:0};w.n=n;w.a=digits($('wsPrice').value);if(wsShot){if(w.img)imgDel(w.img);w.img=uid();imgPut(w.img,wsShot);wsShot=''}
+ if(!oldw)state.wish.push(w);wsEdit=null;$('wsName').value='';$('wsPrice').value='';wsOpen=false;refresh()});
 $('wsPrice').addEventListener('input',money);
 for(const [id,f] of [['clSheet',()=>clOpen=false],['wsSheet',()=>wsOpen=false],['lkSheet',()=>lkOpen=false],['ofSheet',()=>ofOpen=false],['lookView',()=>viewCur=null],['ofView',()=>ofCur=null]]) $(id).addEventListener('click',e=>{if(e.target===$(id)){f();refresh()}});
 $('tdModal').addEventListener('click',e=>{if(e.target===$('tdModal')){tdOpen=false;refresh()}});
@@ -1314,7 +1331,9 @@ for(const [id,f] of [['jnSheet',()=>jnOpen=false],['evSheet',()=>evOpen=false]])
 $('spendForm').addEventListener('submit',e=>{e.preventDefault();
  const n=digits($('amt').value); if(!n) return;
  const k=$('spDate').value||TODAY, c=$('spCat').value||'미분류', pe=$('spPayee').value.trim(), m=$('spMemo').value.trim();
- day(k).spend.push({a:n,c,p:pe,m});
+ if(spEdit!=null&&day().spend[spEdit]){const old=day().spend[spEdit];if(k===TODAY)Object.assign(old,{a:n,c:$('spCat').value?c:(old.c||c),p:pe,m});else{day().spend.splice(spEdit,1);day(k).spend.push({a:n,c,p:pe,m})}}
+ else day(k).spend.push({a:n,c,p:pe,m});
+ spEdit=null;
  if(pe&&c!=='미분류')(state.shops||(state.shops={}))[pe]=c;
  $('amt').value='';$('spPayee').value='';$('spMemo').value='';$('spCat').value='';$('spDate').value=TODAY;$('ocr').innerHTML='';spOpen=false;refresh()});
 $('spCat').addEventListener('change',e=>{if(e.target.value==='__new'){e.target.value='';editing=true;spOpen=false;refresh()}});
