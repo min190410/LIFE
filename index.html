@@ -482,6 +482,18 @@ select.field:invalid,select.field option[value=""]{color:var(--mute)}
 #clTabs{gap:0;flex-wrap:nowrap}
 #shelves{justify-content:center;gap:12px;padding-bottom:14px}
 .shb{padding:10px;color:var(--mute)}.shb svg{width:18px;height:18px}.shb.on{color:var(--ink);border-color:var(--ink);box-shadow:var(--shadow)}
+.cg.ws{gap:16px 12px}
+.sw{position:relative;overflow:hidden;border-radius:16px;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.swc{transition:transform .22s cubic-bezier(.2,.8,.2,1)}
+.sw.open .swc{transform:translateX(-52px)}
+.swt{position:absolute;right:2px;top:38%;opacity:0;pointer-events:none;transition:opacity .2s}
+.sw.open .swt{opacity:1;pointer-events:auto}
+.wimg{position:relative;aspect-ratio:3/4;border-radius:16px;background:#fff;border:1px solid var(--cardb);overflow:hidden;margin-bottom:8px}
+.wimg>button:first-child:not(.ck){display:block;width:100%;height:100%}
+.wimg img{width:100%;height:100%;object-fit:contain;display:block}
+.wimg .ck{position:absolute;top:8px;left:8px;margin:0;background:color-mix(in srgb,#fff 80%,transparent)}
+.wimg .ck.on{background:var(--ink)}
+.wn{font-size:14px;line-height:1.35;overflow-wrap:anywhere}.wn.dn{text-decoration:line-through;color:var(--mute)}
 .vw{width:100%;max-width:340px}
 #ofBig{position:relative;aspect-ratio:3/4;border-radius:20px;overflow:hidden}
 .th{flex:none;width:44px;height:44px;border-radius:12px;overflow:hidden;border:1px solid var(--cardb);margin-right:2px}.th img{width:100%;height:100%;object-fit:cover}
@@ -746,7 +758,7 @@ function rGoals(){
 /* 옷장: 옷(계절·구분별), 닮고 싶은 스타일 사진, 구매 희망 */
 const CLTABS=['옷장','조합','스타일','위시'], SEASONS=['봄','여름','가을','겨울'], CATS=['상의','바지','치마','원피스','아우터','악세서리','신발','잡화'];
 const NOWSE=[3,3,0,0,0,1,1,1,2,2,2,3][NOW.getMonth()];
-let clTab=1, clSeason=-1, clCat='', clNewCat='상의', clOpen=false, wsOpen=false, ofOpen=false, clPick=[], ofPick=[], clShot='', wsShot='', viewCur=null, ofCur=null, ofSe=-1, ofCat='상의';
+let clTab=1, clSeason=-1, clCat='', clNewCat='상의', clOpen=false, wsOpen=false, ofOpen=false, clPick=[], ofPick=[], clShot='', wsShot='', viewCur=null, ofCur=null, swOpen=null, ofSe=-1, ofCat='상의';
 /* 조합 그림: 고른 옷 사진을 흰 판 위에 왼쪽(옷), 오른쪽(소품·신발)으로 늘어놓는다 */
 const WT={'상의':1.3,'아우터':1.3,'원피스':1.7,'바지':1.2,'치마':1,'신발':1.4}, LEFT=['아우터','상의','원피스','바지','치마'], RIGHT=['악세서리','잡화','신발'];
 /* 고른 옷 사진들을 흰 바탕 한 장의 사진으로 굽는다 */
@@ -798,7 +810,7 @@ function rTaste(){
  }else if(clTab===2){
   h=`<div class="cg two">${state.looks.map(o=>IMG[o.id]?`<button class="ci" data-act="lookOpen" data-k="${o.id}" aria-label="스타일 사진 크게 보기"><img src="${IMG[o.id]}" alt=""><span>${esc(o.m||'')}</span></button>`:'').join('')}</div>`;
  }else{
-  h=state.wish.map(x=>`<div class="trow" style="align-items:center"><button class="ck ${x.d?'on':''}" data-act="wsDone" data-k="${x.id}" aria-pressed="${!!x.d}" aria-label="샀어요" style="margin-top:0"></button>${x.img&&IMG[x.img]?`<button class="th" data-act="imgOpen" data-k="${x.img}" aria-label="사진 크게 보기"><img src="${IMG[x.img]}" alt=""></button>`:''}<div class="tb"><div class="tt ${x.d?'dn':''}">${esc(x.n)}</div></div><span style="white-space:nowrap">${x.a?won(x.a)+'원':''}<button class="x" data-act="wsDel" data-k="${x.id}" aria-label="지우기" title="지우기">${XI}</button></span></div>`).join('');
+  h=`<div class="cg two ws">${state.wish.map(x=>`<div class="sw ${swOpen===x.id?'open':''}" data-sw="${x.id}"><button class="swt rb" data-act="wsDel" data-k="${x.id}" aria-label="지우기" title="지우기"><svg viewBox="0 0 24 24"><path d="M5 7.500h14M10 4.500h4M7 7.500l.8 11a1.500 1.500 0 0 0 1.500 1.400h5.400a1.500 1.500 0 0 0 1.500-1.400l.8-11M10.500 11v5.500M13.500 11v5.500"/></svg></button><div class="swc"><div class="wimg">${x.img&&IMG[x.img]?`<button data-act="imgOpen" data-k="${x.img}" aria-label="사진 크게 보기"><img src="${IMG[x.img]}" alt="" draggable="false"></button>`:''}<button class="ck ${x.d?'on':''}" data-act="wsDone" data-k="${x.id}" aria-pressed="${!!x.d}" aria-label="샀어요"></button></div><div class="wn ${x.d?'dn':''}">${esc(x.n)}</div><div class="small">${x.a?won(x.a)+'원':''}</div></div></div>`).join('')}</div>`.replace(/(\d)\.500/g,'$1.5');
  }
  $('clBody').innerHTML=h;
  $('clCat').innerHTML=CATS.map(c=>`<option ${c===clNewCat?'selected':''}>${c}</option>`).join('');
@@ -1062,7 +1074,7 @@ document.addEventListener('click',e=>{
   else if(a==='imgOpen') viewCur={id:k};
   else if(a==='lookDel'){state.looks=state.looks.filter(o=>o.id!==viewCur.id);imgDel(viewCur.id);viewCur=null}
   else if(a==='wsDone'){const x=state.wish.find(o=>o.id===k);if(x)x.d=x.d?0:1}
-  else if(a==='wsDel'){const x=state.wish.find(o=>o.id===k);if(x&&x.img)imgDel(x.img);state.wish=state.wish.filter(o=>o.id!==k)}
+  else if(a==='wsDel'){swOpen=null;const x=state.wish.find(o=>o.id===k);if(x&&x.img)imgDel(x.img);state.wish=state.wish.filter(o=>o.id!==k)}
   else hit=false;
   if(hit){refresh();return}}
  const a=b.dataset.act, i=+b.dataset.i, d=day();
@@ -1119,6 +1131,13 @@ $('clForm').addEventListener('submit',e=>{e.preventDefault();
 $('clPhoto').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{clShot=await shrink(f,640,true)}catch(err){clShot=''}refresh()});
 $('clCat').addEventListener('change',e=>{clNewCat=e.target.value});
 $('clBody').addEventListener('change',e=>{const f=e.target.dataset.f;if(!f)return;if(f==='se')clSeason=+e.target.value;else clCat=e.target.value;refresh()});
+/* 왼쪽으로 밀면 휴지통이 나온다 */
+(()=>{let g=null,moved=false;const body=$('clBody');
+ body.addEventListener('pointerdown',e=>{const w=e.target.closest('.sw');moved=false;g=w?{w,x:e.clientX,y:e.clientY}:null});
+ body.addEventListener('pointermove',e=>{if(!g)return;const dx=e.clientX-g.x,dy=e.clientY-g.y;if(Math.abs(dx)<24||Math.abs(dx)<Math.abs(dy))return;
+  moved=true;swOpen=dx<0?g.w.dataset.sw:null;body.querySelectorAll('.sw').forEach(n=>n.classList.toggle('open',n.dataset.sw===swOpen));g=null});
+ addEventListener('pointerup',()=>{g=null});
+ body.addEventListener('click',e=>{if(moved){moved=false;e.stopPropagation();e.preventDefault()}},true)})();
 $('ofForm').addEventListener('submit',async e=>{e.preventDefault();if(!ofPick.length)return;
  const o={id:uid(),n:'',items:ofPick.slice()};
  try{o.img=uid();imgPut(o.img,await bake(o))}catch(err){delete o.img}
