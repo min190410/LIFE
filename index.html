@@ -461,6 +461,19 @@ select.field:invalid,select.field option[value=""]{color:var(--mute)}
 .ci img+span:empty{display:none}
 .ci .x{position:absolute;top:2px;right:2px;z-index:2}
 .tt.dn{text-decoration:line-through;color:var(--mute)}
+.flt{margin:4px 0 12px}.flt .field{min-height:36px;padding:6px 10px;font-size:13px}
+.cg.four{grid-template-columns:repeat(4,1fr);gap:8px}
+.ci.sel{outline:2px solid var(--ink);outline-offset:-2px}
+.ci.of{padding:0;display:block;background:#fff}.ci.of.pick{outline:2px solid var(--ink);outline-offset:-2px}
+.col{position:absolute;inset:0;display:flex;gap:4%;padding:7%;background:#fff}
+.col>div{flex:1;display:flex;flex-direction:column;gap:3%;min-width:0;min-height:0}
+.ct{flex-basis:0!important;min-height:0;display:flex;align-items:center;justify-content:center;font-size:11px;color:#555;text-align:center}
+.ci .ct img,.ct img{position:static;width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply}
+.ci.cl img{object-fit:contain;background:#fff}
+.vw{width:100%;max-width:340px}
+#ofBig{position:relative;aspect-ratio:3/4;border-radius:20px;overflow:hidden}
+.th{flex:none;width:44px;height:44px;border-radius:12px;overflow:hidden;border:1px solid var(--cardb);margin-right:2px}.th img{width:100%;height:100%;object-fit:cover}
+#wsPhotoL.has{color:var(--ink);background:var(--fill);border-radius:999px}
 #clPhotoL.has{color:var(--ink);background:var(--fill);border-radius:999px}
 .grab{width:36px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 10px}
 .fl{display:flex;flex-direction:column;gap:5px;flex:1;min-width:0;font-size:11px;color:var(--mute)}
@@ -502,10 +515,16 @@ select.field:invalid,select.field option[value=""]{color:var(--mute)}
 <div class="modal bottom" id="wsSheet" hidden><div class="sheet card" role="dialog" aria-modal="true" aria-label="구매 희망 더하기">
  <div class="grab"></div>
  <form id="wsForm">
-  <div class="line" style="align-items:flex-end"><label class="fl">이름<input class="field" id="wsName" maxlength="40"></label><label class="fl" style="flex:0 0 30%">가격<input class="field" id="wsPrice" inputmode="numeric" style="text-align:right"></label><button class="ib" aria-label="저장" title="저장" style="margin-bottom:5px;width:34px;height:34px"><svg viewBox="0 0 24 24"><path d="M5 4.5h11l3 3v12H5zM8 4.5v5h7v-5M8 19.5v-6h8v6"/></svg></button></div>
+  <div class="line" style="align-items:flex-end"><label class="fl">이름<input class="field" id="wsName" maxlength="40"></label><label class="fl" style="flex:0 0 28%">가격<input class="field" id="wsPrice" inputmode="numeric" style="text-align:right"></label><label class="ib" for="wsPhoto" id="wsPhotoL" aria-label="사진" title="사진" style="margin-bottom:5px"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="8.5" cy="10" r="1.6"/><path d="m4 17 5-4.5 3.5 3 3-2.5 4.5 4"/></svg></label><input type="file" id="wsPhoto" accept="image/*" hidden><button class="ib" aria-label="저장" title="저장" style="margin-bottom:5px"><svg viewBox="0 0 24 24"><path d="M5 4.5h11l3 3v12H5zM8 4.5v5h7v-5M8 19.5v-6h8v6"/></svg></button></div>
  </form>
 </div></div>
-<div class="modal" id="lookView" hidden><div style="position:relative;max-width:100%;max-height:100%"><img id="lookImg" alt="" style="display:block;max-width:100%;max-height:78vh;border-radius:20px"><button class="rb" data-act="lookDel" aria-label="지우기" style="position:absolute;top:10px;right:10px"><svg viewBox="0 0 24 24"><path d="m7 7 10 10M17 7 7 17"/></svg></button></div></div>
+<div class="modal bottom" id="ofSheet" hidden><div class="sheet card" role="dialog" aria-modal="true" aria-label="조합 만들기">
+ <div class="grab"></div>
+ <form id="ofForm"><div class="line" style="align-items:flex-end"><label class="fl">이름<input class="field" id="ofNameI" maxlength="20"></label><button class="ib" aria-label="저장" title="저장" style="margin-bottom:5px"><svg viewBox="0 0 24 24"><path d="M5 4.5h11l3 3v12H5zM8 4.5v5h7v-5M8 19.5v-6h8v6"/></svg></button></div></form>
+ <div class="cg four" id="ofGrid" style="max-height:44vh;overflow-y:auto;margin-top:12px;padding:2px"></div>
+</div></div>
+<div class="modal" id="lookView" hidden><div class="vw"><div style="position:relative"><img id="lookImg" alt="" style="display:block;width:100%;max-height:64vh;object-fit:contain;border-radius:20px"><button class="rb" data-act="lookDel" id="lookDelB" aria-label="지우기" style="position:absolute;top:10px;right:10px"><svg viewBox="0 0 24 24"><path d="m7 7 10 10M17 7 7 17"/></svg></button></div><textarea class="field" id="lookMemo" rows="2" maxlength="200" aria-label="메모" style="margin-top:10px"></textarea></div></div>
+<div class="modal" id="ofView" hidden><div class="vw"><div id="ofBig"></div><div class="split" style="align-items:center;margin-top:10px;color:#fff"><b id="ofName"></b><span style="display:flex;gap:8px"><button class="rb" data-act="ofWear" id="ofWearB" title="오늘 입기"><svg viewBox="0 0 24 24"><path d="m6 12.5 4 4 8-9"/></svg></button><button class="rb" data-act="ofDel" aria-label="지우기" title="지우기"><svg viewBox="0 0 24 24"><path d="m7 7 10 10M17 7 7 17"/></svg></button></span></div></div></div>
 <div class="modal bottom" id="tdModal" hidden><div class="sheet card" role="dialog" aria-modal="true" aria-label="할 일 더하기">
  <div class="grab"></div>
  <form id="tdForm">
@@ -538,7 +557,7 @@ const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 const moodColor=v=>{const a=hex(PAL[look].mood[0]),b=hex(PAL[look].mood[1]);return 'rgb('+a.map((x,i)=>Math.round(x+(b[i]-x)*v/100)).join(',')+')'};
 
 const seed=()=>({mandal:null,todos:[],events:[],days:{},trips:[0,0,0,0],license:0,outfits:0,style:[0,0,0,0],budgets:[],
- closet:[],looks:[],wish:[],lib:[],travel:[{p:'그리스 · 이탈리아',st:1}],manual:[],weeks:{}});
+ closet:[],looks:[],wish:[],fits:[],lib:[],travel:[{p:'그리스 · 이탈리아',st:1}],manual:[],weeks:{}});
 let state=seed(), kind='책', shelf=0, selDay=TODAY, weekOff=0, editing=false, mcur=4, medit=false, hsel=null, hoff=0, calOff=0, spOpen=false;
 const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}}};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}};
@@ -713,8 +732,15 @@ function rGoals(){
 
 /* 취향 */
 /* 옷장: 옷(계절·구분별), 닮고 싶은 스타일 사진, 구매 희망 */
-const CLTABS=['옷','스타일','위시'], SEASONS=['봄','여름','가을','겨울'], CATS=['상의','바지','치마','원피스','아우터','악세서리','신발','잡화'];
-let clTab=0, clSeason=[3,3,0,0,0,1,1,1,2,2,2,3][NOW.getMonth()], clCat='상의', clOpen=false, wsOpen=false, clPick=[], clShot='', lookCur=null;
+const CLTABS=['옷','조합','스타일','위시'], SEASONS=['봄','여름','가을','겨울'], CATS=['상의','바지','치마','원피스','아우터','악세서리','신발','잡화'];
+const NOWSE=[3,3,0,0,0,1,1,1,2,2,2,3][NOW.getMonth()];
+let clTab=0, clSeason=-1, clCat='', clNewCat='상의', clOpen=false, wsOpen=false, ofOpen=false, clPick=[], ofPick=[], clShot='', wsShot='', viewCur=null, ofCur=null;
+/* 조합 그림: 고른 옷 사진을 흰 판 위에 왼쪽(옷), 오른쪽(소품·신발)으로 늘어놓는다 */
+const WT={'상의':1.3,'아우터':1.3,'원피스':1.7,'바지':1.2,'치마':1,'신발':1.4}, LEFT=['아우터','상의','원피스','바지','치마'], RIGHT=['악세서리','잡화','신발'];
+function collage(o){const its=o.items.map(id=>state.closet.find(x=>x.id===id)).filter(Boolean);
+ const col=cs=>{const a=its.filter(x=>cs.includes(x.cat)).sort((p,q)=>cs.indexOf(p.cat)-cs.indexOf(q.cat));
+  return a.length?`<div>${a.map(x=>`<div class="ct" style="flex:${WT[x.cat]||.8}">${x.img&&IMG[x.img]?`<img src="${IMG[x.img]}" alt="${esc(x.n)}">`:`<span>${esc(x.n)}</span>`}</div>`).join('')}</div>`:''};
+ return `<div class="col">${col(LEFT)}${col(RIGHT)}</div>`}
 /* 사진은 용량이 커서 브라우저의 별도 저장 공간(IndexedDB)에 줄여서 넣는다 */
 const IMG={}; let idb=null;
 (()=>{try{const r=indexedDB.open('life2027',1);r.onupgradeneeded=()=>r.result.createObjectStore('img');
@@ -728,25 +754,33 @@ const shrink=(file,max)=>new Promise((ok,no)=>{const im=new Image(),u=URL.create
 function rTaste(){
  $('shelves').innerHTML=SHELVES.map((n,i)=>`<button class="chip ${i===shelf?'on':''}" data-act="shelf" data-i="${i}">${n}</button>`).join('');
  SHELVES.forEach((_,i)=>$('shelf-'+i).hidden=i!==shelf);
+ state.looks=state.looks.map(x=>typeof x==='string'?{id:x,m:''}:x);
+ if(!state.fits) state.fits=[];
  $('clTabs').innerHTML=CLTABS.map((n,i)=>`<button class="chip ${i===clTab?'on':''}" data-act="clTab" data-i="${i}">${n}</button>`).join('');
- $('clAddBtn').setAttribute('aria-label',['옷 더하기','스타일 사진 올리기','구매 희망 더하기'][clTab]);
+ $('clAddBtn').setAttribute('aria-label',['옷 더하기','조합 만들기','스타일 사진 올리기','구매 희망 더하기'][clTab]);
+ const tile=x=>`${x.img&&IMG[x.img]?`<img src="${IMG[x.img]}" alt="">`:''}<span>${esc(x.n)}</span>`;
  let h='';
  if(clTab===0){
-  const inS=state.closet.filter(x=>!x.se||!x.se.length||x.se.includes(clSeason)), list=inS.filter(x=>x.cat===clCat);
-  h=`<div class="sz">${SEASONS.map((n,i)=>`<button class="${i===clSeason?'on':''}" data-act="clSeason" data-i="${i}" aria-pressed="${i===clSeason}">${n}</button>`).join('')}</div>`+
-   `<div class="hs">${CATS.map(c=>{const n=inS.filter(x=>x.cat===c).length;return `<button class="chip ${c===clCat?'on':''}" data-act="clCat" data-k="${c}">${c}${n?` <span class="small">${n}</span>`:''}</button>`}).join('')}</div>`+
-   `<div class="cg">${list.map(x=>`<div class="ci">${x.img&&IMG[x.img]?`<img src="${IMG[x.img]}" alt="">`:''}<span>${esc(x.n)}</span><button class="x" data-act="clDel" data-k="${x.id}" aria-label="지우기" title="지우기">${XI}</button></div>`).join('')}</div>`;
+  const list=state.closet.filter(x=>(clSeason<0||!x.se||!x.se.length||x.se.includes(clSeason))&&(!clCat||x.cat===clCat));
+  h=`<div class="line flt"><select class="field" data-f="se" aria-label="계절">${['계절',...SEASONS].map((n,i)=>`<option value="${i-1}" ${i-1===clSeason?'selected':''}>${n}</option>`).join('')}</select><select class="field" data-f="cat" aria-label="구분">${['구분',...CATS].map((n,i)=>`<option value="${i?n:''}" ${(i?n:'')===clCat?'selected':''}>${n}</option>`).join('')}</select></div>`+
+   `<div class="cg">${list.map(x=>`<div class="ci cl">${tile(x)}<button class="x" data-act="clDel" data-k="${x.id}" aria-label="지우기" title="지우기">${XI}</button></div>`).join('')}</div>`;
  }else if(clTab===1){
-  h=`<div class="cg two">${state.looks.map(id=>IMG[id]?`<button class="ci" data-act="lookOpen" data-k="${id}" aria-label="스타일 사진 크게 보기"><img src="${IMG[id]}" alt=""></button>`:'').join('')}</div>`;
+  const fit=day().fit;
+  h=`<div class="cg two">${state.fits.slice().sort((a,b)=>(b.id===fit)-(a.id===fit)).map(o=>`<button class="ci of ${o.id===fit?'pick':''}" data-act="ofOpen" data-k="${o.id}" aria-label="${esc(o.n||'조합')}">${collage(o)}</button>`).join('')}</div>`;
+ }else if(clTab===2){
+  h=`<div class="cg two">${state.looks.map(o=>IMG[o.id]?`<button class="ci" data-act="lookOpen" data-k="${o.id}" aria-label="스타일 사진 크게 보기"><img src="${IMG[o.id]}" alt=""><span>${esc(o.m||'')}</span></button>`:'').join('')}</div>`;
  }else{
-  h=state.wish.map(x=>`<div class="trow" style="align-items:center"><button class="ck ${x.d?'on':''}" data-act="wsDone" data-k="${x.id}" aria-pressed="${!!x.d}" aria-label="샀어요" style="margin-top:0"></button><div class="tb"><div class="tt ${x.d?'dn':''}">${esc(x.n)}</div></div><span style="white-space:nowrap">${x.a?won(x.a)+'원':''}<button class="x" data-act="wsDel" data-k="${x.id}" aria-label="지우기" title="지우기">${XI}</button></span></div>`).join('');
+  h=state.wish.map(x=>`<div class="trow" style="align-items:center"><button class="ck ${x.d?'on':''}" data-act="wsDone" data-k="${x.id}" aria-pressed="${!!x.d}" aria-label="샀어요" style="margin-top:0"></button>${x.img&&IMG[x.img]?`<button class="th" data-act="imgOpen" data-k="${x.img}" aria-label="사진 크게 보기"><img src="${IMG[x.img]}" alt=""></button>`:''}<div class="tb"><div class="tt ${x.d?'dn':''}">${esc(x.n)}</div></div><span style="white-space:nowrap">${x.a?won(x.a)+'원':''}<button class="x" data-act="wsDel" data-k="${x.id}" aria-label="지우기" title="지우기">${XI}</button></span></div>`).join('');
  }
  $('clBody').innerHTML=h;
- $('clCat').innerHTML=CATS.map(c=>`<option ${c===clCat?'selected':''}>${c}</option>`).join('');
+ $('clCat').innerHTML=CATS.map(c=>`<option ${c===clNewCat?'selected':''}>${c}</option>`).join('');
  $('clSe').innerHTML=SEASONS.map((n,i)=>`<button type="button" class="chip ${clPick.includes(i)?'on':''}" data-act="clPick" data-i="${i}" aria-pressed="${clPick.includes(i)}">${n}</button>`).join('');
- $('clPhotoL').classList.toggle('has',!!clShot);
- for(const [id,on] of [['clSheet',clOpen],['wsSheet',wsOpen],['lookView',!!lookCur]]) if($(id).hidden===on) $(id).hidden=!on;
- if(lookCur) $('lookImg').src=IMG[lookCur]||'';
+ $('clPhotoL').classList.toggle('has',!!clShot);$('wsPhotoL').classList.toggle('has',!!wsShot);
+ $('ofGrid').innerHTML=state.closet.slice().sort((a,b)=>CATS.indexOf(a.cat)-CATS.indexOf(b.cat)).map(x=>`<button type="button" class="ci cl ${ofPick.includes(x.id)?'sel':''}" data-act="ofToggle" data-k="${x.id}" aria-pressed="${ofPick.includes(x.id)}">${tile(x)}</button>`).join('');
+ const oc=ofCur&&state.fits.find(o=>o.id===ofCur);
+ for(const [id,on] of [['clSheet',clOpen],['wsSheet',wsOpen],['ofSheet',ofOpen],['lookView',!!viewCur],['ofView',!!oc]]) if($(id).hidden===on) $(id).hidden=!on;
+ if(viewCur){$('lookImg').src=IMG[viewCur.id]||'';const lk=viewCur.look&&state.looks.find(o=>o.id===viewCur.id);$('lookMemo').hidden=$('lookDelB').hidden=!lk;if(lk&&document.activeElement!==$('lookMemo'))$('lookMemo').value=lk.m||''}
+ if(oc){$('ofBig').innerHTML=collage(oc);$('ofName').textContent=oc.n||'';const on=day().fit===oc.id;$('ofWearB').setAttribute('aria-pressed',on);$('ofWearB').setAttribute('aria-label',on?'오늘 입기 취소':'오늘 입기')}
  $('libKind').innerHTML=['책','영화'].map(k=>`<button type="button" class="chip ${k===kind?'on':''}" data-act="kind" data-k="${k}">${k}</button>`).join('');
  $('libList').innerHTML=state.lib.map((b,i)=>`<div class="item"><div class="t"><h3>${esc(b.t)}${b.ex?'<span class="ex">예시</span>':''}</h3><span class="star">★ ${b.s.toFixed(1)}</span></div><p>${b.k}${b.r?' · '+esc(b.r):''}<button class="x" data-act="dellib" data-i="${i}" title="지우기">${XI}</button></p></div>`).join('');
  $('tripList').innerHTML=state.travel.map((t,i)=>`<div class="item"><div class="t"><h3>${esc(t.p)}${t.ex?'<span class="ex">예시</span>':''}</h3><button class="chip" data-act="stage" data-i="${i}">${STAGES[t.st]}</button></div><p><button class="x" style="padding-left:0" data-act="deltrip" data-i="${i}" title="지우기">${XI}</button></p></div>`).join('');
@@ -981,15 +1015,21 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('[data-act]'); if(!b) return;
  {const a=b.dataset.act,i=+b.dataset.i,k=b.dataset.k;let hit=true;
   if(a==='clTab') clTab=i;
-  else if(a==='clSeason') clSeason=i;
-  else if(a==='clCat') clCat=k;
-  else if(a==='clAdd'){if(clTab===0){clOpen=true;clPick=[clSeason];clShot='';$('clName').value=''}else if(clTab===1){$('lookFile').click();return}else wsOpen=true}
+  else if(a==='clAdd'){if(clTab===0){clOpen=true;clPick=[clSeason<0?NOWSE:clSeason];clNewCat=clCat||'상의';clShot='';$('clName').value=''}
+   else if(clTab===1){ofOpen=true;ofPick=[];$('ofNameI').value=''}
+   else if(clTab===2){$('lookFile').click();return}
+   else{wsOpen=true;wsShot=''}}
   else if(a==='clPick') clPick=clPick.includes(i)?clPick.filter(x=>x!==i):[...clPick,i];
   else if(a==='clDel'){const n=state.closet.findIndex(x=>x.id===k);if(n>=0){if(state.closet[n].img)imgDel(state.closet[n].img);state.closet.splice(n,1)}}
-  else if(a==='lookOpen') lookCur=k;
-  else if(a==='lookDel'){state.looks=state.looks.filter(x=>x!==lookCur);imgDel(lookCur);lookCur=null}
+  else if(a==='ofToggle') ofPick=ofPick.includes(k)?ofPick.filter(x=>x!==k):[...ofPick,k];
+  else if(a==='ofOpen') ofCur=k;
+  else if(a==='ofWear'){const d=day();d.fit=d.fit===ofCur?'':ofCur;if(d.fit)ofCur=null}
+  else if(a==='ofDel'){state.fits=state.fits.filter(o=>o.id!==ofCur);ofCur=null}
+  else if(a==='lookOpen') viewCur={id:k,look:true};
+  else if(a==='imgOpen') viewCur={id:k};
+  else if(a==='lookDel'){state.looks=state.looks.filter(o=>o.id!==viewCur.id);imgDel(viewCur.id);viewCur=null}
   else if(a==='wsDone'){const x=state.wish.find(o=>o.id===k);if(x)x.d=x.d?0:1}
-  else if(a==='wsDel') state.wish=state.wish.filter(o=>o.id!==k);
+  else if(a==='wsDel'){const x=state.wish.find(o=>o.id===k);if(x&&x.img)imgDel(x.img);state.wish=state.wish.filter(o=>o.id!==k)}
   else hit=false;
   if(hit){refresh();return}}
  const a=b.dataset.act, i=+b.dataset.i, d=day();
@@ -1042,16 +1082,22 @@ $('clForm').addEventListener('submit',e=>{e.preventDefault();
  const n=$('clName').value.trim(); if(!n&&!clShot) return;
  const it={id:uid(),n,cat:$('clCat').value,se:clPick.slice().sort()};
  if(clShot){it.img=uid();imgPut(it.img,clShot)}
- state.closet.push(it);clCat=it.cat;clOpen=false;clShot='';$('clName').value='';refresh()});
+ state.closet.push(it);clOpen=false;clShot='';$('clName').value='';refresh()});
 $('clPhoto').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{clShot=await shrink(f,600)}catch(err){clShot=''}refresh()});
-$('clCat').addEventListener('change',e=>{clCat=e.target.value});
+$('clCat').addEventListener('change',e=>{clNewCat=e.target.value});
+$('clBody').addEventListener('change',e=>{const f=e.target.dataset.f;if(!f)return;if(f==='se')clSeason=+e.target.value;else clCat=e.target.value;refresh()});
+$('ofForm').addEventListener('submit',e=>{e.preventDefault();if(!ofPick.length)return;
+ state.fits.unshift({id:uid(),n:$('ofNameI').value.trim(),items:ofPick.slice()});ofOpen=false;ofPick=[];refresh()});
+$('wsPhoto').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{wsShot=await shrink(f,700)}catch(err){wsShot=''}refresh()});
+$('lookMemo').addEventListener('input',e=>{const o=viewCur&&state.looks.find(x=>x.id===viewCur.id);if(o){o.m=e.target.value;save()}});
 $('lookFile').addEventListener('change',async e=>{const fs=[...e.target.files];e.target.value='';
- for(const f of fs){try{const id=uid();imgPut(id,await shrink(f,1100));state.looks.unshift(id)}catch(err){}}refresh()});
+ for(const f of fs){try{const id=uid();imgPut(id,await shrink(f,1100));state.looks.unshift({id,m:''})}catch(err){}}refresh()});
 $('wsForm').addEventListener('submit',e=>{e.preventDefault();
  const n=$('wsName').value.trim(); if(!n) return;
- state.wish.push({id:uid(),n,a:digits($('wsPrice').value),d:0});$('wsName').value='';$('wsPrice').value='';wsOpen=false;refresh()});
+ const w={id:uid(),n,a:digits($('wsPrice').value),d:0};if(wsShot){w.img=uid();imgPut(w.img,wsShot);wsShot=''}
+ state.wish.push(w);$('wsName').value='';$('wsPrice').value='';wsOpen=false;refresh()});
 $('wsPrice').addEventListener('input',money);
-for(const [id,f] of [['clSheet',()=>clOpen=false],['wsSheet',()=>wsOpen=false],['lookView',()=>lookCur=null]]) $(id).addEventListener('click',e=>{if(e.target===$(id)){f();refresh()}});
+for(const [id,f] of [['clSheet',()=>clOpen=false],['wsSheet',()=>wsOpen=false],['ofSheet',()=>ofOpen=false],['lookView',()=>viewCur=null],['ofView',()=>ofCur=null]]) $(id).addEventListener('click',e=>{if(e.target===$(id)){f();refresh()}});
 $('tdModal').addEventListener('click',e=>{if(e.target===$('tdModal')){tdOpen=false;refresh()}});
 $('evForm').addEventListener('submit',e=>{e.preventDefault();
  const t=$('evText').value.trim(); if(!t) return;
