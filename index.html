@@ -34,7 +34,7 @@ body{display:flex;flex-direction:column;overflow:hidden}
 nav{display:none}
 .top{order:0;flex:none;display:flex;align-items:center;justify-content:space-between;padding:8px 10px 0 20px;position:relative;z-index:6}
 #topTitle{font:500 14px var(--body)}
-#topTitle.date{font-size:9px}
+#topTitle.date{font-size:17px;font-weight:600}
 .menuBtn{width:40px;height:40px;display:grid;place-items:center}
 .menuBtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round}
 .pop{position:absolute;top:46px;right:10px;min-width:136px;display:none;flex-direction:column;padding:6px 0;background:var(--paper);border:1px solid var(--line);box-shadow:0 10px 28px rgba(0,0,0,.1)}
@@ -88,7 +88,7 @@ main{order:1;flex:1 1 0;min-height:0;overflow-y:auto;padding:24px 20px;max-width
  html:not(.phone) .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:72px;align-items:start}
  html:not(.phone) .cols>div>.label:first-child{margin-top:8px}
  html:not(.phone) .head{display:block}
- html:not(.phone) .mast h1{font-size:10px}
+ html:not(.phone) .mast h1{font-size:24px}
  html:not(.phone) #orb{width:min(100%,340px);margin-top:48px}
  html:not(.phone) .hero .num{font-size:44px}
  html.phone body{max-width:390px;margin:0 auto;border-left:1px solid var(--line);border-right:1px solid var(--line)}
@@ -115,7 +115,7 @@ main{order:1;flex:1 1 0;min-height:0;overflow-y:auto;padding:24px 20px;max-width
 
 <style>
 .head{display:none}
-.mast h1{font:500 9px/1.4 var(--body)}
+.mast h1{font:600 17px/1.4 var(--body)}
 .mast h1 span{white-space:nowrap}
 #orb{display:block;width:116px;aspect-ratio:1;flex:none}
 #dial #orb{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:var(--t);pointer-events:none}
@@ -129,6 +129,22 @@ main{order:1;flex:1 1 0;min-height:0;overflow-y:auto;padding:24px 20px;max-width
 .grad.unset::-moz-range-thumb{opacity:.4}
 #amt{font-size:20px;line-height:1.3}
 .head{margin-bottom:18px}
+.counts{display:flex;gap:8px;align-items:stretch;margin-bottom:4px}
+.cnt{flex:1;border:1px solid var(--line);border-radius:14px;padding:8px 10px;text-align:left;font-size:12px;color:var(--mute);background:var(--card);min-width:0}
+.cnt b{display:block;font:600 17px/1.3 var(--body);color:var(--ink)}
+.cnt.on{border-color:var(--ink)}
+.addb{width:46px;border-radius:14px;background:var(--acc);color:var(--onacc);font-size:22px;line-height:1;flex:none}
+.gh{font-size:12px;color:var(--mute);margin:18px 0 2px}
+.trow{display:flex;align-items:flex-start;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
+.ck{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--ink);flex:none;margin-top:1px;position:relative;transition:background .15s}
+.ck.on{background:var(--acc);border-color:var(--acc)}
+.ck.on::after{content:'';position:absolute;left:35%;top:16%;width:26%;height:50%;border:solid var(--onacc);border-width:0 1.6px 1.6px 0;transform:rotate(42deg)}
+.tb{flex:1;min-width:0}.tt{font-size:15px;line-height:1.35;overflow-wrap:anywhere}
+.trow.done .tt{color:var(--mute);text-decoration:line-through}
+.tgs{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px}.tgs:empty{display:none}
+.tg{font-size:11px;padding:2px 8px;border-radius:8px;background:var(--fill);color:var(--mute)}
+.tg.late{color:var(--ink);background:color-mix(in srgb,var(--pink) 70%,transparent)}
+.tdform{margin:10px 0 4px}
 .sec{display:none}.sec.on{display:block}
 .sec>.label:first-child{display:none}
 #note{resize:none;display:block;line-height:1.7}
@@ -144,8 +160,14 @@ main{order:1;flex:1 1 0;min-height:0;overflow-y:auto;padding:24px 20px;max-width
   </div>
   <div>
    <div class="sec on">
-    <div class="label">습관</div>
-    <div class="checks" id="habits"></div>
+    <div class="label">할 일</div>
+    <div class="counts" id="tdCounts"></div>
+    <form id="tdForm" class="tdform" hidden>
+     <div class="chips" id="tdKind"></div>
+     <input class="field" id="tdText" placeholder="내용" maxlength="60" aria-label="내용">
+     <div class="line"><input class="field" type="date" id="tdDate" aria-label="날짜"><input class="field" type="time" id="tdTime" aria-label="시각"><button class="txt">더하기</button></div>
+    </form>
+    <div id="tdList"></div>
    </div>
    <div class="sec">
     <div class="label">기분</div>
@@ -289,15 +311,19 @@ input[type=range]:not(.grad){width:100%;accent-color:var(--ink)}
 .cal button.has{color:var(--onmood);border-color:transparent}
 .cal button.sel{outline:1.5px solid var(--ink);outline-offset:2px}
 .cal i{aspect-ratio:1}
+.cal button{position:relative}
+.cal button.ev::after{content:'';position:absolute;right:5px;bottom:5px;width:5px;height:5px;border-radius:50%;background:currentColor}
 #dayView{min-height:46px;padding:6px 0}
+#dayView .tg:first-child{display:none}
 .split .num{font-size:28px}
 </style>
 <section id="v-review" class="view">
  <div class="cols">
   <div>
-   <div class="split"><div class="num" id="calNum"></div><div class="small" id="calSub"></div></div>
+   <div class="split" style="align-items:center"><div class="num" id="calNum"></div><span><span class="small" id="calSub" style="margin-right:12px"></span><button class="txt" data-act="calm" data-i="-1">이전</button> &nbsp; <button class="txt" data-act="calm" data-i="1">다음</button></span></div>
    <div class="cal" id="cal"></div>
    <div id="dayView"></div>
+   <form id="evForm" class="line"><input class="field" id="evText" placeholder="일정" maxlength="60" aria-label="일정"><input class="field" type="time" id="evTime" aria-label="시각" style="flex:0 0 112px"><button class="txt">더하기</button></form>
   </div>
   <div>
    <div class="label">이번 주</div>
@@ -355,11 +381,11 @@ const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim
 const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 const moodColor=v=>{const a=hex(PAL[look].mood[0]),b=hex(PAL[look].mood[1]);return 'rgb('+a.map((x,i)=>Math.round(x+(b[i]-x)*v/100)).join(',')+')'};
 
-const seed=()=>({mandal:null,days:{},trips:[0,0,0,0],license:0,outfits:0,style:[0,0,0,0],budgets:[],
+const seed=()=>({mandal:null,todos:[{id:'ex1',t:'운전면허 학원 알아보기',due:'',d:0,ex:1}],events:[],days:{},trips:[0,0,0,0],license:0,outfits:0,style:[0,0,0,0],budgets:[],
  lib:[{k:'책',t:'데미안',s:4.5,r:'읽을 때마다 다른 문장이 남는다',ex:1}],
  travel:[{p:'그리스 · 이탈리아',st:1},{p:'제주',st:0,ex:1}],
  manual:[{s:'몸이 뭉치고 지칠 때',m:'마사지',ex:1}],weeks:{}});
-let state=seed(), kind='책', shelf=0, selDay=TODAY, weekOff=0, editing=false, mcur=4, medit=false, hsel=null, hoff=0;
+let state=seed(), kind='책', shelf=0, selDay=TODAY, weekOff=0, editing=false, mcur=4, medit=false, hsel=null, hoff=0, calOff=0;
 const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}}};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}};
 const day=(k=TODAY)=>{const d=state.days[k]||(state.days[k]={h:{},spend:[],note:''});d.h=d.h||{};d.spend=d.spend||[];return d};
@@ -397,7 +423,7 @@ const cats=()=>[...new Set([...state.budgets.map(b=>b.n),...Object.values(state.
 function rToday(){
  const d=day();
  $('dateTxt').innerHTML='<span>'+NOW.getFullYear()+'년 '+(NOW.getMonth()+1)+'월 '+NOW.getDate()+'일 '+WD[NOW.getDay()]+'요일</span>';
- $('habits').innerHTML=HABITS.map(([k,n])=>`<button class="check" data-act="habit" data-k="${k}" aria-pressed="${hval(d,k)}"><span class="sq ${hval(d,k)?'on':''}"></span>${n}</button>`).join('');
+ rTodo();
  const mv=$('moodV'); mv.classList.toggle('unset',d.moodV==null);
  if(document.activeElement!==mv) mv.value=d.moodV==null?50:d.moodV;
  for(const [id,f] of [['moodName','moodName'],['moodMemo','moodMemo'],['note','note']]) if(document.activeElement!==$(id)) $(id).value=d[f]||'';
@@ -407,6 +433,29 @@ function rToday(){
  $('spendList').innerHTML=rec.slice(0,5).map(({k,i,x})=>`<div class="row"><span><span class="small" style="margin-right:10px">${+k.slice(5,7)}/${+k.slice(8)}</span>${esc(x.m||x.c)} <span class="small">${x.m?esc(x.c):''}</span></span><span style="white-space:nowrap">${won(x.a)}원<button class="x" data-act="delspend" data-k="${k}" data-i="${i}" aria-label="지우기">지움</button></span></div>`).join('');
  $('spDate').max=TODAY;if(!$('spDate').value)$('spDate').value=TODAY;
  orb.update(progress());
+}
+
+/* 오늘의 할 일 · 일정 · 습관: 한 줄 목록과 동그라미 체크. 일정은 돌아보기 달력과 같은 기록을 쓴다 */
+let tdOpen=false, tdKind='todo', tdFilter=null;
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const rel=k=>k===TODAY?'오늘':k===dkey(addDays(NOW,1))?'내일':md(k);
+const evSort=(a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||''));
+const trow=(kind,id,done,title,tags,ex)=>`<div class="trow ${done?'done':''}"><button class="ck ${done?'on':''}" data-act="${kind==='habit'?'habit':'tdone'}" data-kind="${kind}" data-k="${id}" aria-pressed="${!!done}" aria-label="${esc(title)}"></button><div class="tb"><div class="tt">${esc(title)}${ex?'<span class="ex">예시</span>':''}</div><div class="tgs">${tags}</div></div>${kind==='habit'?'':`<button class="x" data-act="tdel" data-kind="${kind}" data-k="${id}">지움</button>`}</div>`;
+const evRow=x=>trow('event',x.id,x.d,x.t,`<span class="tg">${rel(x.date)}</span>`+(x.time?`<span class="tg">${clock(mins(x.time))}</span>`:''));
+function rTodo(){
+ const todos=state.todos.filter(x=>!x.d||x.on===TODAY), left=state.todos.filter(x=>!x.d).length;
+ const evs=state.events.filter(x=>x.date>=TODAY).sort(evSort).slice(0,6);
+ const hd=HABITS.filter(([k])=>hon(TODAY,k)).length;
+ $('tdCounts').innerHTML=[['todo','할 일',left],['event','일정',evs.length],['habit','습관',hd+' / '+HABITS.length]].map(([k,n,v])=>`<button class="cnt ${tdFilter===k?'on':''}" data-act="tdf" data-k="${k}" aria-pressed="${tdFilter===k}"><b>${v}</b>${n}</button>`).join('')+`<button class="addb" data-act="tdAdd" aria-label="할 일이나 일정 더하기" aria-expanded="${tdOpen}">${tdOpen?'×':'+'}</button>`;
+ $('tdForm').hidden=!tdOpen;
+ $('tdKind').innerHTML=[['todo','할 일'],['event','일정']].map(([k,n])=>`<button type="button" class="chip ${k===tdKind?'on':''}" data-act="tdKind" data-k="${k}">${n}</button>`).join('');
+ $('tdTime').hidden=tdKind!=='event';
+ const none='<div class="trow"><span class="small">비어 있어요</span></div>', show=k=>!tdFilter||tdFilter===k;
+ let h='';
+ if(show('todo')) h+='<div class="gh">할 일</div>'+(todos.map(x=>trow('todo',x.id,x.d,x.t,x.due?`<span class="tg ${!x.d&&x.due<TODAY?'late':''}">${rel(x.due)}</span>`:'',x.ex)).join('')||none);
+ if(show('event')) h+='<div class="gh">일정</div>'+(evs.map(evRow).join('')||none);
+ if(show('habit')) h+='<div class="gh">습관</div>'+HABITS.map(([k,n])=>{const c=hstats(k).cur;return trow('habit',k,hon(TODAY,k),n,c>1?`<span class="tg">연속 ${c}일</span>`:'')}).join('');
+ $('tdList').innerHTML=h;
 }
 
 /* 습관: 카드마다 잔디 지도와 오늘 체크. 카드를 누르면 그 습관의 통계 화면 */
@@ -520,19 +569,21 @@ function rTaste(){
  $('tripList').innerHTML=state.travel.map((t,i)=>`<div class="item"><div class="t"><h3>${esc(t.p)}${t.ex?'<span class="ex">예시</span>':''}</h3><button class="chip" data-act="stage" data-i="${i}">${STAGES[t.st]}</button></div><p><button class="x" style="padding-left:0" data-act="deltrip" data-i="${i}">지움</button></p></div>`).join('');
 }
 
-/* 돌아보기 */
+/* 돌아보기: 달력에는 기분 색과 일정 점이 함께 찍힌다 */
 function rReview(){
- const y=NOW.getFullYear(), m=NOW.getMonth(), first=new Date(y,m,1).getDay(), n=new Date(y,m+1,0).getDate();
- $('calNum').textContent=(m+1)+'월';
- const rec=Object.keys(state.days).filter(k=>k.startsWith(MONTH)&&touched(day(k))).length;
+ const base=new Date(NOW.getFullYear(),NOW.getMonth()+calOff,1), y=base.getFullYear(), m=base.getMonth(), ym=y+'-'+pad(m+1), first=base.getDay(), n=new Date(y,m+1,0).getDate();
+ $('calNum').textContent=(y!==NOW.getFullYear()?y+'년 ':'')+(m+1)+'월';
+ const rec=Object.keys(state.days).filter(k=>k.startsWith(ym)&&touched(day(k))).length;
  $('calSub').textContent=rec+' / '+n+'일';
+ const evDays=new Set(state.events.map(x=>x.date));
  let h=WD.map(w=>`<span>${w}</span>`).join('')+'<i></i>'.repeat(first);
- for(let i=1;i<=n;i++){const k=MONTH+'-'+pad(i), d=state.days[k], has=d&&d.moodV!=null;
-  h+=`<button class="${has?'has':''} ${k===selDay?'sel':''}" ${has?`style="background:${moodColor(d.moodV)};color:var(${look==='mono'&&d.moodV<50?'--ink':'--onmood'})"`:''} data-act="day" data-k="${k}">${i}</button>`}
+ for(let i=1;i<=n;i++){const k=ym+'-'+pad(i), d=state.days[k], has=d&&d.moodV!=null;
+  h+=`<button class="${has?'has':''} ${evDays.has(k)?'ev':''} ${k===selDay?'sel':''}" ${has?`style="background:${moodColor(d.moodV)};color:var(${look==='mono'&&d.moodV<50?'--ink':'--onmood'})"`:''} data-act="day" data-k="${k}">${i}</button>`}
  $('cal').innerHTML=h;
- const d=state.days[selDay]&&day(selDay);
- $('dayView').innerHTML=d&&touched(d)
-  ?`<div class="row"><span>${esc(d.note||d.moodMemo||'—')}</span><span class="small" style="white-space:nowrap">${d.moodName?esc(d.moodName)+' · ':''}습관 ${Math.round(dayScore(d)*5)}/5 · ${won(d.spend.reduce((a,s)=>a+s.a,0))}원</span></div>`:'';
+ const d=state.days[selDay]&&day(selDay), sd=new Date(selDay+'T00:00:00');
+ $('dayView').innerHTML=`<div class="gh" style="margin-top:6px">${md(selDay)} ${WD[sd.getDay()]}요일</div>`+
+  (d&&touched(d)?`<div class="row"><span>${esc(d.note||d.moodMemo||'—')}</span><span class="small" style="white-space:nowrap">${d.moodName?esc(d.moodName)+' · ':''}습관 ${Math.round(dayScore(d)*5)}/5 · ${won(d.spend.reduce((a,x)=>a+x.a,0))}원</span></div>`:'')+
+  state.events.filter(x=>x.date===selDay).sort(evSort).map(evRow).join('');
  const w=state.weeks[wkey]||{};
  if(document.activeElement!==$('wkGood')) $('wkGood').value=w.good||'';
  if(document.activeElement!==$('wkFix')) $('wkFix').value=w.fix||'';
@@ -635,7 +686,7 @@ $('shot').addEventListener('change',async e=>{
 /* 화면 전환 */
 const VIEWS=['today','habits','goals','money','taste','review'], R={today:rToday,habits:rHabits,goals:rGoals,money:rMoney,taste:rTaste,review:rReview};
 /* 오늘 안의 항목은 아래쪽 토글로, 여섯 메뉴는 오른쪽 위 메뉴 버튼으로 옮겨 다닌다 */
-const NAMES=['습관','기분','지출','일기'], VNAMES={today:'오늘',habits:'습관',goals:'목표',money:'가계부',taste:'취향',review:'돌아보기'};
+const NAMES=['할 일','기분','지출','일기'], VNAMES={today:'오늘',habits:'습관',goals:'목표',money:'가계부',taste:'취향',review:'돌아보기'};
 const dateStr=()=>NOW.getFullYear()+'년 '+(NOW.getMonth()+1)+'월 '+NOW.getDate()+'일 '+WD[NOW.getDay()]+'요일';
 let secCur=0;
 $('seg').innerHTML='<i class="thumb"></i>'+NAMES.map((n,j)=>`<button data-i="${j}">${n}</button>`).join('');
@@ -685,6 +736,12 @@ document.addEventListener('click',e=>{
  const a=b.dataset.act, i=+b.dataset.i, d=day();
  const stepTo=cur=>cur===i+1?i:i+1;
  if(a==='habit'||a==='hcheck') toggleToday(b.dataset.k);
+ else if(a==='tdAdd'){tdOpen=!tdOpen;$('tdDate').value=tdKind==='event'?TODAY:''}
+ else if(a==='tdKind'){tdKind=b.dataset.k;$('tdDate').value=tdKind==='event'?TODAY:''}
+ else if(a==='tdf') tdFilter=tdFilter===b.dataset.k?null:b.dataset.k;
+ else if(a==='tdone'){const x=(b.dataset.kind==='event'?state.events:state.todos).find(o=>o.id===b.dataset.k);if(x){x.d=x.d?0:1;x.on=x.d?TODAY:''}}
+ else if(a==='tdel'){const L=b.dataset.kind==='event'?state.events:state.todos,n=L.findIndex(o=>o.id===b.dataset.k);if(n>=0)L.splice(n,1)}
+ else if(a==='calm'){calOff+=i;const c=new Date(NOW.getFullYear(),NOW.getMonth()+calOff,1);selDay=calOff?dkey(c):TODAY}
  else if(a==='hopen'){hsel=b.dataset.k;hoff=0}
  else if(a==='hback') hsel=null;
  else if(a==='hpage') hoff=Math.max(0,hoff+i);
@@ -710,6 +767,15 @@ document.addEventListener('click',e=>{
 const money=e=>{const n=digits(e.target.value);e.target.value=n?won(n):''};
 $('amt').addEventListener('input',money);
 $('bAmt').addEventListener('input',money);
+$('tdForm').addEventListener('submit',e=>{e.preventDefault();
+ const t=$('tdText').value.trim(); if(!t) return;
+ if(tdKind==='event') state.events.push({id:uid(),t,date:$('tdDate').value||TODAY,time:$('tdTime').value||'',d:0});
+ else state.todos.push({id:uid(),t,due:$('tdDate').value||'',d:0});
+ $('tdText').value='';$('tdTime').value='';tdOpen=false;refresh()});
+$('evForm').addEventListener('submit',e=>{e.preventDefault();
+ const t=$('evText').value.trim(); if(!t) return;
+ state.events.push({id:uid(),t,date:selDay,time:$('evTime').value||'',d:0});
+ $('evText').value='';$('evTime').value='';refresh()});
 $('spendForm').addEventListener('submit',e=>{e.preventDefault();
  const n=digits($('amt').value); if(!n) return;
  const k=$('spDate').value||TODAY, c=$('spCat').value.trim()||'미분류', m=$('spMemo').value.trim();
@@ -754,7 +820,7 @@ setLook((()=>{try{return localStorage.getItem(KEY+'.look')}catch(e){}})()||(matc
 
 function start(d){
  state=Object.assign(seed(),load(),d&&d.days?d:{});
- state.budgets=state.budgets||[];
+ state.budgets=state.budgets||[];state.todos=state.todos||[];state.events=state.events||[];
  if(!Array.isArray(state.mandal)||state.mandal.length!==8) state.mandal=seedMandal();
  orb.init();route();
 }
