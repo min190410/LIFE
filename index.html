@@ -688,11 +688,12 @@ let moodDrag=false, moodShown=false, tdOpen=false, tdKind='todo', tdFilter=null,
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const rel=k=>k===TODAY?'오늘':k===dkey(addDays(NOW,1))?'내일':md(k);
 const evSort=(a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||''));
-const trow=(kind,id,done,title,tags,ex)=>`<div class="trow ${done?'done':''}"><button class="ck ${done?'on':''}" data-act="${kind==='habit'?'habit':'tdone'}" data-kind="${kind}" data-k="${id}" aria-pressed="${!!done}" aria-label="${esc(title)}"></button><div class="tb"><div class="tt">${esc(title)}${ex?'<span class="ex">예시</span>':''}</div><div class="tgs">${tags}</div></div>${kind==='habit'?'':`<button class="x" data-act="tdel" data-kind="${kind}" data-k="${id}" title="지우기">${XI}</button>`}</div>`;
-const evRow=x=>trow('event',x.id,x.d,x.t,`<span class="tg">${rel(x.date)}</span>`+(x.time?`<span class="tg">${clock(mins(x.time))}</span>`:''));
+const trow=(kind,id,done,title,tags)=>{const row=`<div class="${kind==='habit'?'':'swc '}trow ${done?'done':''}"><button class="ck ${done?'on':''}" data-act="${kind==='habit'?'habit':'tdone'}" data-kind="${kind}" data-k="${id}" aria-pressed="${!!done}" aria-label="${esc(title)}"></button><div class="tb"><div class="tt">${esc(title)}</div><div class="tgs">${tags}</div></div></div>`;
+ return kind==='habit'?row:`<div class="sw wrow ${tdSw===id?'open':''}" data-sw="${id}"><span class="swa"><button class="rb" data-act="${kind==='event'?'evEdit':'tdEdit'}" data-k="${id}" aria-label="고치기" title="고치기"><svg viewBox="0 0 24 24"><path d="M4.5 19.5h4L19.5 8.5l-4-4-11 11v4zM13.5 6.5l4 4"/></svg></button><button class="rb" data-act="tdel" data-kind="${kind}" data-k="${id}" aria-label="지우기" title="지우기"><svg viewBox="0 0 24 24"><path d="M5 7.5h14M10 4.5h4M7 7.5l.8 11a1.5 1.5 0 0 0 1.5 1.4h5.4a1.5 1.5 0 0 0 1.5-1.4l.8-11M10.5 11v5.5M13.5 11v5.5"/></svg></button></span>${row}</div>`};
+const evRow=x=>trow('event',x.id,x.d,x.t,x.time?`<span class="tg">${clock(mins(x.time))}</span>`:'');
 function rTodo(){
  const todos=state.todos.filter(x=>!x.d||x.on===TODAY), left=state.todos.filter(x=>!x.d).length;
- const evs=state.events.filter(x=>x.date>=TODAY).sort(evSort).slice(0,6);
+ const evs=state.events.filter(x=>x.date===TODAY).sort(evSort);
  const hd=HABITS.filter(([k])=>hon(TODAY,k)).length;
  $('tdCounts').innerHTML=[['event','일정',evs.length],['todo','할 일',left],['habit','습관',hd+' / '+HABITS.length]].map(([k,n,v])=>`<button class="cnt ${tdFilter===k?'on':''}" data-act="tdf" data-k="${k}" aria-pressed="${tdFilter===k}"><b>${v}</b>${n}</button>`).join('')+`<button class="rb" data-act="tdAdd" aria-label="할 일 더하기" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><path d="M12 5.5v13M5.5 12h13"/></svg></button>`;
  if($('tdModal').hidden===tdOpen){$('tdModal').hidden=!tdOpen;if(tdOpen)setTimeout(()=>$('tdText').focus(),30)}
@@ -801,7 +802,7 @@ function rGoals(){
 /* 옷장: 옷(계절·구분별), 닮고 싶은 스타일 사진, 구매 희망 */
 const CLTABS=['옷장','조합','스타일','위시'], SEASONS=['봄','여름','가을','겨울'], CATS=['상의','바지','치마','원피스','아우터','악세서리','신발','잡화'];
 const NOWSE=[3,3,0,0,0,1,1,1,2,2,2,3][NOW.getMonth()];
-let clTab=1, clSeason=-1, clCat='', clNewCat='상의', clOpen=false, wsOpen=false, ofOpen=false, clPick=[], ofPick=[], clShot='', wsShot='', viewCur=null, ofCur=null, wkOpen=null, evEdit=null, lkSeason=-1, lkOpen=false, lkPick=[], swOpen=null, ofSe=-1, ofCat='상의';
+let clTab=1, clSeason=-1, clCat='', clNewCat='상의', clOpen=false, wsOpen=false, ofOpen=false, clPick=[], ofPick=[], clShot='', wsShot='', viewCur=null, ofCur=null, wkOpen=null, evEdit=null, tdSw=null, tdEdit=null, lkSeason=-1, lkOpen=false, lkPick=[], swOpen=null, ofSe=-1, ofCat='상의';
 /* 조합 그림: 고른 옷 사진을 흰 판 위에 왼쪽(옷), 오른쪽(소품·신발)으로 늘어놓는다 */
 const WT={'상의':1.3,'아우터':1.3,'원피스':1.7,'바지':1.2,'치마':1,'신발':1.4}, LEFT=['아우터','상의','원피스','바지','치마'], RIGHT=['악세서리','잡화','신발'];
 /* 고른 옷 사진들을 흰 바탕 한 장의 사진으로 굽는다 */
@@ -1211,7 +1212,7 @@ document.addEventListener('click',e=>{
  const a=b.dataset.act, i=+b.dataset.i, d=day();
  const stepTo=cur=>cur===i+1?i:i+1;
  if(a==='calmode'){flipTo(!sched);return}
- if(a==='evEdit'){const o=state.events.find(x=>x.id===b.dataset.k);if(o){evEdit=o.id;evOpen=true;wkOpen=null;$('evText').value=o.t;$('evCat').value=o.c||'';$('evDate').value=o.date;$('evTime').value=o.time||''}refresh();return}
+ if(a==='evEdit'){const o=state.events.find(x=>x.id===b.dataset.k);if(o){evEdit=o.id;evOpen=true;wkOpen=tdSw=null;$('evText').value=o.t;$('evCat').value=o.c||'';$('evDate').value=o.date;$('evTime').value=o.time||''}refresh();return}
  if(a==='evDel'){state.events=state.events.filter(x=>x.id!==b.dataset.k);wkOpen=null;refresh();return}
  if(a==='calAdd'){if(sched){evOpen=true;evEdit=null;$('evText').value='';$('evCat').value='';$('evTime').value='';$('evDate').value=selDay}else{jnOpen=true;jKey=selDay;moodShown=false}refresh();return}
  if(a==='lgm') lgOff+=i;
@@ -1220,11 +1221,12 @@ document.addEventListener('click',e=>{
  if(a==='day') jOpen=false;
  if(a==='habit'||a==='hcheck') toggleToday(b.dataset.k);
  else if(a==='cup') drink(i);
- else if(a==='tdAdd'){tdOpen=!tdOpen;$('tdDate').value=''}
+ else if(a==='tdAdd'){tdOpen=!tdOpen;tdEdit=null;$('tdText').value='';$('tdDate').value=''}
+ else if(a==='tdEdit'){const o=state.todos.find(x=>x.id===b.dataset.k);if(o){tdEdit=o.id;tdOpen=true;tdSw=null;$('tdText').value=o.t;$('tdDate').value=o.due||''}}
 
  else if(a==='tdf') tdFilter=tdFilter===b.dataset.k?null:b.dataset.k;
  else if(a==='tdone'){const x=(b.dataset.kind==='event'?state.events:state.todos).find(o=>o.id===b.dataset.k);if(x){x.d=x.d?0:1;x.on=x.d?TODAY:''}}
- else if(a==='tdel'){const L=b.dataset.kind==='event'?state.events:state.todos,n=L.findIndex(o=>o.id===b.dataset.k);if(n>=0)L.splice(n,1)}
+ else if(a==='tdel'){tdSw=null;const L=b.dataset.kind==='event'?state.events:state.todos,n=L.findIndex(o=>o.id===b.dataset.k);if(n>=0)L.splice(n,1)}
  else if(a==='calm'){calOff+=i;const c=new Date(NOW.getFullYear(),NOW.getMonth()+calOff,1);selDay=calOff?dkey(c):TODAY}
  else if(a==='hopen'){hsel=b.dataset.k;hoff=0}
  else if(a==='hback') hsel=null;
@@ -1254,8 +1256,9 @@ $('amt').addEventListener('input',money);
 $('bAmt').addEventListener('input',money);
 $('tdForm').addEventListener('submit',e=>{e.preventDefault();
  const t=$('tdText').value.trim(); if(!t) return;
- state.todos.push({id:uid(),t,due:$('tdDate').value||'',d:0});
- $('tdText').value='';tdOpen=false;refresh()});
+ const old=tdEdit&&state.todos.find(x=>x.id===tdEdit);
+ if(old){old.t=t;old.due=$('tdDate').value||''}else state.todos.push({id:uid(),t,due:$('tdDate').value||'',d:0});
+ $('tdText').value='';tdOpen=false;tdEdit=null;refresh()});
 $('clForm').addEventListener('submit',e=>{e.preventDefault();
  const n=$('clName').value.trim(); if(!n&&!clShot) return;
  const it={id:uid(),n,cat:$('clCat').value,se:clPick.slice().sort()};
@@ -1271,7 +1274,7 @@ function swipeable(body,set){let g=null,moved=false;
   moved=true;const id=dx<0?g.w.dataset.sw:null;set(id);body.querySelectorAll('.sw').forEach(n=>n.classList.toggle('open',n.dataset.sw===id));g=null});
  addEventListener('pointerup',()=>{g=null});
  body.addEventListener('click',e=>{if(moved){moved=false;e.stopPropagation();e.preventDefault()}},true)}
-swipeable($('clBody'),id=>swOpen=id);swipeable($('weekView'),id=>wkOpen=id);
+swipeable($('tdList'),id=>tdSw=id);swipeable($('clBody'),id=>swOpen=id);swipeable($('weekView'),id=>wkOpen=id);
 $('ofForm').addEventListener('submit',async e=>{e.preventDefault();if(!ofPick.length)return;
  await arrange();ofOpen=false;ofStep=1;ofSel=null;refresh()});
 /* 캔버스 위에서 옷을 끌어 옮기고, 모서리 손잡이나 두 손가락으로 크기를 바꾼다 */
