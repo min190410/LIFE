@@ -46,7 +46,7 @@ body.t .seg{display:flex}
 body.t main{padding-bottom:100px}
 .seg button{flex:1;position:relative;padding:10px 0;border-radius:999px;font-size:13px;color:var(--mute);transition:color .2s}
 .seg button.on{color:var(--onacc)}
-.seg .thumb{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/4);border-radius:999px;background:var(--acc);transition:transform .28s cubic-bezier(.2,.8,.2,1)}
+.seg .thumb{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/5);border-radius:999px;background:var(--acc);transition:transform .28s cubic-bezier(.2,.8,.2,1)}
 .seg.drag .thumb{transition:none}
 .pop .looks{display:flex;gap:14px;padding:10px 18px 6px;margin-top:6px;border-top:1px solid var(--line)}
 .looks button{font-size:12px;color:var(--mute);border-bottom:1px solid transparent;padding:2px 0}
@@ -220,6 +220,15 @@ main{order:1;flex:1 1 0;min-height:0;overflow-y:auto;padding:24px 20px;max-width
   </div>
  </div>
    </div>
+   <div class="sec plain" id="goalSec">
+ <div class="cols">
+  <div class="mmap" id="mmap"></div>
+  <div>
+   <div class="split"><h2 id="mTitle" style="font:500 17px var(--body)"></h2><span><span class="small" id="mCount" style="margin-right:14px"></span><button class="txt" data-act="medit" id="mEdit"></button><button class="rb" id="lookBtn" data-look="mono" aria-label="화면 톤 바꾸기" title="파스텔 / 모노" style="margin-left:8px;vertical-align:middle"><svg viewBox="0 0 24 24"><path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5z"/></svg></button></span></div>
+   <div class="mzoom" id="mzoom"></div>
+  </div>
+ </div>
+   </div>
   </div>
  </div>
 </section>
@@ -265,15 +274,6 @@ textarea.zc{outline:1px dashed var(--mute);outline-offset:-1px;padding-top:14px}
  html:not(.phone) .mblk i{font-size:10px;padding:2px}
 }
 </style>
-<section id="v-goals" class="view">
- <div class="cols">
-  <div class="mmap" id="mmap"></div>
-  <div>
-   <div class="split"><h2 id="mTitle" style="font:500 17px var(--body)"></h2><span><span class="small" id="mCount" style="margin-right:14px"></span><button class="txt" data-act="medit" id="mEdit"></button></span></div>
-   <div class="mzoom" id="mzoom"></div>
-  </div>
- </div>
-</section>
 
 <style>
 .hero .num{font-size:36px}
@@ -499,6 +499,8 @@ select.field:invalid,select.field option[value=""]{color:var(--mute)}
 .th{flex:none;width:44px;height:44px;border-radius:12px;overflow:hidden;border:1px solid var(--cardb);margin-right:2px}.th img{width:100%;height:100%;object-fit:cover}
 #wsPhotoL.has{color:var(--ink);background:var(--fill);border-radius:999px}
 #clPhotoL.has{color:var(--ink);background:var(--fill);border-radius:999px}
+.top{display:none!important}
+main{padding-top:14px}
 .grab{width:36px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 10px}
 .fl{display:flex;flex-direction:column;gap:5px;flex:1;min-width:0;font-size:11px;color:var(--mute)}
 .field{min-height:40px;padding:9px 11px}
@@ -619,7 +621,7 @@ const cats=()=>[...new Set([...state.budgets.map(b=>b.n),...Object.values(state.
 
 /* 오늘 */
 function rToday(){
- const d=day();rTaste();
+ const d=day();rTaste();rGoals();
  $('dateTxt').innerHTML='<span>'+NOW.getFullYear()+'년 '+(NOW.getMonth()+1)+'월 '+NOW.getDate()+'일 '+WD[NOW.getDay()]+'요일</span>';
  rTodo();rReview();rLedger();bubPos();
  const jd=day(jKey), mv=$('moodV'); mv.classList.toggle('unset',jd.moodV==null);
@@ -700,7 +702,7 @@ function heat(k,weeks,end,btn){let h='';
 const md=k=>+k.slice(5,7)+'월 '+ +k.slice(8)+'일';
 function rHabits(){
  if(!hsel){
-  $('hview').innerHTML='<div class="hgrid">'+HABITS.map(([k,n])=>{const on=hon(TODAY,k),st=hstats(k);
+  $('hview').innerHTML='<a href="#today" class="rb" aria-label="돌아가기" style="margin-bottom:12px"><svg viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></svg></a><div class="hgrid">'+HABITS.map(([k,n])=>{const on=hon(TODAY,k),st=hstats(k);
    return `<div class="hcard card" style="--h:${HCOL[k]}" data-act="hopen" data-k="${k}" role="button" tabindex="0" aria-label="${n} 통계"><div class="hh">${hicon(k)}<span>${n}</span></div>${heat(k,10,monday(0))}<button class="hbtn ${on?'on':''}" data-act="hcheck" data-k="${k}" aria-pressed="${on}">${on?'✓'+(st.cur>1?' × '+st.cur:''):k==='water'?'한 컵 · '+cups(day())+' / '+CUPS:'체크'}</button></div>`}).join('')+'</div>';
   return}
  const k=hsel,st=hstats(k),W=16,end=monday(-W*hoff),from=addDays(end,-7*(W-1)),to=addDays(end,6),pct=Math.min(100,Math.round(st.wk/st.goal*100));
@@ -1002,11 +1004,11 @@ $('shot').addEventListener('change',async e=>{
 });
 
 /* 화면 전환 */
-const VIEWS=['today','habits','goals'], R={today:rToday,habits:rHabits,goals:rGoals};
+const VIEWS=['today','habits'], R={today:rToday,habits:rHabits};
 /* 오늘 안의 항목은 아래쪽 토글로, 여섯 메뉴는 오른쪽 위 메뉴 버튼으로 옮겨 다닌다 */
 const SICON=['<circle cx="12" cy="12" r="8.5"/><path d="m8.4 12.3 2.4 2.4 4.8-5.2"/>',
- '<rect x="3.5" y="6" width="17" height="12" rx="2"/><path d="M3.5 10h17M7 14.5h3"/>','<rect x="4" y="5.5" width="16" height="14" rx="2"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/>','<path d="M12 19.5s-7-4.3-7-9.4A3.9 3.9 0 0 1 12 8a3.9 3.9 0 0 1 7 2.1c0 5.1-7 9.4-7 9.4z"/>'];
-const NAMES=['할 일','지출','캘린더','취향'], VNAMES={today:'오늘',habits:'습관',goals:'목표',money:'가계부',taste:'취향',review:'돌아보기'};
+ '<rect x="3.5" y="6" width="17" height="12" rx="2"/><path d="M3.5 10h17M7 14.5h3"/>','<rect x="4" y="5.5" width="16" height="14" rx="2"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/>','<path d="M12 19.5s-7-4.3-7-9.4A3.9 3.9 0 0 1 12 8a3.9 3.9 0 0 1 7 2.1c0 5.1-7 9.4-7 9.4z"/>','<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".6"/>'];
+const NAMES=['할 일','지출','캘린더','취향','목표'], VNAMES={today:'오늘',habits:'습관',goals:'목표',money:'가계부',taste:'취향',review:'돌아보기'};
 const dateStr=()=>NOW.getFullYear()+'년 '+(NOW.getMonth()+1)+'월 '+NOW.getDate()+'일 '+WD[NOW.getDay()]+'요일';
 let secCur=0;
 $('seg').innerHTML='<i class="thumb"></i>'+NAMES.map((n,j)=>`<button data-i="${j}" aria-label="${n}"><svg viewBox="0 0 24 24">${SICON[j]}</svg></button>`).join('');
@@ -1031,7 +1033,8 @@ const PAL={pastel:{mood:['#FFC9D7','#C7D3FF'],blocks:['#FFD3DE','#FFDCC2','#FFED
  mono:{mood:['#3E3E43','#E2E2DE'],blocks:Array(8).fill('#ECECE8')}};
 let look='pastel';
 function setLook(v,keep){look=v==='mono'?'mono':'pastel';document.documentElement.dataset.look=look;
- document.querySelectorAll('[data-look]').forEach(x=>{if(x.tagName==='BUTTON')x.classList.toggle('on',x.dataset.look===look)});
+ $('lookBtn').dataset.look=look==='mono'?'pastel':'mono';
+ document.querySelectorAll('[data-look]').forEach(x=>{if(x.tagName==='BUTTON'&&x.id!=='lookBtn')x.classList.toggle('on',x.dataset.look===look)});
  if(keep){try{localStorage.setItem(KEY+'.look',look)}catch(e){}route()}}
 document.addEventListener('click',e=>{const t=e.target.closest('button[data-look]');if(t){e.stopPropagation();setLook(t.dataset.look,true)}},true);
 const popSet=o=>{$('pop').classList.toggle('on',o);$('menuBtn').setAttribute('aria-expanded',o)};
@@ -1043,6 +1046,7 @@ function route(){
  if(location.hash==='#review'){secOpen(2)}
  if(location.hash==='#money'){secOpen(1)}
  if(location.hash==='#taste'){secOpen(3)}
+ if(location.hash==='#goals'){secOpen(4)}
  const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'today';
  VIEWS.forEach(n=>$('v-'+n).classList.toggle('on',n===v));
  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v));
