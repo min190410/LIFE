@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2027 삶 기록 시안</title>
+<meta name="claude:search" content="한 해의 목표와 하루 기록을 한곳에 모으는 개인용 기록 도구의 러프 시안입니다. 오늘, 습관, 목표, 가계부, 취향, 돌아보기 여섯 탭에서 습관 체크, 기분, 지출, 영화와 책, 여행을 기록하고, 캡처한 사진에서 금액을 읽어 지출을 채웁니다. 종이색과 먹색의 미니멀한 잡지풍 화면에 세 겹의 입체 도넛이 진행률을 보여줍니다. 다이어리, 해빗 트래커, 가계부, 라이프 로그.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@300;400;500&family=Instrument+Serif&family=Noto+Serif+KR:wght@300;500&display=swap" rel="stylesheet">
+<style>
+:root{/* 종이와 먹 두 색. 유색은 기분의 분홍에서 파랑까지 한 줄뿐. 선과 여백으로만 나눈다. 좁은 화면은 한 단과 아래 탭, 넓은 화면은 왼쪽 메뉴와 두 단. */
+--paper:#F1F1EE;--ink:#0D0D0F;--mute:#86868A;--line:rgba(13,13,15,.16);--fill:rgba(13,13,15,.06);
+--pink:#FFB1C8;--blue:#9FB7FF;--onmood:#0D0D0F;
+--display:"Instrument Serif","Noto Serif KR",serif;--serif:"Noto Serif KR",serif;--body:"IBM Plex Sans KR",system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#0D0D0F;--ink:#ECECE8;--mute:#7C7C80;--line:rgba(236,236,232,.18);--fill:rgba(236,236,232,.07);color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#0D0D0F;--ink:#ECECE8;--mute:#7C7C80;--line:rgba(236,236,232,.18);--fill:rgba(236,236,232,.07);color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{background:var(--paper);color:var(--ink);font:300 15px/1.6 var(--body);-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer}
+:focus-visible{outline:1.5px solid var(--ink);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+nav{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;justify-content:space-between;gap:4px;padding:14px 18px 18px;background:var(--paper);border-top:1px solid var(--line)}
+nav .brand{display:none}
+nav a{color:var(--mute);text-decoration:none;font-size:13px;padding:2px 0;border-bottom:1px solid transparent;white-space:nowrap}
+nav a.on{color:var(--ink);border-bottom-color:var(--ink)}
+main{padding:24px 20px 96px;max-width:1180px}
+.view{display:none}.view.on{display:block}
+.label{font-size:11px;letter-spacing:.14em;color:var(--mute);margin:28px 0 4px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid var(--line);min-height:46px}
+.row>span:first-child{min-width:0}
+.num{font-family:var(--display);font-weight:400;line-height:.9;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.small{font-size:12px;color:var(--mute)}
+.ex{font-size:10px;letter-spacing:.1em;color:var(--mute);border:1px solid var(--line);padding:1px 6px;margin-left:8px;white-space:nowrap}
+.sq{width:20px;height:20px;border:1px solid var(--ink);flex:none;transition:background .15s}
+.sq.on{background:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding:10px 0}
+.chip{border:1px solid var(--line);border-radius:999px;padding:5px 13px;font-size:13px}
+.chip.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.field{width:100%;background:transparent;border:0;border-bottom:1px solid var(--ink);padding:9px 0;border-radius:0;min-width:0}
+.field::placeholder{color:var(--mute)}
+.line{display:flex;gap:16px;align-items:flex-end}
+.txt{border-bottom:1px solid var(--ink);padding:9px 0;white-space:nowrap;font-size:13px;cursor:pointer}
+.x{color:var(--mute);font-size:12px;padding:4px 0 4px 12px}
+.bar{height:2px;background:var(--line);position:relative;margin-top:10px}
+.bar i{position:absolute;left:0;top:-1px;height:4px;background:var(--ink);max-width:100%}
+.split{display:flex;align-items:flex-end;justify-content:space-between;gap:16px}
+@media (min-width:960px){
+ html:not(.phone) body{display:grid;grid-template-columns:200px 1fr}
+ html:not(.phone) nav{position:sticky;top:0;height:100vh;height:100dvh;flex-direction:column;justify-content:flex-start;align-items:flex-start;gap:14px;padding:44px 32px;border-top:0;border-right:1px solid var(--line)}
+ html:not(.phone) nav .brand{display:block;font-size:64px;margin-bottom:40px}
+ html:not(.phone) nav a{font-size:14px}
+ html:not(.phone) main{padding:44px 64px 80px;width:100%}
+ html:not(.phone) .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:72px;align-items:start}
+ html:not(.phone) .cols>div>.label:first-child{margin-top:8px}
+ html:not(.phone) .head{display:block}
+ html:not(.phone) .mast h1{font-size:56px}
+ html:not(.phone) #orb{width:min(100%,340px);margin-top:48px}
+ html:not(.phone) .hero .num{font-size:min(calc((100vw - 400px)/7.6),132px)}
+ html.phone body{max-width:390px;margin:0 auto;min-height:100%;border-left:1px solid var(--line);border-right:1px solid var(--line)}
+ html.phone nav{left:50%;right:auto;width:390px;transform:translateX(-50%);border-left:1px solid var(--line);border-right:1px solid var(--line)}
+ html.phone .hero .num{font-size:66px}
+ .mode{display:flex!important}
+}
+.mode{display:none;position:fixed;top:18px;right:24px;z-index:6;gap:14px;font-size:12px}
+.mode button{color:var(--mute);border-bottom:1px solid transparent;padding:2px 0}
+.mode button.on{color:var(--ink);border-bottom-color:var(--ink)}
+</style>
+<div class="mode"><button id="modePhone" data-mode="1">모바일</button><button id="modeWide" data-mode="0">PC</button></div>
+<nav id="nav">
+ <div class="brand num">2027</div>
+ <a href="#today" class="on">오늘</a>
+ <a href="#habits">습관</a>
+ <a href="#goals">목표</a>
+ <a href="#money">가계부</a>
+ <a href="#taste">취향</a>
+ <a href="#review">돌아보기</a>
+</nav>
+
+<main>
+
+<style>
+.head{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.mast h1{font:300 34px/1.25 var(--serif);letter-spacing:-.01em}
+.mast h1 span{white-space:nowrap}
+#orb{display:block;width:116px;aspect-ratio:1;flex:none}
+#orb canvas{width:100%;height:100%;display:block}
+.checks{display:grid;grid-template-columns:1fr 1fr;column-gap:20px}
+.check{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);text-align:left;min-height:44px}
+.grad{-webkit-appearance:none;appearance:none;display:block;width:100%;height:30px;border-radius:999px;background:linear-gradient(90deg,var(--pink),var(--blue));margin:10px 0 2px;cursor:grab}
+.grad::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:var(--paper);border:1.5px solid var(--ink)}
+.grad::-moz-range-thumb{width:27px;height:27px;border-radius:50%;background:var(--paper);border:1.5px solid var(--ink)}
+.grad.unset::-webkit-slider-thumb{opacity:.4}
+.grad.unset::-moz-range-thumb{opacity:.4}
+#amt{font-size:26px;line-height:1.2}
+#ocr{font-size:12px;color:var(--mute)}
+#ocr:not(:empty){padding-top:8px}
+</style>
+<section id="v-today" class="view on">
+ <div class="cols">
+  <div class="head">
+   <header class="mast"><h1 id="dateTxt"></h1></header>
+   <a href="#goals" id="orb" aria-label="목표"></a>
+  </div>
+  <div>
+   <div class="label">습관</div>
+   <div class="checks" id="habits"></div>
+   <div class="label">기분</div>
+   <input type="range" class="grad unset" id="moodV" min="0" max="100" value="50" aria-label="기분의 위치">
+   <div class="line"><input class="field" id="moodName" placeholder="기분 이름" maxlength="12" aria-label="기분 이름" style="flex:0 0 36%"><input class="field" id="moodMemo" placeholder="메모" maxlength="60" aria-label="기분 메모"></div>
+   <div class="label">지출</div>
+   <form id="spendForm">
+    <div class="line"><input class="field num" id="amt" inputmode="numeric" placeholder="0" aria-label="금액"><label class="txt" for="shot">사진</label><input type="file" id="shot" accept="image/*" hidden><button class="txt">더하기</button></div>
+    <div class="line"><input class="field" id="spMemo" placeholder="내용" maxlength="40" aria-label="내용"><input class="field" id="spCat" placeholder="구분" maxlength="12" list="catList" aria-label="구분" style="flex:0 0 36%"></div>
+    <datalist id="catList"></datalist>
+   </form>
+   <div id="ocr" aria-live="polite"></div>
+   <div id="spendList"></div>
+   <div class="label">한 줄</div>
+   <input class="field" id="note" maxlength="80" aria-label="한 줄 일기" style="font-family:var(--serif)">
+  </div>
+ </div>
+</section>
+
+<style>
+.hrow{display:grid;grid-template-columns:92px repeat(7,1fr);gap:6px;align-items:center;padding:5px 0}
+.hrow .small{text-align:center;line-height:1.35}
+.hrow .small.now{color:var(--ink)}
+.hrow .sq{width:100%;max-width:36px;height:auto;aspect-ratio:1;justify-self:center}
+.hrow .sq:disabled{border-color:var(--line);cursor:default}
+.ms{padding:10px 0;border-bottom:1px solid var(--line)}
+.strip{display:grid;gap:2px;margin-top:8px}
+.strip i{height:10px;background:var(--fill)}
+.strip i.on{background:var(--ink)}
+</style>
+<section id="v-habits" class="view">
+ <div class="cols">
+  <div>
+   <div class="split"><h2 id="wkTitle" style="font:300 22px var(--serif)"></h2><span><button class="txt" data-act="wk" data-i="-1">이전</button> &nbsp; <button class="txt" data-act="wk" data-i="1">다음</button></span></div>
+   <div id="week" style="margin-top:12px"></div>
+  </div>
+  <div>
+   <div class="label" id="msTitle"></div>
+   <div id="months"></div>
+  </div>
+ </div>
+</section>
+
+<style>
+.g{padding:20px 0;border-bottom:1px solid var(--line)}
+.g:first-child{border-top:1px solid var(--ink)}
+.g h2{font:300 22px var(--serif)}
+.g .num{font-size:64px}
+.g .num small{font-size:18px;font-family:var(--body);font-weight:300}
+.g p{color:var(--mute);font-size:13px;margin-top:10px}
+.stamps{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:12px 0}
+.stamp{aspect-ratio:1;border:1px solid var(--line);border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px;color:var(--mute);gap:2px;text-align:center}
+.stamp.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.stamp b{font:400 26px var(--display)}
+.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:12px 0}
+.step{font-size:12px;color:var(--mute);border-top:3px solid var(--line);padding-top:8px;text-align:left}
+.step.on{color:var(--ink);border-top-color:var(--ink)}
+</style>
+<section id="v-goals" class="view">
+ <div class="cols">
+  <div id="goalList"></div>
+  <div>
+   <div class="label">여행</div>
+   <div class="stamps" id="stamps"></div>
+   <div class="label">운전면허 · 2월까지</div>
+   <div class="steps" id="steps"></div>
+  </div>
+ </div>
+</section>
+
+<style>
+.hero .num{font-size:clamp(56px,17vw,132px)}
+.hero p{font-size:13px;color:var(--mute);margin-top:8px}
+.hero .bar{margin-top:18px}
+.brow{padding:12px 0;border-bottom:1px solid var(--line)}
+.brow .bar{margin-top:8px}
+.brow input{width:120px;text-align:right}
+</style>
+<section id="v-money" class="view">
+ <div class="cols">
+  <div>
+   <div class="label" style="margin-top:0" id="moneyLbl"></div>
+   <div class="hero"><div class="num" id="left"></div><div class="bar"><i id="leftBar"></i></div><p id="leftSub"></p></div>
+  </div>
+  <div>
+   <div class="split"><div class="label">구분과 예산</div><button class="txt" data-act="editBudget" id="editBtn"></button></div>
+   <div id="budgetList"></div>
+   <form id="budgetForm" class="line" hidden><input class="field" id="bName" placeholder="구분" maxlength="12" aria-label="구분 이름"><input class="field" id="bAmt" inputmode="numeric" placeholder="한 달 예산" aria-label="한 달 예산" style="text-align:right"><button class="txt">더하기</button></form>
+  </div>
+ </div>
+</section>
+
+<style>
+.slots{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;padding:12px 0}
+.slot{aspect-ratio:3/4;border:1px solid var(--line);font:400 20px var(--display);color:var(--mute);display:flex;align-items:flex-end;padding:6px 8px}
+.slot.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.item{padding:14px 0;border-bottom:1px solid var(--line)}
+.item .t{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.item h3{font:300 18px var(--serif)}
+.item p{font-size:13px;color:var(--mute);margin-top:4px}
+.star{font:400 20px var(--display);white-space:nowrap}
+.form{display:grid;gap:4px;margin:8px 0 12px}
+input[type=range]:not(.grad){width:100%;accent-color:var(--ink)}
+</style>
+<section id="v-taste" class="view">
+ <div class="chips" id="shelves" style="padding-top:0"></div>
+ <div id="shelf-0">
+  <div class="cols">
+   <div><div class="label" style="margin-top:16px">출근 조합 <span id="outfitN"></span></div><div class="slots" id="slots"></div></div>
+   <div><div class="label">갖출 것</div><div id="styleSteps"></div></div>
+  </div>
+ </div>
+ <div id="shelf-1" hidden>
+  <div class="cols">
+   <form id="libForm" class="form">
+    <div class="chips" id="libKind"></div>
+    <input class="field" id="libTitle" placeholder="제목" maxlength="60" aria-label="제목">
+    <div class="line" style="padding:14px 0 0"><input type="range" id="libStar" min="0" max="5" step="0.5" value="4" aria-label="별점"><span class="star" id="libStarV">★ 4.0</span></div>
+    <div class="line"><input class="field" id="libLine" placeholder="한 줄 평" maxlength="80" aria-label="한 줄 평"><button class="txt">남기기</button></div>
+   </form>
+   <div id="libList"></div>
+  </div>
+ </div>
+ <div id="shelf-2" hidden>
+  <div class="cols">
+   <form id="tripForm" class="line" style="margin-top:8px"><input class="field" id="tripPlace" placeholder="가고 싶은 곳" maxlength="40" aria-label="여행지"><button class="txt">담기</button></form>
+   <div id="tripList"></div>
+  </div>
+ </div>
+</section>
+
+<style>
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;padding:10px 0}
+.cal span{font-size:11px;color:var(--mute);text-align:center;padding-bottom:4px}
+.cal button{aspect-ratio:1;border:1px solid var(--line);font:400 17px var(--display);display:flex;align-items:flex-start;padding:4px 6px}
+.cal button.has{color:var(--onmood);border-color:transparent}
+.cal button.sel{outline:1.5px solid var(--ink);outline-offset:2px}
+.cal i{aspect-ratio:1}
+#dayView{font-family:var(--serif);min-height:46px;padding:6px 0}
+.split .num{font-size:64px}
+</style>
+<section id="v-review" class="view">
+ <div class="cols">
+  <div>
+   <div class="split"><div class="num" id="calNum"></div><div class="small" id="calSub"></div></div>
+   <div class="cal" id="cal"></div>
+   <div id="dayView"></div>
+  </div>
+  <div>
+   <div class="label">이번 주</div>
+   <input class="field" id="wkGood" placeholder="잘 된 것" maxlength="80" aria-label="잘 된 것">
+   <input class="field" id="wkFix" placeholder="고칠 것" maxlength="80" aria-label="고칠 것">
+   <div class="label">민이 사용 설명서</div>
+   <div id="manualList"></div>
+   <form id="manualForm" class="form">
+    <input class="field" id="manSign" placeholder="신호" maxlength="40" aria-label="신호">
+    <div class="line"><input class="field" id="manDo" placeholder="대처" maxlength="40" aria-label="대처"><button class="txt">더하기</button></div>
+   </form>
+  </div>
+ </div>
+</section>
+
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const KEY='life2027.v1';
+const HABITS=[['water','물 1.5L'],['sleep','7시간 수면'],['bed','12시 전 취침'],['workout','홈트'],['meal','만든 식사']];
+const LICENSE=['등록','필기','기능','도로주행','발급'];
+const STYLE=['재킷과 슬랙스','블라우스와 스커트','구두와 가방','주얼리와 머리'];
+const STAGES=['가고 싶은 곳','계획 중','다녀옴'];
+const SHELVES=['옷장','서재','여행'];
+const PILLARS=['건강','아름다움','주도성'];
+const WD=['일','월','화','수','목','금','토'];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const won=n=>Math.round(n).toLocaleString('ko-KR');
+const digits=s=>parseInt(String(s).replace(/[^\d]/g,''),10)||0;
+const pad=n=>String(n).padStart(2,'0');
+const dkey=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const NOW=new Date(), TODAY=dkey(NOW), MONTH=TODAY.slice(0,7);
+const monday=off=>{const d=new Date(NOW);d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7)+off*7);return d};
+const wkey=dkey(monday(0));
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const moodColor=v=>{const a=hex('#FFB1C8'),b=hex('#9FB7FF');return 'rgb('+a.map((x,i)=>Math.round(x+(b[i]-x)*v/100)).join(',')+')'};
+
+const seed=()=>({days:{},trips:[0,0,0,0],license:0,outfits:0,style:[0,0,0,0],budgets:[],
+ lib:[{k:'책',t:'데미안',s:4.5,r:'읽을 때마다 다른 문장이 남는다',ex:1}],
+ travel:[{p:'그리스 · 이탈리아',st:1},{p:'제주',st:0,ex:1}],
+ manual:[{s:'몸이 뭉치고 지칠 때',m:'마사지',ex:1}],weeks:{}});
+let state=seed(), kind='책', shelf=0, selDay=TODAY, weekOff=0, editing=false;
+const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}};
+const day=(k=TODAY)=>{const d=state.days[k]||(state.days[k]={h:{},spend:[],note:''});d.h=d.h||{};d.spend=d.spend||[];return d};
+const hval=(d,k)=>k==='water'?(d.h.water===true||d.h.water>=3):!!d.h[k];
+const dayScore=d=>HABITS.filter(([k])=>hval(d,k)).length/HABITS.length;
+const touched=d=>dayScore(d)>0||d.moodV!=null||d.spend.length||d.note;
+
+function progress(){
+ const ds=Object.keys(state.days).map(k=>day(k)).filter(touched);
+ const health=ds.length?ds.reduce((a,d)=>a+dayScore(d),0)/ds.length:0;
+ const beauty=(state.outfits/10+state.style.filter(Boolean).length/4)/2;
+ const mine=state.manual.filter(m=>!m.ex).length;
+ const agency=(state.license/5+state.trips.filter(Boolean).length/4+Math.min(mine,10)/10)/3;
+ return [health,beauty,agency];
+}
+function monthSpend(){
+ const by={};
+ for(const k in state.days) if(k.startsWith(MONTH)) for(const s of day(k).spend) by[s.c]=(by[s.c]||0)+s.a;
+ return by;
+}
+const cats=()=>[...new Set([...state.budgets.map(b=>b.n),...Object.values(state.days).flatMap(d=>(d.spend||[]).map(s=>s.c))])];
+
+/* 오늘 */
+function rToday(){
+ const d=day();
+ $('dateTxt').innerHTML='<span>'+(NOW.getMonth()+1)+'월 '+NOW.getDate()+'일</span> <span>'+WD[NOW.getDay()]+'요일</span>';
+ $('habits').innerHTML=HABITS.map(([k,n])=>`<button class="check" data-act="habit" data-k="${k}" aria-pressed="${hval(d,k)}"><span class="sq ${hval(d,k)?'on':''}"></span>${n}</button>`).join('');
+ const mv=$('moodV'); mv.classList.toggle('unset',d.moodV==null);
+ if(document.activeElement!==mv) mv.value=d.moodV==null?50:d.moodV;
+ for(const [id,f] of [['moodName','moodName'],['moodMemo','moodMemo'],['note','note']]) if(document.activeElement!==$(id)) $(id).value=d[f]||'';
+ $('catList').innerHTML=cats().map(c=>`<option value="${esc(c)}">`).join('');
+ $('spendList').innerHTML=d.spend.map((s,i)=>`<div class="row"><span>${esc(s.m||s.c)} <span class="small">${s.m?esc(s.c):''}</span></span><span style="white-space:nowrap">${won(s.a)}원<button class="x" data-act="delspend" data-i="${i}" aria-label="지우기">지움</button></span></div>`).join('');
+ orb.update(progress());
+}
+
+/* 습관 */
+function rHabits(){
+ const m0=monday(weekOff), days=Array.from({length:7},(_,i)=>{const x=new Date(m0);x.setDate(x.getDate()+i);return x});
+ $('wkTitle').textContent=(m0.getMonth()+1)+'월 '+m0.getDate()+'일 주';
+ $('week').innerHTML=`<div class="hrow"><span></span>${days.map(x=>`<span class="small ${dkey(x)===TODAY?'now':''}">${WD[x.getDay()]}<br>${x.getDate()}</span>`).join('')}</div>`+
+  HABITS.map(([k,n])=>`<div class="hrow"><span>${n}</span>${days.map(x=>{const kk=dkey(x),on=state.days[kk]&&hval(day(kk),k);
+   return `<button class="sq ${on?'on':''}" data-act="hb" data-k="${k}" data-d="${kk}" ${kk>TODAY?'disabled':''} aria-label="${n} ${x.getDate()}일" aria-pressed="${!!on}"></button>`}).join('')}</div>`).join('');
+ const y=NOW.getFullYear(), m=NOW.getMonth(), n=new Date(y,m+1,0).getDate();
+ $('msTitle').textContent=(m+1)+'월';
+ $('months').innerHTML=HABITS.map(([k,name])=>{let c=0,cells='';
+  for(let i=1;i<=n;i++){const kk=MONTH+'-'+pad(i),on=state.days[kk]&&hval(day(kk),k);if(on)c++;cells+=`<i class="${on?'on':''}"></i>`}
+  return `<div class="ms"><div class="split"><span>${name}</span><span class="small">${c} / ${n}일</span></div><div class="strip" style="grid-template-columns:repeat(${n},1fr)">${cells}</div></div>`}).join('');
+}
+
+/* 목표 */
+function rGoals(){
+ const p=progress(), sub=[
+  '홈트 주 3회 · 7시간 수면 · 12시 전 취침 · 물 1.5L · 만든 식사',
+  '어른 여자 스타일 · 탄탄한 근육 · 피부 유지',
+  '기분 다루기 · 분기마다 여행 · 운전면허 · 바이브 코딩과 외국어'];
+ $('goalList').innerHTML=PILLARS.map((n,i)=>`<div class="g"><div class="split"><h2>${n}</h2><div class="num">${Math.round(p[i]*100)}<small>%</small></div></div><div class="bar"><i style="width:${p[i]*100}%"></i></div><p>${sub[i]}</p></div>`).join('');
+ $('stamps').innerHTML=state.trips.map((t,i)=>`<button class="stamp ${t?'on':''}" data-act="trip" data-i="${i}" aria-pressed="${!!t}"><b>${i+1}</b>분기</button>`).join('');
+ $('steps').innerHTML=LICENSE.map((n,i)=>`<button class="step ${state.license>i?'on':''}" data-act="lic" data-i="${i}">${n}</button>`).join('');
+}
+
+/* 가계부 */
+function rMoney(){
+ const by=monthSpend(), spent=Object.values(by).reduce((a,b)=>a+b,0), budget=state.budgets.reduce((a,b)=>a+(b.a||0),0);
+ $('moneyLbl').textContent=budget?'이번 달 남음':'이번 달 지출';
+ $('left').textContent=won(budget?budget-spent:spent);
+ $('leftBar').style.width=(budget?Math.min(100,spent/budget*100):0)+'%';
+ $('leftSub').textContent=budget?won(budget)+'원 중 '+won(spent)+'원 씀':'';
+ $('editBtn').textContent=editing?'마침':'예산 정하기';
+ $('budgetForm').hidden=!editing;
+ if(editing) $('budgetList').innerHTML=state.budgets.map((b,i)=>`<div class="row"><span>${esc(b.n)}</span><span style="white-space:nowrap"><input class="field" inputmode="numeric" data-b="${i}" value="${b.a?won(b.a):''}" placeholder="0" aria-label="${esc(b.n)} 예산" style="width:120px;text-align:right"><button class="x" data-act="delbudget" data-i="${i}">지움</button></span></div>`).join('');
+ else $('budgetList').innerHTML=cats().map(c=>{const b=state.budgets.find(x=>x.n===c), s=by[c]||0;
+  return `<div class="brow"><div class="split"><span>${esc(c)}</span><span class="small">${won(s)}${b&&b.a?' / '+won(b.a):''}원</span></div>${b&&b.a?`<div class="bar"><i style="width:${Math.min(100,s/b.a*100)}%"></i></div>`:''}</div>`}).join('');
+}
+
+/* 취향 */
+function rTaste(){
+ $('shelves').innerHTML=SHELVES.map((n,i)=>`<button class="chip ${i===shelf?'on':''}" data-act="shelf" data-i="${i}">${n}</button>`).join('');
+ SHELVES.forEach((_,i)=>$('shelf-'+i).hidden=i!==shelf);
+ $('outfitN').textContent=state.outfits+' / 10';
+ $('slots').innerHTML=Array.from({length:10},(_,i)=>`<button class="slot ${state.outfits>i?'on':''}" data-act="outfit" data-i="${i}" aria-label="조합 ${i+1}">${pad(i+1)}</button>`).join('');
+ $('styleSteps').innerHTML=STYLE.map((n,i)=>`<div class="row"><span><span class="small" style="margin-right:12px">${i+1}분기</span>${n}</span><button class="sq ${state.style[i]?'on':''}" data-act="style" data-i="${i}" aria-label="${n}" aria-pressed="${!!state.style[i]}"></button></div>`).join('');
+ $('libKind').innerHTML=['책','영화'].map(k=>`<button type="button" class="chip ${k===kind?'on':''}" data-act="kind" data-k="${k}">${k}</button>`).join('');
+ $('libList').innerHTML=state.lib.map((b,i)=>`<div class="item"><div class="t"><h3>${esc(b.t)}${b.ex?'<span class="ex">예시</span>':''}</h3><span class="star">★ ${b.s.toFixed(1)}</span></div><p>${b.k}${b.r?' · '+esc(b.r):''}<button class="x" data-act="dellib" data-i="${i}">지움</button></p></div>`).join('');
+ $('tripList').innerHTML=state.travel.map((t,i)=>`<div class="item"><div class="t"><h3>${esc(t.p)}${t.ex?'<span class="ex">예시</span>':''}</h3><button class="chip" data-act="stage" data-i="${i}">${STAGES[t.st]}</button></div><p><button class="x" style="padding-left:0" data-act="deltrip" data-i="${i}">지움</button></p></div>`).join('');
+}
+
+/* 돌아보기 */
+function rReview(){
+ const y=NOW.getFullYear(), m=NOW.getMonth(), first=new Date(y,m,1).getDay(), n=new Date(y,m+1,0).getDate();
+ $('calNum').textContent=(m+1)+'월';
+ const rec=Object.keys(state.days).filter(k=>k.startsWith(MONTH)&&touched(day(k))).length;
+ $('calSub').textContent=rec+' / '+n+'일';
+ let h=WD.map(w=>`<span>${w}</span>`).join('')+'<i></i>'.repeat(first);
+ for(let i=1;i<=n;i++){const k=MONTH+'-'+pad(i), d=state.days[k], has=d&&d.moodV!=null;
+  h+=`<button class="${has?'has':''} ${k===selDay?'sel':''}" ${has?`style="background:${moodColor(d.moodV)}"`:''} data-act="day" data-k="${k}">${i}</button>`}
+ $('cal').innerHTML=h;
+ const d=state.days[selDay]&&day(selDay);
+ $('dayView').innerHTML=d&&touched(d)
+  ?`<div class="row"><span>${esc(d.note||d.moodMemo||'—')}</span><span class="small" style="white-space:nowrap">${d.moodName?esc(d.moodName)+' · ':''}습관 ${Math.round(dayScore(d)*5)}/5 · ${won(d.spend.reduce((a,s)=>a+s.a,0))}원</span></div>`:'';
+ const w=state.weeks[wkey]||{};
+ if(document.activeElement!==$('wkGood')) $('wkGood').value=w.good||'';
+ if(document.activeElement!==$('wkFix')) $('wkFix').value=w.fix||'';
+ $('manualList').innerHTML=state.manual.map((x,i)=>`<div class="row"><span><span class="small" style="margin-right:12px">${esc(x.s)}</span>${esc(x.m)}${x.ex?'<span class="ex">예시</span>':''}</span><button class="x" data-act="delman" data-i="${i}">지움</button></div>`).join('');
+}
+
+/* 세 겹 입체 도넛: 바깥부터 건강, 아름다움, 주도성. 12시에서 시계 방향으로 찬다 */
+const orb=(()=>{
+ let r,scene,cam,g,rings=[],mat,trackMat,ok=false;
+ const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+ const draw=()=>{if(ok) r.render(scene,cam)};
+ function colors(){if(!ok)return;mat.color.set(css('--ink'));trackMat.color.set(css('--ink'));draw()}
+ function init(){
+  const el=$('orb'); if(!window.THREE||!el) return;
+  try{
+   r=new THREE.WebGLRenderer({antialias:true,alpha:true});r.setPixelRatio(Math.min(devicePixelRatio||1,2));
+   el.appendChild(r.domElement);
+   scene=new THREE.Scene();cam=new THREE.PerspectiveCamera(30,1,.1,50);cam.position.set(0,0,6.4);
+   scene.add(new THREE.HemisphereLight(0xffffff,0x9a9a9a,1.05));
+   const dl=new THREE.DirectionalLight(0xffffff,.8);dl.position.set(-2,3,4);scene.add(dl);
+   mat=new THREE.MeshStandardMaterial({roughness:.42,metalness:.05});
+   trackMat=new THREE.MeshBasicMaterial({transparent:true,opacity:.1});
+   g=new THREE.Group();g.rotation.x=-.3;scene.add(g);
+   const flip=new THREE.Group();flip.rotation.y=Math.PI;g.add(flip);
+   [1.45,1.08,.71].forEach(R=>{
+    g.add(new THREE.Mesh(new THREE.TorusGeometry(R,.1,20,160),trackMat));
+    const arc=new THREE.Mesh(new THREE.BufferGeometry(),mat);arc.rotation.z=Math.PI/2;flip.add(arc);rings.push({arc,R})});
+   ok=true;
+   new ResizeObserver(()=>{const w=el.clientWidth;if(w){r.setSize(w,w,false);draw()}}).observe(el);
+   colors();
+   matchMedia('(prefers-color-scheme:dark)').addEventListener('change',colors);
+   new MutationObserver(colors).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+   if(!still)(function loop(t){requestAnimationFrame(loop);if(!el.offsetParent)return;
+    g.rotation.y=Math.sin((t||0)/2600)*.22;g.rotation.x=-.3+Math.sin((t||0)/3700)*.05;draw()})();
+  }catch(e){ok=false;el.style.display='none'}
+ }
+ function update(p){if(!ok)return;
+  rings.forEach((o,i)=>{o.arc.geometry.dispose();o.arc.visible=p[i]>0.004;
+   o.arc.geometry=new THREE.TorusGeometry(o.R,.1,24,200,Math.min(1,Math.max(p[i],.004))*Math.PI*2)});
+  draw()}
+ return {init,update};
+})();
+
+/* 캡처한 사진에서 금액 읽기 (기기 안에서만 처리) */
+const U=p=>new URL(p,location.href).href;
+let tessLoading;
+const loadTess=()=>tessLoading||(tessLoading=new Promise((ok,no)=>{const s=document.createElement('script');s.src='ocr/tesseract.min.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)}));
+function readAmounts(text){
+ const lines=text.split('\n').map(s=>s.trim()).filter(Boolean), found=[];
+ for(const l of lines) for(const m of l.matchAll(/(\d{1,3}(?:[,.]\s?\d{3})+|\d{3,7})\s*(원)?/g)){
+  const comma=/[,.]/.test(m[1]); if(!comma&&!m[2]) continue;
+  const n=digits(m[1]); if(n<100||n>99999999) continue;
+  found.push({n,score:(/합계|총|결제|승인|청구|받을|출금/.test(l)?4:0)+(m[2]?2:0)+(comma?1:0)});
+ }
+ found.sort((a,b)=>b.score-a.score||b.n-a.n);
+ const uniq=[...new Set(found.map(f=>f.n))];
+ const name=lines.find(l=>/[가-힣A-Za-z]{2,}/.test(l)&&!/\d{3,}/.test(l)&&!/승인|일시|카드|결제|합계|금액|잔액|출금|입금/.test(l)&&l.length<=24);
+ return {amounts:uniq.slice(0,5),name:name||''};
+}
+function setOcr(msg,amounts){
+ $('ocr').innerHTML=esc(msg)+(amounts&&amounts.length>1?`<div class="chips">${amounts.map(a=>`<button type="button" class="chip" data-act="pick" data-i="${a}">${won(a)}</button>`).join('')}</div>`:'');
+}
+$('shot').addEventListener('change',async e=>{
+ const f=e.target.files[0]; e.target.value=''; if(!f) return;
+ setOcr('사진 읽는 중');
+ try{
+  await loadTess();
+  const w=await Tesseract.createWorker('kor',1,{workerPath:U('ocr/worker.min.js'),corePath:U('ocr'),langPath:U('ocr'),workerBlobURL:false,cacheMethod:'none',
+   logger:m=>{if(m.status==='recognizing text') setOcr('사진 읽는 중 '+Math.round(m.progress*100)+'%')}});
+  const {data}=await w.recognize(f); await w.terminate();
+  const got=readAmounts(data.text||'');
+  if(!got.amounts.length){setOcr('금액을 찾지 못했어요. 직접 적어 주세요.');return}
+  $('amt').value=won(got.amounts[0]);
+  if(!$('spMemo').value&&got.name) $('spMemo').value=got.name.slice(0,40);
+  setOcr('읽은 금액이에요. 확인하고 구분을 넣어 주세요.',got.amounts);
+  $('spCat').focus();
+ }catch(err){setOcr('사진을 읽지 못했어요. 금액을 직접 적어 주세요.')}
+});
+
+/* 화면 전환 */
+const VIEWS=['today','habits','goals','money','taste','review'], R={today:rToday,habits:rHabits,goals:rGoals,money:rMoney,taste:rTaste,review:rReview};
+function route(){
+ const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'today';
+ VIEWS.forEach(n=>$('v-'+n).classList.toggle('on',n===v));
+ document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v));
+ R[v]();
+}
+const refresh=()=>{save();route()};
+
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-act]'); if(!b) return;
+ const a=b.dataset.act, i=+b.dataset.i, d=day();
+ const stepTo=cur=>cur===i+1?i:i+1;
+ if(a==='habit') d.h[b.dataset.k]=!hval(d,b.dataset.k);
+ else if(a==='hb'){const x=day(b.dataset.d);x.h[b.dataset.k]=!hval(x,b.dataset.k)}
+ else if(a==='wk') weekOff=Math.min(0,weekOff+i);
+ else if(a==='pick'){$('amt').value=won(i);return}
+ else if(a==='delspend') d.spend.splice(i,1);
+ else if(a==='editBudget') editing=!editing;
+ else if(a==='delbudget') state.budgets.splice(i,1);
+ else if(a==='trip') state.trips[i]=state.trips[i]?0:1;
+ else if(a==='lic') state.license=stepTo(state.license);
+ else if(a==='outfit') state.outfits=stepTo(state.outfits);
+ else if(a==='style') state.style[i]=state.style[i]?0:1;
+ else if(a==='shelf') shelf=i;
+ else if(a==='kind') kind=b.dataset.k;
+ else if(a==='dellib') state.lib.splice(i,1);
+ else if(a==='stage') state.travel[i].st=(state.travel[i].st+1)%3;
+ else if(a==='deltrip') state.travel.splice(i,1);
+ else if(a==='delman') state.manual.splice(i,1);
+ else if(a==='day') selDay=b.dataset.k;
+ refresh();
+});
+const money=e=>{const n=digits(e.target.value);e.target.value=n?won(n):''};
+$('amt').addEventListener('input',money);
+$('bAmt').addEventListener('input',money);
+$('spendForm').addEventListener('submit',e=>{e.preventDefault();
+ const n=digits($('amt').value); if(!n) return;
+ day().spend.push({a:n,c:$('spCat').value.trim()||'미분류',m:$('spMemo').value.trim()});
+ $('amt').value='';$('spMemo').value='';$('spCat').value='';$('ocr').innerHTML='';refresh()});
+$('moodV').addEventListener('input',e=>{day().moodV=+e.target.value;e.target.classList.remove('unset');save()});
+for(const [id,f] of [['moodName','moodName'],['moodMemo','moodMemo'],['note','note']])
+ $(id).addEventListener('input',e=>{day()[f]=e.target.value;save()});
+$('budgetList').addEventListener('input',e=>{const i=e.target.dataset.b;if(i==null)return;money(e);state.budgets[i].a=digits(e.target.value);save()});
+$('budgetForm').addEventListener('submit',e=>{e.preventDefault();
+ const n=$('bName').value.trim(); if(!n) return;
+ const b=state.budgets.find(x=>x.n===n), a=digits($('bAmt').value);
+ if(b) b.a=a; else state.budgets.push({n,a});
+ $('bName').value='';$('bAmt').value='';refresh()});
+$('libStar').addEventListener('input',e=>{$('libStarV').textContent='★ '+(+e.target.value).toFixed(1)});
+$('libForm').addEventListener('submit',e=>{e.preventDefault();
+ const t=$('libTitle').value.trim(); if(!t) return;
+ state.lib.unshift({k:kind,t,s:+$('libStar').value,r:$('libLine').value.trim()});
+ $('libTitle').value='';$('libLine').value='';refresh()});
+$('tripForm').addEventListener('submit',e=>{e.preventDefault();
+ const p=$('tripPlace').value.trim(); if(!p) return;
+ state.travel.push({p,st:0});$('tripPlace').value='';refresh()});
+$('manualForm').addEventListener('submit',e=>{e.preventDefault();
+ const s=$('manSign').value.trim(), m=$('manDo').value.trim(); if(!s||!m) return;
+ state.manual.push({s,m});$('manSign').value='';$('manDo').value='';refresh()});
+for(const [id,f] of [['wkGood','good'],['wkFix','fix']])
+ $(id).addEventListener('input',e=>{(state.weeks[wkey]||(state.weeks[wkey]={}))[f]=e.target.value;save()});
+addEventListener('hashchange',route);
+function setPhone(v,keep){document.documentElement.classList.toggle('phone',v);
+ $('modePhone').classList.toggle('on',v);$('modeWide').classList.toggle('on',!v);
+ if(keep){try{localStorage.setItem(KEY+'.phone',v?'1':'0')}catch(e){}}}
+document.querySelector('.mode').addEventListener('click',e=>{const m=e.target.dataset.mode;if(m!=null)setPhone(m==='1',true)});
+setPhone((()=>{try{return localStorage.getItem(KEY+'.phone')!=='0'}catch(e){return true}})());
+
+function start(d){
+ state=Object.assign(seed(),load(),d&&d.days?d:{});
+ state.budgets=state.budgets||[];
+ orb.init();route();
+}
+window.claude?.hot?.snapshot?.(()=>state);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+</script>
+</body>
+</html>
