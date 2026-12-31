@@ -107,7 +107,6 @@ main{order:1;flex:1 1 0;min-height:0;overflow-y:auto;padding:24px 20px;max-width
  <a href="#today" class="on">오늘</a>
  <a href="#habits">습관</a>
  <a href="#goals">목표</a>
- <a href="#money">가계부</a>
  <a href="#taste">취향</a>
 </nav>
 
@@ -183,20 +182,14 @@ main{order:1;flex:1 1 0;min-height:0;overflow-y:auto;padding:24px 20px;max-width
     <textarea class="field" id="note" rows="7" maxlength="500" aria-label="일기"></textarea>
    </div>
    <div class="sec plain">
-    <div class="card pad">
-    <form id="spendForm">
-     <div class="line" style="align-items:center"><input class="field num" id="amt" inputmode="numeric" placeholder="0" aria-label="금액"><label class="ib" for="shot" aria-label="사진에서 읽기" title="사진에서 읽기"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="8.5" cy="10" r="1.6"/><path d="m4 17 5-4.5 3.5 3 3-2.5 4.5 4"/></svg></label><input type="file" id="shot" accept="image/*" hidden><button class="ib" aria-label="저장" title="저장"><svg viewBox="0 0 24 24"><path d="M5 4.5h11l3 3v12H5zM8 4.5v5h7v-5M8 19.5v-6h8v6"/></svg></button></div>
-     <div class="line"><select class="field" id="spCat" aria-label="구분" style="flex:0 0 30%"></select><input class="field" id="spPayee" placeholder="지급처" maxlength="30" aria-label="지급처"><input class="field" id="spMemo" placeholder="내용" maxlength="40" aria-label="내용"></div>
-     <div class="line"><input class="field" type="date" id="spDate" aria-label="날짜"></div>
-    </form>
-    <div id="ocr" aria-live="polite"></div>
-    </div>
+    <div class="split" style="align-items:center;padding:0 4px"><div><div class="small">오늘 지출</div><b id="spToday" style="font:600 22px/1.3 var(--body)"></b></div><button class="addb" data-act="spAdd" aria-label="지출 더하기" aria-haspopup="dialog" style="height:46px">+</button></div>
     <div class="card pad" style="margin-top:12px">
      <div class="mnav" style="margin-top:0"><button class="ib sm" data-act="lgm" data-i="-1" aria-label="이전 달"><svg viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></svg></button><b id="lgMonth"></b><button class="ib sm" data-act="lgm" data-i="1" aria-label="다음 달"><svg viewBox="0 0 24 24"><path d="m10 6 6 6-6 6"/></svg></button></div>
      <div class="dark" id="lgTotal"></div>
      <div class="share" id="lgShare"></div>
      <div id="lgCats"></div>
-     <div style="text-align:right;margin-top:12px"><button class="txt" data-act="goBudget">예산 정하기</button></div>
+     <form id="budgetForm" class="line" style="margin-top:10px" hidden><label class="fl">구분<input class="field" id="bName" maxlength="12"></label><label class="fl">한 달 예산<input class="field" id="bAmt" inputmode="numeric" style="text-align:right"></label><button class="ib" aria-label="구분 더하기" title="구분 더하기" style="align-self:flex-end;margin-bottom:5px"><svg viewBox="0 0 24 24"><path d="M12 5.5v13M5.5 12h13"/></svg></button></form>
+     <div style="text-align:right;margin-top:12px"><button class="txt" data-act="goBudget" id="editBtn"></button></div>
     </div>
     <div class="card pad" style="margin-top:12px"><div class="gh" style="margin-top:0">지출 내역</div><div id="spendList"></div></div>
    </div>
@@ -278,19 +271,7 @@ textarea.zc{outline:1px dashed var(--mute);outline-offset:-1px;padding-top:14px}
 .brow .bar{margin-top:8px}
 .brow input{width:120px;text-align:right}
 </style>
-<section id="v-money" class="view">
- <div class="cols">
-  <div>
-   <div class="label" style="margin-top:0" id="moneyLbl"></div>
-   <div class="hero"><div class="num" id="left"></div><div class="bar"><i id="leftBar"></i></div><p id="leftSub"></p></div>
-  </div>
-  <div>
-   <div class="split"><div class="label">구분과 예산</div><button class="txt" data-act="editBudget" id="editBtn"></button></div>
-   <div id="budgetList"></div>
-   <form id="budgetForm" class="line" hidden><input class="field" id="bName" placeholder="구분" maxlength="12" aria-label="구분 이름"><input class="field" id="bAmt" inputmode="numeric" placeholder="한 달 예산" aria-label="한 달 예산" style="text-align:right"><button class="txt">더하기</button></form>
-  </div>
- </div>
-</section>
+
 
 <style>
 .slots{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;padding:12px 0}
@@ -377,7 +358,7 @@ input[type=range]:not(.grad){width:100%;accent-color:var(--ink)}
 .addb{border:1px solid var(--cardb);box-shadow:var(--shadow)}
 .seg button svg{width:21px;height:21px;display:block;margin:auto;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
 .seg button{padding:9px 0}
-input,textarea,select{font-size:16px}
+input,textarea,select{font-size:14px}
 .field:focus-visible,textarea:focus-visible,input:not([type=range]):focus-visible{outline:none}
 .modal{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:24px;background:rgba(20,22,30,.28);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .mcard{width:100%;max-width:340px;padding:22px;background:color-mix(in srgb,var(--paper) 86%,transparent)}
@@ -436,7 +417,7 @@ select.field:invalid,select.field option[value=""]{color:var(--mute)}
 #spendForm .ib{width:30px;height:30px}#spendForm .ib svg{width:19px;height:19px}
 .modeb{padding:8px;gap:0}
 .bubble{display:inline-grid;width:auto;top:46px;padding:5px 12px;border-radius:12px}
-.bubble::after{content:attr(data-v);grid-area:1/1;visibility:hidden;white-space:pre;font-size:16px;line-height:1.5;padding:0 1px}
+.bubble::after{content:attr(data-v);grid-area:1/1;visibility:hidden;white-space:pre;font-size:14px;line-height:1.5;padding:0 1px}
 .bubble input{grid-area:1/1;min-width:0;width:100%;line-height:1.5}
 .moodwrap{padding-bottom:50px}
 .lc{padding:13px 0;border-bottom:1px solid var(--line)}
@@ -463,10 +444,26 @@ select.field:invalid,select.field option[value=""]{color:var(--mute)}
 .wke .dn{color:var(--mute);text-decoration:line-through}
 .cal button.dn::after{opacity:.3}
 #evForm .ib{width:30px;height:30px}#evForm .ib svg{width:19px;height:19px}
+.modal.bottom{place-items:end center;padding:0}
+.sheet{width:100%;max-width:430px;padding:10px 20px 28px;border-radius:28px 28px 0 0;background:color-mix(in srgb,var(--paper) 94%,transparent);animation:up .28s cubic-bezier(.2,.8,.2,1)}
+@keyframes up{from{transform:translateY(100%)}to{transform:none}}
+.grab{width:36px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 10px}
+.fl{display:flex;flex-direction:column;gap:5px;flex:1;min-width:0;font-size:11px;color:var(--mute)}
+.field{min-height:40px;padding:9px 11px}
+#amt{font-size:24px}
 .lg em{font-style:normal;font-size:11px;padding:2px 7px;border-radius:8px;background:var(--fill);white-space:nowrap}
 .sec.plain{background:none;border:0;box-shadow:none;padding:0;-webkit-backdrop-filter:none;backdrop-filter:none}
 .pad{padding:18px}
 </style>
+<div class="modal bottom" id="spSheet" hidden><div class="sheet card" role="dialog" aria-modal="true" aria-label="지출 더하기">
+ <div class="grab"></div>
+ <form id="spendForm">
+  <div class="line" style="align-items:center"><input class="field num" id="amt" inputmode="numeric" placeholder="0" aria-label="금액"><label class="ib" for="shot" aria-label="사진에서 읽기" title="사진에서 읽기"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="8.5" cy="10" r="1.6"/><path d="m4 17 5-4.5 3.5 3 3-2.5 4.5 4"/></svg></label><input type="file" id="shot" accept="image/*" hidden><button class="ib" aria-label="저장" title="저장"><svg viewBox="0 0 24 24"><path d="M5 4.5h11l3 3v12H5zM8 4.5v5h7v-5M8 19.5v-6h8v6"/></svg></button></div>
+  <div class="line"><label class="fl">구분<select class="field" id="spCat"></select></label><label class="fl">날짜<input class="field" type="date" id="spDate"></label></div>
+  <div class="line"><label class="fl">지급처<input class="field" id="spPayee" maxlength="30"></label><label class="fl">내용<input class="field" id="spMemo" maxlength="40"></label></div>
+ </form>
+ <div id="ocr" aria-live="polite"></div>
+</div></div>
 <div class="modal" id="tdModal" hidden><div class="mcard card" role="dialog" aria-modal="true" aria-label="할 일이나 일정 더하기">
  <form id="tdForm">
   <div class="chips" id="tdKind" style="padding-top:0"></div>
@@ -477,6 +474,8 @@ select.field:invalid,select.field option[value=""]{color:var(--mute)}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 const KEY='life2027.v1';
+/* 아이폰은 작은 글자 칸을 누르면 화면을 확대하므로, 아이폰에서만 자동 확대를 막는다 */
+if(/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)){const v=document.querySelector('meta[name=viewport]');if(v)v.content='width=device-width, initial-scale=1, maximum-scale=1'}
 const XI='<svg class="xi" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7 7 17"/></svg>';
 const HABITS=[['water','물 1.5L'],['workout','홈트']], CUPS=5;
 const LICENSE=['등록','필기','기능','도로주행','발급'];
@@ -500,7 +499,7 @@ const moodColor=v=>{const a=hex(PAL[look].mood[0]),b=hex(PAL[look].mood[1]);retu
 
 const seed=()=>({mandal:null,todos:[],events:[],days:{},trips:[0,0,0,0],license:0,outfits:0,style:[0,0,0,0],budgets:[],
  lib:[],travel:[{p:'그리스 · 이탈리아',st:1}],manual:[],weeks:{}});
-let state=seed(), kind='책', shelf=0, selDay=TODAY, weekOff=0, editing=false, mcur=4, medit=false, hsel=null, hoff=0, calOff=0;
+let state=seed(), kind='책', shelf=0, selDay=TODAY, weekOff=0, editing=false, mcur=4, medit=false, hsel=null, hoff=0, calOff=0, spOpen=false;
 const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}}};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}};
 const day=(k=TODAY)=>{const d=state.days[k]||(state.days[k]={h:{},spend:[],note:''});d.h=d.h||{};d.spend=d.spend||[];return d};
@@ -544,8 +543,10 @@ function rToday(){
  $('moodBub').hidden=d.moodV==null||moodDrag;
  if(document.activeElement!==mv) mv.value=d.moodV==null?50:d.moodV;
  for(const [id,f] of [['moodName','moodName'],['weather','weather'],['note','note']]) if(document.activeElement!==$(id)) $(id).value=d[f]||'';
+ if($('spSheet').hidden===spOpen) $('spSheet').hidden=!spOpen;
+ $('spToday').textContent=won(d.spend.reduce((a,x)=>a+x.a,0))+'원';
  const sc=$('spCat'),cur=sc.value;
- sc.innerHTML='<option value="">구분</option>'+state.budgets.map(b=>`<option>${esc(b.n)}</option>`).join('')+'<option value="__new">＋ 구분 만들기</option>';
+ sc.innerHTML='<option value=""></option>'+state.budgets.map(b=>`<option>${esc(b.n)}</option>`).join('')+'<option value="__new">＋ 구분 만들기</option>';
  sc.value=state.budgets.some(b=>b.n===cur)?cur:'';
  const rec=[];for(const k in state.days)(state.days[k].spend||[]).forEach((x,i)=>rec.push({k,i,x}));
  rec.sort((p,q)=>p.k<q.k?1:p.k>q.k?-1:q.i-p.i);
@@ -669,20 +670,6 @@ function rGoals(){
  $('mzoom').innerHTML=z;
 }
 
-/* 가계부 */
-function rMoney(){
- const by=monthSpend(), spent=Object.values(by).reduce((a,b)=>a+b,0), budget=state.budgets.reduce((a,b)=>a+(b.a||0),0);
- $('moneyLbl').textContent=budget?'이번 달 남음':'이번 달 지출';
- $('left').textContent=won(budget?budget-spent:spent);
- $('leftBar').style.width=(budget?Math.min(100,spent/budget*100):0)+'%';
- $('leftSub').textContent=budget?won(budget)+'원 중 '+won(spent)+'원 씀':'';
- $('editBtn').textContent=editing?'마침':'예산 정하기';
- $('budgetForm').hidden=!editing;
- if(editing) $('budgetList').innerHTML=state.budgets.map((b,i)=>`<div class="row"><span>${esc(b.n)}</span><span style="white-space:nowrap"><input class="field" inputmode="numeric" data-b="${i}" value="${b.a?won(b.a):''}" placeholder="0" aria-label="${esc(b.n)} 예산" style="width:120px;text-align:right"><button class="x" data-act="delbudget" data-i="${i}" title="지우기">${XI}</button></span></div>`).join('');
- else $('budgetList').innerHTML=cats().map(c=>{const b=state.budgets.find(x=>x.n===c), s=by[c]||0;
-  return `<div class="brow"><div class="split"><span>${esc(c)}</span><span class="small">${won(s)}${b&&b.a?' / '+won(b.a):''}원</span></div>${b&&b.a?`<div class="bar"><i style="width:${Math.min(100,s/b.a*100)}%"></i></div>`:''}</div>`}).join('');
-}
-
 /* 취향 */
 function rTaste(){
  $('shelves').innerHTML=SHELVES.map((n,i)=>`<button class="chip ${i===shelf?'on':''}" data-act="shelf" data-i="${i}">${n}</button>`).join('');
@@ -742,7 +729,10 @@ function rLedger(){
   if(open){const rows=[];for(const k in state.days)if(k.startsWith(ym))for(const x of day(k).spend)if(x.c===c)rows.push([k,x]);
    rows.sort((p,q)=>p[0]<q[0]?1:-1);
    t=rows.length?`<table class="lt"><thead><tr><th>날짜</th><th>지급처</th><th>내용</th><th>금액</th></tr></thead><tbody>${rows.map(([k,x])=>`<tr><td>${+k.slice(5,7)}/${+k.slice(8)}</td><td>${esc(x.p||(x.m&&!x.p?x.m:''))}</td><td>${esc(x.p?x.m||'':'')}</td><td>${won(x.a)}</td></tr>`).join('')}</tbody></table>`:'<div class="small" style="padding:10px 0 0 14px">쓴 돈이 없어요</div>'}
-  return `<div class="lc"><button class="lcb" data-act="lgcat" data-k="${esc(c)}" aria-expanded="${open}"><i style="background:${catColor(i)}"></i><span class="lcn">${esc(c)}</span><span class="lcv">${bu&&v>bu?'<span class="tg late" style="margin-right:6px">초과</span>':''}<b>${won(v)}</b>${bu?' / '+won(bu):''}</span></button>${bu?`<div class="bar"><i style="width:${Math.min(100,v/bu*100)}%"></i></div>`:''}${t}</div>`}).join('')||'<div class="row" style="border-bottom:0"><span class="small">구분과 지출이 아직 없어요</span></div>';
+  if(editing) return '';
+  return `<div class="lc"><button class="lcb" data-act="lgcat" data-k="${esc(c)}" aria-expanded="${open}"><i style="background:${catColor(i)}"></i><span class="lcn">${esc(c)}</span><span class="lcv">${bu&&v>bu?'<span class="tg late" style="margin-right:6px">초과</span>':''}<b>${won(v)}</b>${bu?' / '+won(bu):''}</span></button>${bu?`<div class="bar"><i style="width:${Math.min(100,v/bu*100)}%"></i></div>`:''}${t}</div>`}).join('')||(editing?'':'<div class="row" style="border-bottom:0"><span class="small">구분과 지출이 아직 없어요</span></div>');
+ if(editing) $('lgCats').innerHTML=state.budgets.map((b,i)=>`<div class="row"><span>${esc(b.n)}</span><span style="white-space:nowrap;display:flex;align-items:center"><input class="field" inputmode="numeric" data-b="${i}" value="${b.a?won(b.a):''}" aria-label="${esc(b.n)} 한 달 예산" style="width:120px;text-align:right"><button class="x" data-act="delbudget" data-i="${i}" title="지우기">${XI}</button></span></div>`).join('');
+ $('budgetForm').hidden=!editing;$('editBtn').textContent=editing?'마침':'구분과 예산 정하기';
 }
 
 /* 세 겹 고리: 바깥부터 건강, 아름다움, 주도성. 12시에서 시계 방향으로 찬다. 휴대폰에서는 다이얼의 테두리가 된다 */
@@ -868,7 +858,7 @@ $('shot').addEventListener('change',async e=>{
 });
 
 /* 화면 전환 */
-const VIEWS=['today','habits','goals','money','taste'], R={today:rToday,habits:rHabits,goals:rGoals,money:rMoney,taste:rTaste};
+const VIEWS=['today','habits','goals','taste'], R={today:rToday,habits:rHabits,goals:rGoals,taste:rTaste};
 /* 오늘 안의 항목은 아래쪽 토글로, 여섯 메뉴는 오른쪽 위 메뉴 버튼으로 옮겨 다닌다 */
 const SICON=['<circle cx="12" cy="12" r="8.5"/><path d="m8.4 12.3 2.4 2.4 4.8-5.2"/>','<path d="M4.5 19.5h4L19.5 8.5l-4-4-11 11v4zM13.5 6.5l4 4"/>',
  '<rect x="3.5" y="6" width="17" height="12" rx="2"/><path d="M3.5 10h17M7 14.5h3"/>','<rect x="4" y="5.5" width="16" height="14" rx="2"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/>'];
@@ -903,10 +893,11 @@ document.addEventListener('click',e=>{const t=e.target.closest('button[data-look
 const popSet=o=>{$('pop').classList.toggle('on',o);$('menuBtn').setAttribute('aria-expanded',o)};
 $('menuBtn').addEventListener('click',e=>{e.stopPropagation();popSet(!$('pop').classList.contains('on'))});
 document.addEventListener('click',()=>popSet(false));
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){popSet(false);if(tdOpen){tdOpen=false;refresh()}}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){popSet(false);if(tdOpen||spOpen){tdOpen=spOpen=false;refresh()}}});
 
 function route(){
  if(location.hash==='#review'){secOpen(3)}
+ if(location.hash==='#money'){secOpen(2)}
  const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'today';
  VIEWS.forEach(n=>$('v-'+n).classList.toggle('on',n===v));
  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v));
@@ -927,7 +918,6 @@ document.addEventListener('click',e=>{
  if(a==='lgcat') lgOpen=lgOpen===b.dataset.k?null:b.dataset.k;
  if(a==='jopen') jOpen=!jOpen;
  if(a==='day') jOpen=false;
- if(a==='goBudget'){editing=true;location.hash='#money';return}
  if(a==='habit'||a==='hcheck') toggleToday(b.dataset.k);
  else if(a==='cup') drink(i);
  else if(a==='tdAdd'){tdOpen=!tdOpen;$('tdDate').value=tdKind==='event'?TODAY:''}
@@ -942,7 +932,8 @@ document.addEventListener('click',e=>{
  else if(a==='hcell'){const x=day(b.dataset.d);x.h[hsel]=!hval(x,hsel);if(!x.h[hsel]&&x.ht)delete x.ht[hsel]}
  else if(a==='pick'){$('amt').value=won(i);return}
  else if(a==='delspend') day(b.dataset.k).spend.splice(i,1);
- else if(a==='editBudget') editing=!editing;
+ else if(a==='editBudget'||a==='goBudget') editing=!editing;
+ else if(a==='spAdd') spOpen=!spOpen;
  else if(a==='delbudget') state.budgets.splice(i,1);
  else if(a==='mblk') mcur=i;
  else if(a==='medit') medit=!medit;
@@ -976,8 +967,9 @@ $('spendForm').addEventListener('submit',e=>{e.preventDefault();
  const k=$('spDate').value||TODAY, c=$('spCat').value||'미분류', pe=$('spPayee').value.trim(), m=$('spMemo').value.trim();
  day(k).spend.push({a:n,c,p:pe,m});
  if(pe&&c!=='미분류')(state.shops||(state.shops={}))[pe]=c;
- $('amt').value='';$('spPayee').value='';$('spMemo').value='';$('spCat').value='';$('spDate').value=TODAY;$('ocr').innerHTML='';refresh()});
-$('spCat').addEventListener('change',e=>{if(e.target.value==='__new'){e.target.value='';editing=true;location.hash='#money'}});
+ $('amt').value='';$('spPayee').value='';$('spMemo').value='';$('spCat').value='';$('spDate').value=TODAY;$('ocr').innerHTML='';spOpen=false;refresh()});
+$('spCat').addEventListener('change',e=>{if(e.target.value==='__new'){e.target.value='';editing=true;spOpen=false;refresh()}});
+$('spSheet').addEventListener('click',e=>{if(e.target===$('spSheet')){spOpen=false;refresh()}});
 let moodDrag=false;
 function bubPos(){const mv=$('moodV'),w=mv.clientWidth,bb=$('moodBub');if(!w)return;bb.dataset.v=$('moodName').value||$('moodName').placeholder;
  const x=15+(w-30)*mv.value/100,half=bb.offsetWidth/2||40,cx=Math.max(half,Math.min(w-half,x));
@@ -988,7 +980,7 @@ addEventListener('resize',bubPos);
 $('moodName').addEventListener('input',bubPos);
 for(const [id,f] of [['moodName','moodName'],['weather','weather'],['note','note']])
  $(id).addEventListener('input',e=>{day()[f]=e.target.value;save()});
-$('budgetList').addEventListener('input',e=>{const i=e.target.dataset.b;if(i==null)return;money(e);state.budgets[i].a=digits(e.target.value);save()});
+$('lgCats').addEventListener('input',e=>{const i=e.target.dataset.b;if(i==null)return;money(e);state.budgets[i].a=digits(e.target.value);save()});
 $('budgetForm').addEventListener('submit',e=>{e.preventDefault();
  const n=$('bName').value.trim(); if(!n) return;
  const b=state.budgets.find(x=>x.n===n), a=digits($('bAmt').value);
