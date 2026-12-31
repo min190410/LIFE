@@ -30,7 +30,7 @@ button{background:none;border:0;cursor:pointer}
 <body>
 
 <style>
-body{display:flex;flex-direction:column;overflow:hidden}
+body{display:flex;flex-direction:column;overflow:hidden;position:relative}
 nav{display:none}
 .top{order:0;flex:none;display:flex;align-items:center;justify-content:space-between;padding:8px 10px 0 20px;position:relative;z-index:6}
 #topTitle{font:500 14px var(--body)}
@@ -41,8 +41,9 @@ nav{display:none}
 .pop.on{display:flex}
 .pop a{padding:10px 18px;font-size:14px;color:var(--mute);text-decoration:none}
 .pop a.on{color:var(--ink);font-weight:500}
-.seg{order:2;flex:none;display:none;position:relative;margin:0 16px 16px;padding:4px;background:var(--fill);border-radius:999px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+.seg{display:none;position:absolute;left:16px;right:16px;bottom:16px;z-index:5;padding:4px;background:var(--fill);border-radius:999px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
 body.t .seg{display:flex}
+body.t main{padding-bottom:100px}
 .seg button{flex:1;position:relative;padding:10px 0;border-radius:999px;font-size:13px;color:var(--mute);transition:color .2s}
 .seg button.on{color:var(--onacc)}
 .seg .thumb{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/4);border-radius:999px;background:var(--acc);transition:transform .28s cubic-bezier(.2,.8,.2,1)}
@@ -84,7 +85,7 @@ main{order:1;flex:1 1 0;min-height:0;overflow-y:auto;padding:24px 20px;max-width
  html:not(.phone) nav{display:flex;gap:4px;order:0;z-index:5;position:sticky;top:0;height:100vh;height:100dvh;flex-direction:column;justify-content:flex-start;align-items:flex-start;gap:14px;padding:44px 32px;border-top:0;border-right:1px solid var(--line)}
  html:not(.phone) nav .brand{display:block;font-size:22px;font-weight:600;margin-bottom:32px}
  html:not(.phone) nav a{font-size:14px}
- html:not(.phone) main{order:0;padding:44px 64px 80px;width:100%;overflow:visible}
+ html:not(.phone) main,html:not(.phone) body.t main{order:0;padding:44px 64px 80px;width:100%;overflow:visible}
  html:not(.phone) .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:72px;align-items:start}
  html:not(.phone) .cols>div>.label:first-child{margin-top:8px}
  html:not(.phone) .head{display:block}
@@ -177,19 +178,15 @@ main{order:1;flex:1 1 0;min-height:0;overflow-y:auto;padding:24px 20px;max-width
    </div>
    <div class="sec">
     <div class="label">저널</div>
-    <div class="gh" style="margin-top:0">기분</div>
-    <input type="range" class="grad unset" id="moodV" min="0" max="100" value="50" aria-label="기분의 위치">
-    <div class="line"><input class="field" id="moodName" placeholder="기분 이름" maxlength="12" aria-label="기분 이름" style="flex:0 0 36%"><input class="field" id="moodMemo" placeholder="메모" maxlength="60" aria-label="기분 메모"></div>
-    <div class="gh" style="margin-top:22px">일기</div>
+    <div class="moodwrap"><input type="range" class="grad unset" id="moodV" min="0" max="100" value="50" aria-label="기분의 위치"><div class="bubble" id="moodBub" hidden><input id="moodName" placeholder="기분 이름" maxlength="12" aria-label="기분 이름"></div></div>
     <textarea class="field" id="note" rows="7" maxlength="500" aria-label="일기"></textarea>
    </div>
    <div class="sec plain">
     <div class="card pad">
     <form id="spendForm">
-     <div class="line"><input class="field num" id="amt" inputmode="numeric" placeholder="0" aria-label="금액"><label class="txt" for="shot">사진</label><input type="file" id="shot" accept="image/*" hidden><button class="txt">더하기</button></div>
-     <div class="line"><input class="field" id="spMemo" placeholder="내용" maxlength="40" aria-label="내용"><input class="field" id="spCat" placeholder="구분" maxlength="12" list="catList" aria-label="구분" style="flex:0 0 34%"></div>
+     <div class="line" style="align-items:center"><input class="field num" id="amt" inputmode="numeric" placeholder="0" aria-label="금액"><label class="ib" for="shot" aria-label="사진에서 읽기" title="사진에서 읽기"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="8.5" cy="10" r="1.6"/><path d="m4 17 5-4.5 3.5 3 3-2.5 4.5 4"/></svg></label><input type="file" id="shot" accept="image/*" hidden><button class="ib" aria-label="저장" title="저장"><svg viewBox="0 0 24 24"><path d="M5 4.5h11l3 3v12H5zM8 4.5v5h7v-5M8 19.5v-6h8v6"/></svg></button></div>
+     <div class="line"><select class="field" id="spCat" aria-label="구분" style="flex:0 0 30%"></select><input class="field" id="spPayee" placeholder="지급처" maxlength="30" aria-label="지급처"><input class="field" id="spMemo" placeholder="내용" maxlength="40" aria-label="내용"></div>
      <div class="line"><input class="field" type="date" id="spDate" aria-label="날짜"></div>
-     <datalist id="catList"></datalist>
     </form>
     <div id="ocr" aria-live="polite"></div>
     </div>
@@ -197,8 +194,8 @@ main{order:1;flex:1 1 0;min-height:0;overflow-y:auto;padding:24px 20px;max-width
    </div>
    <div class="sec">
     <div class="label">캘린더</div>
-    <div class="cdate"><div><div class="num" id="calDay"></div><b id="calMonth"></b><span class="small" id="calYear"></span></div><span class="small" id="calWd"></span></div>
-    <div class="split" style="align-items:center;margin-top:16px"><span class="small" id="calSub"></span><span><button class="txt" data-act="calm" data-i="-1">이전</button> &nbsp; <button class="txt" data-act="calm" data-i="1">다음</button></span></div>
+    <div class="cdate"><div><div class="num" id="calDay"></div><b id="calMonth"></b><span class="small" id="calYear"></span></div>
+     <div style="text-align:right"><span style="display:inline-flex;gap:2px;margin:0 -8px 6px 0"><button class="ib sm" data-act="calm" data-i="-1" aria-label="이전 달"><svg viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></svg></button><button class="ib sm" data-act="calm" data-i="1" aria-label="다음 달"><svg viewBox="0 0 24 24"><path d="m10 6 6 6-6 6"/></svg></button></span><span class="small" id="calWd"></span></div></div>
     <div class="cal" id="cal"></div>
     <div id="dayView"></div>
    </div>
@@ -319,7 +316,7 @@ input[type=range]:not(.grad){width:100%;accent-color:var(--ink)}
 </section>
 
 <style>
-.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;padding:10px 0}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;padding:16px 0 10px}
 .cal span{font-size:11px;color:var(--mute);text-align:center;padding-bottom:4px}
 .cal button{aspect-ratio:1;border:1px solid var(--line);font:400 13px var(--body);display:flex;align-items:flex-start;padding:4px 6px}
 .cal button.has{color:var(--onmood);border-color:transparent}
@@ -369,6 +366,19 @@ input,textarea,select{font-size:16px}
 .modal{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:24px;background:rgba(20,22,30,.28);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .mcard{width:100%;max-width:340px;padding:22px;background:color-mix(in srgb,var(--paper) 86%,transparent)}
 .mcard .field{margin-top:6px}
+.seg{box-shadow:0 14px 36px rgba(40,50,80,.2);background:color-mix(in srgb,var(--paper) 62%,transparent)}
+.ib{width:40px;height:40px;flex:none;display:grid;place-items:center;border-radius:50%;cursor:pointer;color:var(--ink)}
+.ib.sm{width:34px;height:34px}
+.ib svg,.xi{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;display:block}
+.x{display:inline-grid;place-items:center;vertical-align:middle}.x .xi{width:15px;height:15px}
+select.field{-webkit-appearance:none;appearance:none;color:var(--ink)}
+select.field:invalid,select.field option[value=""]{color:var(--mute)}
+.moodwrap{position:relative;padding-bottom:62px}
+.bubble{position:absolute;top:50px;left:50%;width:140px;transform:translateX(-50%);padding:9px 12px;border-radius:16px;background:var(--acc);border:1px solid var(--cardb);box-shadow:var(--shadow)}
+.bubble::before{content:'';position:absolute;top:-6px;left:calc(50% + var(--ax,0px));width:12px;height:12px;margin-left:-6px;background:inherit;border-left:1px solid var(--cardb);border-top:1px solid var(--cardb);transform:rotate(45deg);border-radius:3px 0 0 0}
+.bubble input{width:100%;border:0;background:transparent;text-align:center;color:var(--onacc);outline:none;padding:0}
+.bubble input::placeholder{color:var(--mute)}
+.cdate b{letter-spacing:.02em}
 .sec.plain{background:none;border:0;box-shadow:none;padding:0;-webkit-backdrop-filter:none;backdrop-filter:none}
 .pad{padding:18px}
 </style>
@@ -382,6 +392,7 @@ input,textarea,select{font-size:16px}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 const KEY='life2027.v1';
+const XI='<svg class="xi" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7 7 17"/></svg>';
 const HABITS=[['water','물 1.5L'],['workout','홈트']], CUPS=5;
 const LICENSE=['등록','필기','기능','도로주행','발급'];
 const STYLE=['재킷과 슬랙스','블라우스와 스커트','구두와 가방','주얼리와 머리'];
@@ -443,14 +454,17 @@ const cats=()=>[...new Set([...state.budgets.map(b=>b.n),...Object.values(state.
 function rToday(){
  const d=day();
  $('dateTxt').innerHTML='<span>'+NOW.getFullYear()+'년 '+(NOW.getMonth()+1)+'월 '+NOW.getDate()+'일 '+WD[NOW.getDay()]+'요일</span>';
- rTodo();rReview();
+ rTodo();rReview();bubPos();
  const mv=$('moodV'); mv.classList.toggle('unset',d.moodV==null);
+ $('moodBub').hidden=d.moodV==null||moodDrag;
  if(document.activeElement!==mv) mv.value=d.moodV==null?50:d.moodV;
- for(const [id,f] of [['moodName','moodName'],['moodMemo','moodMemo'],['note','note']]) if(document.activeElement!==$(id)) $(id).value=d[f]||'';
- $('catList').innerHTML=cats().map(c=>`<option value="${esc(c)}">`).join('');
+ for(const [id,f] of [['moodName','moodName'],['note','note']]) if(document.activeElement!==$(id)) $(id).value=d[f]||'';
+ const sc=$('spCat'),cur=sc.value;
+ sc.innerHTML='<option value="">구분</option>'+state.budgets.map(b=>`<option>${esc(b.n)}</option>`).join('')+'<option value="__new">＋ 구분 만들기</option>';
+ sc.value=state.budgets.some(b=>b.n===cur)?cur:'';
  const rec=[];for(const k in state.days)(state.days[k].spend||[]).forEach((x,i)=>rec.push({k,i,x}));
  rec.sort((p,q)=>p.k<q.k?1:p.k>q.k?-1:q.i-p.i);
- $('spendList').innerHTML=rec.slice(0,12).map(({k,i,x})=>`<div class="row"><span><span class="small" style="margin-right:10px">${+k.slice(5,7)}/${+k.slice(8)}</span>${esc(x.m||x.c)} <span class="small">${x.m?esc(x.c):''}</span></span><span style="white-space:nowrap">${won(x.a)}원<button class="x" data-act="delspend" data-k="${k}" data-i="${i}" aria-label="지우기">지움</button></span></div>`).join('')||'<div class="row" style="border-bottom:0"><span class="small">아직 없어요</span></div>';
+ $('spendList').innerHTML=rec.slice(0,12).map(({k,i,x})=>`<div class="row"><span><span class="small" style="margin-right:10px">${+k.slice(5,7)}/${+k.slice(8)}</span>${esc(x.p||x.m||x.c)} <span class="small">${x.p||x.m?esc(x.c):''}${x.p&&x.m?' · '+esc(x.m):''}</span></span><span style="white-space:nowrap">${won(x.a)}원<button class="x" data-act="delspend" data-k="${k}" data-i="${i}" aria-label="지우기" title="지우기">${XI}</button></span></div>`).join('')||'<div class="row" style="border-bottom:0"><span class="small">아직 없어요</span></div>';
  $('spDate').max=TODAY;if(!$('spDate').value)$('spDate').value=TODAY;
  orb.update(progress());
 }
@@ -460,7 +474,7 @@ let tdOpen=false, tdKind='todo', tdFilter=null;
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const rel=k=>k===TODAY?'오늘':k===dkey(addDays(NOW,1))?'내일':md(k);
 const evSort=(a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||''));
-const trow=(kind,id,done,title,tags,ex)=>`<div class="trow ${done?'done':''}"><button class="ck ${done?'on':''}" data-act="${kind==='habit'?'habit':'tdone'}" data-kind="${kind}" data-k="${id}" aria-pressed="${!!done}" aria-label="${esc(title)}"></button><div class="tb"><div class="tt">${esc(title)}${ex?'<span class="ex">예시</span>':''}</div><div class="tgs">${tags}</div></div>${kind==='habit'?'':`<button class="x" data-act="tdel" data-kind="${kind}" data-k="${id}">지움</button>`}</div>`;
+const trow=(kind,id,done,title,tags,ex)=>`<div class="trow ${done?'done':''}"><button class="ck ${done?'on':''}" data-act="${kind==='habit'?'habit':'tdone'}" data-kind="${kind}" data-k="${id}" aria-pressed="${!!done}" aria-label="${esc(title)}"></button><div class="tb"><div class="tt">${esc(title)}${ex?'<span class="ex">예시</span>':''}</div><div class="tgs">${tags}</div></div>${kind==='habit'?'':`<button class="x" data-act="tdel" data-kind="${kind}" data-k="${id}" title="지우기">${XI}</button>`}</div>`;
 const evRow=x=>trow('event',x.id,x.d,x.t,`<span class="tg">${rel(x.date)}</span>`+(x.time?`<span class="tg">${clock(mins(x.time))}</span>`:''));
 function rTodo(){
  const todos=state.todos.filter(x=>!x.d||x.on===TODAY), left=state.todos.filter(x=>!x.d).length;
@@ -579,7 +593,7 @@ function rMoney(){
  $('leftSub').textContent=budget?won(budget)+'원 중 '+won(spent)+'원 씀':'';
  $('editBtn').textContent=editing?'마침':'예산 정하기';
  $('budgetForm').hidden=!editing;
- if(editing) $('budgetList').innerHTML=state.budgets.map((b,i)=>`<div class="row"><span>${esc(b.n)}</span><span style="white-space:nowrap"><input class="field" inputmode="numeric" data-b="${i}" value="${b.a?won(b.a):''}" placeholder="0" aria-label="${esc(b.n)} 예산" style="width:120px;text-align:right"><button class="x" data-act="delbudget" data-i="${i}">지움</button></span></div>`).join('');
+ if(editing) $('budgetList').innerHTML=state.budgets.map((b,i)=>`<div class="row"><span>${esc(b.n)}</span><span style="white-space:nowrap"><input class="field" inputmode="numeric" data-b="${i}" value="${b.a?won(b.a):''}" placeholder="0" aria-label="${esc(b.n)} 예산" style="width:120px;text-align:right"><button class="x" data-act="delbudget" data-i="${i}" title="지우기">${XI}</button></span></div>`).join('');
  else $('budgetList').innerHTML=cats().map(c=>{const b=state.budgets.find(x=>x.n===c), s=by[c]||0;
   return `<div class="brow"><div class="split"><span>${esc(c)}</span><span class="small">${won(s)}${b&&b.a?' / '+won(b.a):''}원</span></div>${b&&b.a?`<div class="bar"><i style="width:${Math.min(100,s/b.a*100)}%"></i></div>`:''}</div>`}).join('');
 }
@@ -592,16 +606,16 @@ function rTaste(){
  $('slots').innerHTML=Array.from({length:10},(_,i)=>`<button class="slot ${state.outfits>i?'on':''}" data-act="outfit" data-i="${i}" aria-label="조합 ${i+1}">${pad(i+1)}</button>`).join('');
  $('styleSteps').innerHTML=STYLE.map((n,i)=>`<div class="row"><span><span class="small" style="margin-right:12px">${i+1}분기</span>${n}</span><button class="sq ${state.style[i]?'on':''}" data-act="style" data-i="${i}" aria-label="${n}" aria-pressed="${!!state.style[i]}"></button></div>`).join('');
  $('libKind').innerHTML=['책','영화'].map(k=>`<button type="button" class="chip ${k===kind?'on':''}" data-act="kind" data-k="${k}">${k}</button>`).join('');
- $('libList').innerHTML=state.lib.map((b,i)=>`<div class="item"><div class="t"><h3>${esc(b.t)}${b.ex?'<span class="ex">예시</span>':''}</h3><span class="star">★ ${b.s.toFixed(1)}</span></div><p>${b.k}${b.r?' · '+esc(b.r):''}<button class="x" data-act="dellib" data-i="${i}">지움</button></p></div>`).join('');
- $('tripList').innerHTML=state.travel.map((t,i)=>`<div class="item"><div class="t"><h3>${esc(t.p)}${t.ex?'<span class="ex">예시</span>':''}</h3><button class="chip" data-act="stage" data-i="${i}">${STAGES[t.st]}</button></div><p><button class="x" style="padding-left:0" data-act="deltrip" data-i="${i}">지움</button></p></div>`).join('');
+ $('libList').innerHTML=state.lib.map((b,i)=>`<div class="item"><div class="t"><h3>${esc(b.t)}${b.ex?'<span class="ex">예시</span>':''}</h3><span class="star">★ ${b.s.toFixed(1)}</span></div><p>${b.k}${b.r?' · '+esc(b.r):''}<button class="x" data-act="dellib" data-i="${i}" title="지우기">${XI}</button></p></div>`).join('');
+ $('tripList').innerHTML=state.travel.map((t,i)=>`<div class="item"><div class="t"><h3>${esc(t.p)}${t.ex?'<span class="ex">예시</span>':''}</h3><button class="chip" data-act="stage" data-i="${i}">${STAGES[t.st]}</button></div><p><button class="x" style="padding-left:0" data-act="deltrip" data-i="${i}" title="지우기">${XI}</button></p></div>`).join('');
 }
 
 /* 캘린더: 고른 날짜를 크게 보여 주고, 그날의 저널과 지출만 적는다 */
 function rReview(){
  const base=new Date(NOW.getFullYear(),NOW.getMonth()+calOff,1), y=base.getFullYear(), m=base.getMonth(), ym=y+'-'+pad(m+1), first=base.getDay(), n=new Date(y,m+1,0).getDate();
  const sd=new Date(selDay+'T00:00:00');
- $('calDay').textContent=sd.getDate();$('calMonth').textContent=(sd.getMonth()+1)+'월';$('calYear').textContent=sd.getFullYear();$('calWd').textContent=WD[sd.getDay()]+'요일';
- $('calSub').textContent=y+'년 '+(m+1)+'월';
+ $('calDay').textContent=sd.getDate();$('calMonth').textContent=['JANUARY','FEBRUARY','MARCH','APRIL','MAY','JUNE','JULY','AUGUST','SEPTEMBER','OCTOBER','NOVEMBER','DECEMBER'][sd.getMonth()];
+ $('calYear').textContent=sd.getFullYear();$('calWd').textContent=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][sd.getDay()];
  let h=WD.map(w=>`<span>${w}</span>`).join('')+'<i></i>'.repeat(first);
  for(let i=1;i<=n;i++){const k=ym+'-'+pad(i), d=state.days[k], has=d&&d.moodV!=null, sp=d&&d.spend&&d.spend.length;
   h+=`<button class="${has?'has':''} ${sp?'ev':''} ${k===selDay?'sel':''}" ${has?`style="background:${moodColor(d.moodV)};color:var(${look==='mono'&&d.moodV<50?'--ink':'--onmood'})"`:''} data-act="day" data-k="${k}" aria-label="${m+1}월 ${i}일">${i}</button>`}
@@ -611,7 +625,7 @@ function rReview(){
    ?(d.moodV!=null||d.moodName||d.moodMemo?`<div class="row"><span>${d.moodV!=null?`<i class="mdot" style="background:${moodColor(d.moodV)}"></i>`:''}${esc(d.moodName||'기분')}</span><span class="small">${esc(d.moodMemo||'')}</span></div>`:'')+(d.note?`<div class="jtxt">${esc(d.note)}</div>`:'')
    :'<div class="row"><span class="small">적은 것이 없어요</span></div>')+
   '<div class="gh">지출</div>'+(sp.length
-   ?sp.map(x=>`<div class="row"><span>${esc(x.m||x.c)} <span class="small">${x.m?esc(x.c):''}</span></span><span style="white-space:nowrap">${won(x.a)}원</span></div>`).join('')+`<div class="row" style="border-bottom:0"><span class="small">모두</span><b>${won(sp.reduce((a,x)=>a+x.a,0))}원</b></div>`
+   ?sp.map(x=>`<div class="row"><span>${esc(x.p||x.m||x.c)} <span class="small">${x.p||x.m?esc(x.c):''}${x.p&&x.m?' · '+esc(x.m):''}</span></span><span style="white-space:nowrap">${won(x.a)}원</span></div>`).join('')+`<div class="row" style="border-bottom:0"><span class="small">모두</span><b>${won(sp.reduce((a,x)=>a+x.a,0))}원</b></div>`
    :'<div class="row"><span class="small">쓴 돈이 없어요</span></div>');
 }
 
@@ -728,11 +742,11 @@ $('shot').addEventListener('change',async e=>{
   const got=parseReceipt(data);
   if(!got.amount){setOcr('금액을 찾지 못했어요. 직접 적어 주세요.');return}
   $('amt').value=won(got.amount);
-  if(got.name) $('spMemo').value=got.name.slice(0,40);
+  if(got.name) $('spPayee').value=got.name.slice(0,30);
   if(got.date) $('spDate').value=got.date;
-  const known=got.name&&state.shops&&state.shops[got.name.slice(0,40)];
-  if(known) $('spCat').value=known;
-  setOcr(known?'읽었어요. 확인하고 더하기를 눌러 주세요.':'읽었어요. 구분을 넣고 더하기를 눌러 주세요.',got.amounts);
+  const known=got.name&&state.shops&&state.shops[got.name.slice(0,30)];
+  if(known&&state.budgets.some(b=>b.n===known)) $('spCat').value=known;
+  setOcr(known?'읽었어요. 확인하고 저장해 주세요.':'읽었어요. 구분을 고르고 저장해 주세요.',got.amounts);
   $('spCat').focus();
  }catch(err){setOcr('사진을 읽지 못했어요. 금액을 직접 적어 주세요.')}
 });
@@ -746,7 +760,7 @@ const NAMES=['할 일','저널','지출','캘린더'], VNAMES={today:'오늘',ha
 const dateStr=()=>NOW.getFullYear()+'년 '+(NOW.getMonth()+1)+'월 '+NOW.getDate()+'일 '+WD[NOW.getDay()]+'요일';
 let secCur=0;
 $('seg').innerHTML='<i class="thumb"></i>'+NAMES.map((n,j)=>`<button data-i="${j}" aria-label="${n}"><svg viewBox="0 0 24 24">${SICON[j]}</svg></button>`).join('');
-function secOpen(i,keep){secCur=i;document.querySelectorAll('.sec').forEach((x,j)=>x.classList.toggle('on',j===i));
+function secOpen(i,keep){secCur=i;document.querySelectorAll('.sec').forEach((x,j)=>x.classList.toggle('on',j===i));if(typeof bubPos==='function')bubPos();
  $('seg').querySelectorAll('button').forEach((x,j)=>{x.classList.toggle('on',j===i);x.setAttribute('aria-pressed',j===i)});
  if(!keep) $('seg').querySelector('.thumb').style.transform='translateX('+i*100+'%)'}
 secOpen(0);
@@ -833,12 +847,18 @@ $('tdForm').addEventListener('submit',e=>{e.preventDefault();
 $('tdModal').addEventListener('click',e=>{if(e.target===$('tdModal')){tdOpen=false;refresh()}});
 $('spendForm').addEventListener('submit',e=>{e.preventDefault();
  const n=digits($('amt').value); if(!n) return;
- const k=$('spDate').value||TODAY, c=$('spCat').value.trim()||'미분류', m=$('spMemo').value.trim();
- day(k).spend.push({a:n,c,m});
- if(m&&c!=='미분류')(state.shops||(state.shops={}))[m]=c;
- $('amt').value='';$('spMemo').value='';$('spCat').value='';$('spDate').value=TODAY;$('ocr').innerHTML='';refresh()});
-$('moodV').addEventListener('input',e=>{day().moodV=+e.target.value;e.target.classList.remove('unset');save()});
-for(const [id,f] of [['moodName','moodName'],['moodMemo','moodMemo'],['note','note']])
+ const k=$('spDate').value||TODAY, c=$('spCat').value||'미분류', pe=$('spPayee').value.trim(), m=$('spMemo').value.trim();
+ day(k).spend.push({a:n,c,p:pe,m});
+ if(pe&&c!=='미분류')(state.shops||(state.shops={}))[pe]=c;
+ $('amt').value='';$('spPayee').value='';$('spMemo').value='';$('spCat').value='';$('spDate').value=TODAY;$('ocr').innerHTML='';refresh()});
+$('spCat').addEventListener('change',e=>{if(e.target.value==='__new'){e.target.value='';editing=true;location.hash='#money'}});
+let moodDrag=false;
+function bubPos(){const mv=$('moodV'),w=mv.clientWidth;if(!w)return;const x=15+(w-30)*mv.value/100,half=70,cx=Math.max(half,Math.min(w-half,x));
+ $('moodBub').style.left=cx+'px';$('moodBub').style.setProperty('--ax',(x-cx)+'px')}
+$('moodV').addEventListener('input',e=>{day().moodV=+e.target.value;e.target.classList.remove('unset');moodDrag=true;$('moodBub').hidden=true;save()});
+$('moodV').addEventListener('change',()=>{moodDrag=false;$('moodBub').hidden=false;bubPos();$('moodName').focus({preventScroll:true})});
+addEventListener('resize',bubPos);
+for(const [id,f] of [['moodName','moodName'],['note','note']])
  $(id).addEventListener('input',e=>{day()[f]=e.target.value;save()});
 $('budgetList').addEventListener('input',e=>{const i=e.target.dataset.b;if(i==null)return;money(e);state.budgets[i].a=digits(e.target.value);save()});
 $('budgetForm').addEventListener('submit',e=>{e.preventDefault();
