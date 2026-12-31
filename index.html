@@ -534,7 +534,9 @@ input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and
 .wo{width:34px;height:34px;display:grid;place-items:center}
 .wo svg{width:28px;height:28px;fill:none;stroke:var(--h);stroke-width:1.3;stroke-linejoin:round;transition:fill .2s}
 .wo.on svg{fill:var(--h)}
-.wkr{color:inherit;text-decoration:none;align-items:center;-webkit-user-drag:none;-webkit-touch-callout:none}.wkr span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.wkr{align-items:center}.wkb{display:flex;align-items:center;gap:12px;flex:1;min-width:0;text-align:left;padding:2px 0}.wkb span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.wkr a svg{fill:none}a.tg{text-decoration:none;color:inherit}
+.wos{flex-wrap:wrap;justify-content:flex-end;max-width:150px;gap:6px}.wkr span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .wkr svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 /* 휴대폰 화면: 화면은 고정, 긴 목록만 안에서 밀린다 */
 html.m main{overflow:hidden}
@@ -664,8 +666,9 @@ const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){re
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}};
 const day=(k=TODAY)=>{const d=state.days[k]||(state.days[k]={h:{},spend:[],note:''});d.h=d.h||{};d.spend=d.spend||[];return d};
 const cups=d=>d.h.water===true?CUPS:Math.max(0,Math.min(CUPS,+d.h.water||0));
-const SETS=3, sets=d=>d.h.workout===true?SETS:Math.min(SETS,(d.wo||[]).length);
-const hval=(d,k)=>k==='water'?cups(d)>=CUPS:k==='workout'?sets(d)>=SETS:!!d.h[k];
+/* 홈트: 그날 할 영상을 고르고(d.wo), 한 것을 하나씩 체크한다 */
+const plan=d=>(d.wo=(d.wo||[]).map(o=>typeof o==='string'?{id:o,d:1}:o));
+const hval=(d,k)=>k==='water'?cups(d)>=CUPS:k==='workout'?d.h.workout===true||(plan(d).length>0&&plan(d).every(o=>o.d)):!!d.h[k];
 const dayScore=d=>HABITS.filter(([k])=>hval(d,k)).length/HABITS.length;
 const touched=d=>dayScore(d)>0||d.moodV!=null||d.spend.length||d.note||d.weather;
 
@@ -738,15 +741,15 @@ function rTodo(){
  if(show('todo')) h+='<div class="gh">할 일</div>'+(todos.map(x=>trow('todo',x.id,x.d,x.t,x.due?`<span class="tg ${!x.d&&x.due<TODAY?'late':''}">${rel(x.due)}</span>`:'',x.ex)).join('')||none);
  const dn=cups(day());
  if(show('habit')) h+='<div class="gh go">습관<a href="#habits" aria-label="습관 기록 보기"><svg viewBox="0 0 24 24"><path d="m10 6 6 6-6 6"/></svg></a></div>'+HABITS.map(([k,n])=>{const on=hon(TODAY,k),c=hstats(k).cur;
-  const ws=sets(day()), tags=(k==='water'?`<span class="tg">${dn} / ${CUPS}컵</span>`:`<span class="tg">${ws} / ${SETS}</span>`)+(c>1?`<span class="tg">연속 ${c}일</span>`:'');
+  const pl=plan(day()), tags=(k==='water'?`<span class="tg">${dn} / ${CUPS}컵</span>`:pl.map(o=>{const v=state.wk.find(x=>x.id===o.id);return v?`<a class="tg" href="${esc(v.u)}" target="_blank" rel="noopener">${esc(v.t||'영상')}</a>`:''}).join(''))+(c>1?`<span class="tg">연속 ${c}일</span>`:'');
   const cupRow=k==='water'?'<div class="cups" id="cupSlot">'+Array.from({length:CUPS},(_,i)=>{const full=i<CUPS-dn;return `<button class="cup ${full?'':'empty'}" data-act="cup" data-i="${full?1:-1}" aria-label="${full?'한 컵 마심':'한 컵 되돌리기'}"><svg viewBox="0 0 24 28"><path class="w" d="M5.3 10h13.4l-1.3 14H6.6z"/><path d="M4 3.5h16l-2 21.5H6z"/></svg></button>`}).join('')+'</div>':'';
-  const woRow=k==='workout'?'<div class="wos">'+Array.from({length:SETS},(_,i)=>{const id=(day().wo||[])[i],v=id&&state.wk.find(o=>o.id===id),full=i<ws;return `<button class="wo ${full?'on':''}" data-act="${full?'woUndo':'woPick'}" data-i="${i}" aria-label="${full?esc((v&&v.t)||'홈트')+' 취소':'홈트 영상 고르기'}" title="${v?esc(v.t):''}"><svg viewBox="0 0 24 24">${HICON.workout}</svg></button>`}).join('')+'</div>':'';
+  const woRow=k==='workout'?'<div class="wos">'+pl.map((o,i)=>{const v=state.wk.find(x=>x.id===o.id);return `<button class="wo ${o.d?'on':''}" data-act="woDone" data-i="${i}" aria-pressed="${!!o.d}" aria-label="${esc((v&&v.t)||'홈트')} 했어요" title="${v?esc(v.t):''}"><svg viewBox="0 0 24 24">${HICON.workout}</svg></button>`}).join('')+'</div>':'';
   return `<div class="trow" style="--h:${HCOL[k]};align-items:center"><button class="hi ${on?'on':''}" data-act="${k==='workout'?'woPick':'habit'}" data-k="${k}" aria-label="${k==='workout'?'홈트 영상 고르기':n}" style="margin-top:0">${hicon(k)}</button><div class="tb"><div class="tt">${n}</div><div class="tgs">${tags}</div></div>${cupRow}${woRow}</div>`}).join('');
  $('tdList').innerHTML=h;
  if(!state.wk) state.wk=[];
  if($('wkSheet').hidden===hwOpen) $('wkSheet').hidden=!hwOpen;
- const picked=day().wo||[];
- $('wkList').innerHTML=state.wk.map(v=>`<div class="sw wrow ${hwSw===v.id?'open':''}" data-sw="${v.id}"><span class="swa"><button class="rb" data-act="wkEdit" data-k="${v.id}" aria-label="고치기" title="고치기"><svg viewBox="0 0 24 24"><path d="M4.5 19.5h4L19.5 8.5l-4-4-11 11v4zM13.5 6.5l4 4"/></svg></button><button class="rb" data-act="wkDel" data-k="${v.id}" aria-label="지우기" title="지우기"><svg viewBox="0 0 24 24"><path d="M5 7.5h14M10 4.5h4M7 7.5l.8 11a1.5 1.5 0 0 0 1.5 1.4h5.4a1.5 1.5 0 0 0 1.5-1.4l.8-11M10.5 11v5.5M13.5 11v5.5"/></svg></button></span><a class="swc row wkr" draggable="false" href="${esc(v.u)}" target="_blank" rel="noopener" data-act="wkGo" data-k="${v.id}"><span>${esc(v.t||v.u)}</span>${picked.includes(v.id)?'<svg viewBox="0 0 24 24"><path d="m5.5 12.5 4.5 4.5 8.5-10"/></svg>':''}</a></div>`).join('');
+ const picked=plan(day()).map(o=>o.id);
+ $('wkList').innerHTML=state.wk.map(v=>`<div class="sw wrow ${hwSw===v.id?'open':''}" data-sw="${v.id}"><span class="swa"><button class="rb" data-act="wkEdit" data-k="${v.id}" aria-label="고치기" title="고치기"><svg viewBox="0 0 24 24"><path d="M4.5 19.5h4L19.5 8.5l-4-4-11 11v4zM13.5 6.5l4 4"/></svg></button><button class="rb" data-act="wkDel" data-k="${v.id}" aria-label="지우기" title="지우기"><svg viewBox="0 0 24 24"><path d="M5 7.5h14M10 4.5h4M7 7.5l.8 11a1.5 1.5 0 0 0 1.5 1.4h5.4a1.5 1.5 0 0 0 1.5-1.4l.8-11M10.5 11v5.5M13.5 11v5.5"/></svg></button></span><div class="swc row wkr"><button class="wkb" data-act="wkGo" data-k="${v.id}" aria-pressed="${picked.includes(v.id)}"><span class="ck ${picked.includes(v.id)?'on':''}" style="margin:0"></span><span>${esc(v.t||v.u)}</span></button><a class="ib sm" href="${esc(v.u)}" target="_blank" rel="noopener" draggable="false" aria-label="영상 열기" title="영상 열기"><svg viewBox="0 0 24 24"><path d="M9 7.5v9l7.5-4.5z"/></svg></a></div></div>`).join('');
  const slot=$('cupSlot');if(slot){cups3d.mount(slot);cups3d.set(dn)}
 }
 
@@ -765,7 +768,7 @@ const mins=t=>+t.slice(0,2)*60+ +t.slice(3);
 function stamp(d,k,v){d.ht=d.ht||{};if(v){const n=new Date();d.ht[k]=pad(n.getHours())+':'+pad(n.getMinutes())}else delete d.ht[k]}
 function drink(n){const d=day(),c=Math.max(0,Math.min(CUPS,cups(d)+n));d.h.water=c;stamp(d,'water',c>=CUPS)}
 function toggleToday(k){const d=day();if(k==='water'){drink(cups(d)>=CUPS?-1:1);return}
- if(k==='workout'&&hval(d,k)){d.h.workout=false;d.wo=[];stamp(d,k,false);return}const v=!hval(d,k);d.h[k]=v;stamp(d,k,v)}
+ if(k==='workout'&&hval(d,k)){d.h.workout=false;plan(d).forEach(o=>o.d=0);stamp(d,k,false);return}const v=!hval(d,k);d.h[k]=v;stamp(d,k,v)}
 function hstats(k){
  const keys=Object.keys(state.days).filter(x=>hon(x,k)).sort();
  let cur=0,d=new Date(NOW);d.setHours(0,0,0,0);if(!hon(TODAY,k))d=addDays(d,-1);
@@ -1269,9 +1272,9 @@ document.addEventListener('click',e=>{
  else if(a==='cup') drink(i);
  else if(a==='woPick'){hwOpen=true;hwEdit=null;$('wkTitle').value='';$('wkUrl').value=''}
  else if(a==='wkEdit'){const v=state.wk.find(o=>o.id===b.dataset.k);if(v){hwEdit=v.id;hwSw=null;$('wkTitle').value=v.t||'';$('wkUrl').value=v.u;$('wkTitle').focus()}}
- else if(a==='woUndo'){const d=day();if(d.h.workout===true){d.h.workout=false;d.wo=[]}else (d.wo=d.wo||[]).splice(Math.min(i,d.wo.length-1),1);stamp(d,'workout',hval(d,'workout'))}
- else if(a==='wkGo'){const d=day();d.wo=d.wo||[];if(d.wo.length<SETS)d.wo.push(b.dataset.k);stamp(d,'workout',hval(d,'workout'));hwOpen=false}
- else if(a==='wkDel'){state.wk=state.wk.filter(o=>o.id!==b.dataset.k);hwSw=null}
+ else if(a==='woDone'){const d=day(),o=plan(d)[i];if(o){if(d.h.workout===true){d.h.workout=false;plan(d).forEach(x=>x.d=1)}o.d=o.d?0:1;stamp(d,'workout',hval(d,'workout'))}}
+ else if(a==='wkGo'){const d=day(),pl=plan(d),n=pl.findIndex(o=>o.id===b.dataset.k);if(n>=0)pl.splice(n,1);else pl.push({id:b.dataset.k,d:0});stamp(d,'workout',hval(d,'workout'))}
+ else if(a==='wkDel'){state.wk=state.wk.filter(o=>o.id!==b.dataset.k);const d=day();d.wo=plan(d).filter(o=>o.id!==b.dataset.k);hwSw=null}
  else if(a==='tdAdd'){tdOpen=!tdOpen;tdEdit=null;$('tdText').value='';$('tdDate').value=''}
  else if(a==='tdEdit'){const o=state.todos.find(x=>x.id===b.dataset.k);if(o){tdEdit=o.id;tdOpen=true;tdSw=null;$('tdText').value=o.t;$('tdDate').value=o.due||''}}
 
