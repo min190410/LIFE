@@ -552,6 +552,7 @@ html.m #shelf-2 .cols{flex:0 1 auto;min-height:0;display:flex;flex-direction:col
 html.m #hview{max-height:calc(100dvh - 40px)}
 html.m #shelfSlot{margin:0 -20px}html.m .shelfgl{margin:0;width:100%}
 .zc,.mblk i{white-space:pre-line}
+.zc{overflow-wrap:anywhere}textarea.zc{overflow-y:auto}
 .vw{width:100%;max-width:340px}
 #ofBig{position:relative;aspect-ratio:3/4;border-radius:20px;overflow:hidden}
 .th{flex:none;width:44px;height:44px;border-radius:12px;overflow:hidden;border:1px solid var(--cardb);margin-right:2px}.th img{width:100%;height:100%;object-fit:cover}
@@ -841,13 +842,13 @@ function rGoals(){
   if(zi<0){
    if(c===4) z+='<div class="zc core">2027</div>';
    else{const i=MPOS.indexOf(c);
-    z+=medit?`<textarea class="zc" data-ms="${i}" maxlength="10" aria-label="갈래 이름">${esc(M[i].n)}</textarea>`
+    z+=medit?`<textarea class="zc" data-ms="${i}" aria-label="갈래 이름">${esc(M[i].n)}</textarea>`
      :`<button class="zc ${subPaint(i)?'fill':''}" data-act="mblk" data-i="${c}" ${subPaint(i)}>${esc(M[i].n)}<span class="small" style="color:inherit;opacity:.6">${mdone(M[i])} / ${mall(M[i])}</span></button>`}
   }else if(c===4){
-   z+=medit?`<textarea class="zc" data-ms="${zi}" maxlength="10" aria-label="갈래 이름">${esc(M[zi].n)}</textarea>`
+   z+=medit?`<textarea class="zc" data-ms="${zi}" aria-label="갈래 이름">${esc(M[zi].n)}</textarea>`
     :`<button class="zc core" data-act="mblk" data-i="4" aria-label="가운데로">${esc(M[zi].n)}</button>`;
   }else{const k=MPOS.indexOf(c),it=M[zi].items[k];
-   z+=medit?`<textarea class="zc" data-mi="${k}" maxlength="20" aria-label="칸 ${k+1}">${esc(it.t)}</textarea>`
+   z+=medit?`<textarea class="zc" data-mi="${k}" aria-label="칸 ${k+1}">${esc(it.t)}</textarea>`
     :`<button class="zc ${it.t?(it.d?'fill':''):'empty'}" data-act="mz" data-i="${k}" aria-pressed="${!!it.d}" ${it.t&&it.d?paint(zi,1):''}>${it.t?esc(it.t):'+'}</button>`}
  }
  $('mzoom').innerHTML=z;
