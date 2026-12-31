@@ -46,7 +46,7 @@ body.t .seg{display:flex}
 body.t main{padding-bottom:100px}
 .seg button{flex:1;position:relative;padding:10px 0;border-radius:999px;font-size:13px;color:var(--mute);transition:color .2s}
 .seg button.on{color:var(--onacc)}
-.seg .thumb{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/3);border-radius:999px;background:var(--acc);transition:transform .28s cubic-bezier(.2,.8,.2,1)}
+.seg .thumb{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/4);border-radius:999px;background:var(--acc);transition:transform .28s cubic-bezier(.2,.8,.2,1)}
 .seg.drag .thumb{transition:none}
 .pop .looks{display:flex;gap:14px;padding:10px 18px 6px;margin-top:6px;border-top:1px solid var(--line)}
 .looks button{font-size:12px;color:var(--mute);border-bottom:1px solid transparent;padding:2px 0}
@@ -107,7 +107,6 @@ main{order:1;flex:1 1 0;min-height:0;overflow-y:auto;padding:24px 20px;max-width
  <div class="brand num">2027</div>
  <a href="#today" class="on">오늘</a>
  <a href="#goals">목표</a>
- <a href="#taste">취향</a>
 </nav>
 
 <main>
@@ -196,6 +195,32 @@ main{order:1;flex:1 1 0;min-height:0;overflow-y:auto;padding:24px 20px;max-width
     <div id="weekView"></div>
     </div>
    </div>
+   <div class="sec plain" id="tasteSec">
+ <div class="chips" id="shelves" style="padding-top:0"></div>
+ <div id="shelf-0">
+  <div class="cols">
+   <div><div class="label" style="margin-top:16px">출근 조합 <span id="outfitN"></span></div><div class="slots" id="slots"></div></div>
+   <div><div class="label">갖출 것</div><div id="styleSteps"></div></div>
+  </div>
+ </div>
+ <div id="shelf-1" hidden>
+  <div class="cols">
+   <form id="libForm" class="form">
+    <div class="chips" id="libKind"></div>
+    <input class="field" id="libTitle" placeholder="제목" maxlength="60" aria-label="제목">
+    <div class="line" style="padding:14px 0 0"><input type="range" id="libStar" min="0" max="5" step="0.5" value="4" aria-label="별점"><span class="star" id="libStarV">★ 4.0</span></div>
+    <div class="line"><input class="field" id="libLine" placeholder="한 줄 평" maxlength="80" aria-label="한 줄 평"><button class="txt">남기기</button></div>
+   </form>
+   <div id="libList"></div>
+  </div>
+ </div>
+ <div id="shelf-2" hidden>
+  <div class="cols">
+   <form id="tripForm" class="line" style="margin-top:8px"><input class="field" id="tripPlace" placeholder="가고 싶은 곳" maxlength="40" aria-label="여행지"><button class="txt">담기</button></form>
+   <div id="tripList"></div>
+  </div>
+ </div>
+   </div>
   </div>
  </div>
 </section>
@@ -273,32 +298,6 @@ textarea.zc{outline:1px dashed var(--mute);outline-offset:-1px;padding-top:14px}
 .form{display:grid;gap:4px;margin:8px 0 12px}
 input[type=range]:not(.grad){width:100%;accent-color:var(--ink)}
 </style>
-<section id="v-taste" class="view">
- <div class="chips" id="shelves" style="padding-top:0"></div>
- <div id="shelf-0">
-  <div class="cols">
-   <div><div class="label" style="margin-top:16px">출근 조합 <span id="outfitN"></span></div><div class="slots" id="slots"></div></div>
-   <div><div class="label">갖출 것</div><div id="styleSteps"></div></div>
-  </div>
- </div>
- <div id="shelf-1" hidden>
-  <div class="cols">
-   <form id="libForm" class="form">
-    <div class="chips" id="libKind"></div>
-    <input class="field" id="libTitle" placeholder="제목" maxlength="60" aria-label="제목">
-    <div class="line" style="padding:14px 0 0"><input type="range" id="libStar" min="0" max="5" step="0.5" value="4" aria-label="별점"><span class="star" id="libStarV">★ 4.0</span></div>
-    <div class="line"><input class="field" id="libLine" placeholder="한 줄 평" maxlength="80" aria-label="한 줄 평"><button class="txt">남기기</button></div>
-   </form>
-   <div id="libList"></div>
-  </div>
- </div>
- <div id="shelf-2" hidden>
-  <div class="cols">
-   <form id="tripForm" class="line" style="margin-top:8px"><input class="field" id="tripPlace" placeholder="가고 싶은 곳" maxlength="40" aria-label="여행지"><button class="txt">담기</button></form>
-   <div id="tripList"></div>
-  </div>
- </div>
-</section>
 
 <style>
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;padding:16px 0 10px}
@@ -551,7 +550,7 @@ const cats=()=>[...new Set([...state.budgets.map(b=>b.n),...Object.values(state.
 
 /* 오늘 */
 function rToday(){
- const d=day();
+ const d=day();rTaste();
  $('dateTxt').innerHTML='<span>'+NOW.getFullYear()+'년 '+(NOW.getMonth()+1)+'월 '+NOW.getDate()+'일 '+WD[NOW.getDay()]+'요일</span>';
  rTodo();rReview();rLedger();bubPos();
  const jd=day(jKey), mv=$('moodV'); mv.classList.toggle('unset',jd.moodV==null);
@@ -585,7 +584,7 @@ function rTodo(){
  const hd=HABITS.filter(([k])=>hon(TODAY,k)).length;
  $('tdCounts').innerHTML=[['event','일정',evs.length],['todo','할 일',left],['habit','습관',hd+' / '+HABITS.length]].map(([k,n,v])=>`<button class="cnt ${tdFilter===k?'on':''}" data-act="tdf" data-k="${k}" aria-pressed="${tdFilter===k}"><b>${v}</b>${n}</button>`).join('')+`<button class="rb" data-act="tdAdd" aria-label="할 일 더하기" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><path d="M12 5.5v13M5.5 12h13"/></svg></button>`;
  if($('tdModal').hidden===tdOpen){$('tdModal').hidden=!tdOpen;if(tdOpen)setTimeout(()=>$('tdText').focus(),30)}
- const none='<div class="trow"><span class="small">비어 있어요</span></div>', show=k=>!tdFilter||tdFilter===k;
+ const none='', show=k=>!tdFilter||tdFilter===k;
  let h='';
  if(show('event')) h+='<div class="gh">일정</div>'+(evs.map(evRow).join('')||none);
  if(show('todo')) h+='<div class="gh">할 일</div>'+(todos.map(x=>trow('todo',x.id,x.d,x.t,x.due?`<span class="tg ${!x.d&&x.due<TODAY?'late':''}">${rel(x.due)}</span>`:'',x.ex)).join('')||none);
@@ -871,11 +870,11 @@ $('shot').addEventListener('change',async e=>{
 });
 
 /* 화면 전환 */
-const VIEWS=['today','habits','goals','taste'], R={today:rToday,habits:rHabits,goals:rGoals,taste:rTaste};
+const VIEWS=['today','habits','goals'], R={today:rToday,habits:rHabits,goals:rGoals};
 /* 오늘 안의 항목은 아래쪽 토글로, 여섯 메뉴는 오른쪽 위 메뉴 버튼으로 옮겨 다닌다 */
 const SICON=['<circle cx="12" cy="12" r="8.5"/><path d="m8.4 12.3 2.4 2.4 4.8-5.2"/>',
- '<rect x="3.5" y="6" width="17" height="12" rx="2"/><path d="M3.5 10h17M7 14.5h3"/>','<rect x="4" y="5.5" width="16" height="14" rx="2"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/>'];
-const NAMES=['할 일','지출','캘린더'], VNAMES={today:'오늘',habits:'습관',goals:'목표',money:'가계부',taste:'취향',review:'돌아보기'};
+ '<rect x="3.5" y="6" width="17" height="12" rx="2"/><path d="M3.5 10h17M7 14.5h3"/>','<rect x="4" y="5.5" width="16" height="14" rx="2"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/>','<path d="M12 19.5s-7-4.3-7-9.4A3.9 3.9 0 0 1 12 8a3.9 3.9 0 0 1 7 2.1c0 5.1-7 9.4-7 9.4z"/>'];
+const NAMES=['할 일','지출','캘린더','취향'], VNAMES={today:'오늘',habits:'습관',goals:'목표',money:'가계부',taste:'취향',review:'돌아보기'};
 const dateStr=()=>NOW.getFullYear()+'년 '+(NOW.getMonth()+1)+'월 '+NOW.getDate()+'일 '+WD[NOW.getDay()]+'요일';
 let secCur=0;
 $('seg').innerHTML='<i class="thumb"></i>'+NAMES.map((n,j)=>`<button data-i="${j}" aria-label="${n}"><svg viewBox="0 0 24 24">${SICON[j]}</svg></button>`).join('');
@@ -911,11 +910,12 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){popSet(false);if(td
 function route(){
  if(location.hash==='#review'){secOpen(2)}
  if(location.hash==='#money'){secOpen(1)}
+ if(location.hash==='#taste'){secOpen(3)}
  const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'today';
  VIEWS.forEach(n=>$('v-'+n).classList.toggle('on',n===v));
  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v));
  document.body.classList.toggle('t',v==='today');
- $('topTitle').textContent=v==='today'?'':VNAMES[v];$('topTitle').classList.toggle('date',v==='today');
+ $('topTitle').textContent=v==='goals'?VNAMES[v]:'';$('topTitle').classList.toggle('date',v==='today');
  document.querySelectorAll('#pop a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v));
  R[v]();
  $('v-'+v).parentElement.scrollTop=0;
