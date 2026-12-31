@@ -7,11 +7,11 @@
 <meta name="claude:search" content="한 해의 목표와 하루 기록을 한곳에 모으는 개인용 기록 도구의 러프 시안입니다. 오늘 화면에서는 아래쪽 토글로 습관, 기분, 지출, 일기를 고르고, 오른쪽 위 메뉴 버튼으로 오늘, 습관, 목표, 가계부, 취향, 돌아보기 여섯 탭에서 습관 체크, 기분, 지출, 영화와 책, 여행을 기록하고, 캡처한 사진에서 금액을 읽어 지출을 채웁니다. 종이색과 먹색의 미니멀한 화면에 목표는 만다라트 칸을 칠해 가며 채웁니다. 다이어리, 해빗 트래커, 가계부, 라이프 로그.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
 <style>
-:root{/* 톤은 둘. 파스텔(라이트): 밝은 종이색에 연보라 강조와 파스텔 칠. 모노(다크): 먹색 바탕에 회색 농담만. 글꼴은 프리텐다드 하나, 크기는 작고 고르게. 선과 여백으로만 나눈다. */
+:root{/* 톤은 둘. 파스텔(라이트): 밝은 종이색에 흰 유리 카드와 파스텔 칠. 모노(다크): 먹색 바탕에 회색 농담만. 글꼴은 프리텐다드 하나, 크기는 작고 고르게. 선과 여백으로만 나눈다. */
 --paper:#FAF9F7;--ink:#33333B;--mute:#9A9AA3;--line:rgba(51,51,59,.12);--fill:rgba(51,51,59,.055);
---card:rgba(255,255,255,.6);--cardb:rgba(255,255,255,.95);--shadow:0 12px 32px rgba(120,110,170,.12);
---bg:radial-gradient(110% 55% at 0% 0%,#FFE6EE 0,transparent 62%),radial-gradient(100% 55% at 100% 8%,#E3EAFF 0,transparent 62%),radial-gradient(120% 60% at 50% 100%,#ECE5FF 0,transparent 62%),#FAF9F7;
---acc:#D9CFFF;--onacc:#33333B;--bar:#B5A5F0;--pink:#FFC9D7;--blue:#C7D3FF;--onmood:#33333B;color-scheme:light;
+--card:rgba(255,255,255,.58);--cardb:rgba(255,255,255,.95);--shadow:0 12px 32px rgba(80,92,120,.13);
+--bg:radial-gradient(90% 50% at 12% 0%,#FFFFFF 0,transparent 60%),linear-gradient(165deg,#F3F5F9 0%,#E4E9F1 52%,#EEECF3 100%);
+--acc:#FFFFFF;--onacc:#33333B;--bar:#33333B;--pink:#FFC9D7;--blue:#C7D3FF;--onmood:#33333B;color-scheme:light;
 --body:"Pretendard Variable",Pretendard,system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
 :root[data-look="mono"]{--card:rgba(255,255,255,.055);--cardb:rgba(255,255,255,.09);--shadow:none;
 --bg:radial-gradient(120% 55% at 50% 0%,#202024 0,transparent 70%),#09090B;--paper:#0D0D0F;--ink:#ECECE8;--mute:#7C7C80;--line:rgba(236,236,232,.18);--fill:rgba(236,236,232,.07);
@@ -45,7 +45,7 @@ nav{display:none}
 body.t .seg{display:flex}
 .seg button{flex:1;position:relative;padding:10px 0;border-radius:999px;font-size:13px;color:var(--mute);transition:color .2s}
 .seg button.on{color:var(--onacc)}
-.seg .thumb{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/3);border-radius:999px;background:var(--acc);transition:transform .28s cubic-bezier(.2,.8,.2,1)}
+.seg .thumb{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/4);border-radius:999px;background:var(--acc);transition:transform .28s cubic-bezier(.2,.8,.2,1)}
 .seg.drag .thumb{transition:none}
 .pop .looks{display:flex;gap:14px;padding:10px 18px 6px;margin-top:6px;border-top:1px solid var(--line)}
 .looks button{font-size:12px;color:var(--mute);border-bottom:1px solid transparent;padding:2px 0}
@@ -108,7 +108,6 @@ main{order:1;flex:1 1 0;min-height:0;overflow-y:auto;padding:24px 20px;max-width
  <a href="#goals">목표</a>
  <a href="#money">가계부</a>
  <a href="#taste">취향</a>
- <a href="#review">돌아보기</a>
 </nav>
 
 <main>
@@ -139,8 +138,11 @@ main{order:1;flex:1 1 0;min-height:0;overflow-y:auto;padding:24px 20px;max-width
 .hi svg{width:25px;height:25px;fill:none;stroke:var(--h);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;transition:fill .2s}
 .hi.on svg{fill:var(--h)}
 .hi.on svg .cut{stroke:var(--paper);fill:none}.hi svg .nf{fill:none}
-.cups{display:flex;gap:8px;margin-top:8px}
-.cup{width:30px;height:36px;display:grid;place-items:center}
+.cups{position:relative;display:flex;width:160px;height:46px;flex:none}
+.cup{flex:1;display:grid;place-items:center;position:relative;z-index:1}
+.cups.gl .cup svg{opacity:0}
+.cupgl{position:absolute;inset:0;pointer-events:none}
+.cupgl canvas{width:100%;height:100%;display:block}
 .cup svg{width:28px;height:33px;stroke:var(--h);stroke-width:1.5;fill:none;stroke-linejoin:round;stroke-linecap:round}
 .cup svg .w{fill:var(--h);stroke:none;opacity:.8;transition:opacity .25s}
 .cup.empty svg .w{opacity:0}
@@ -157,7 +159,7 @@ main{order:1;flex:1 1 0;min-height:0;overflow-y:auto;padding:24px 20px;max-width
 .sec{display:none}.sec.on{display:block}
 .sec>.label:first-child{display:none}
 #note{resize:none;display:block;line-height:1.7}
-#spDate{flex:0 0 122px;font-size:13px}
+#spDate{flex:1}
 #ocr{font-size:12px;color:var(--mute)}
 #ocr:not(:empty){padding-top:8px}
 </style>
@@ -171,11 +173,6 @@ main{order:1;flex:1 1 0;min-height:0;overflow-y:auto;padding:24px 20px;max-width
    <div class="sec on">
     <div class="label">할 일</div>
     <div class="counts" id="tdCounts"></div>
-    <form id="tdForm" class="tdform" hidden>
-     <div class="chips" id="tdKind"></div>
-     <input class="field" id="tdText" placeholder="내용" maxlength="60" aria-label="내용">
-     <div class="line"><input class="field" type="date" id="tdDate" aria-label="날짜"><input class="field" type="time" id="tdTime" aria-label="시각"><button class="txt">더하기</button></div>
-    </form>
     <div id="tdList"></div>
    </div>
    <div class="sec">
@@ -190,11 +187,32 @@ main{order:1;flex:1 1 0;min-height:0;overflow-y:auto;padding:24px 20px;max-width
     <div class="label">지출</div>
     <form id="spendForm">
      <div class="line"><input class="field num" id="amt" inputmode="numeric" placeholder="0" aria-label="금액"><label class="txt" for="shot">사진</label><input type="file" id="shot" accept="image/*" hidden><button class="txt">더하기</button></div>
-     <div class="line"><input class="field" id="spMemo" placeholder="내용" maxlength="40" aria-label="내용"><input class="field" type="date" id="spDate" aria-label="날짜"><input class="field" id="spCat" placeholder="구분" maxlength="12" list="catList" aria-label="구분" style="flex:0 0 24%"></div>
+     <div class="line"><input class="field" id="spMemo" placeholder="내용" maxlength="40" aria-label="내용"><input class="field" id="spCat" placeholder="구분" maxlength="12" list="catList" aria-label="구분" style="flex:0 0 34%"></div>
+     <div class="line"><input class="field" type="date" id="spDate" aria-label="날짜"></div>
      <datalist id="catList"></datalist>
     </form>
     <div id="ocr" aria-live="polite"></div>
     <div id="spendList"></div>
+   </div>
+   <div class="sec">
+    <div class="label">캘린더</div>
+  <div>
+   <div class="split" style="align-items:center"><div class="num" id="calNum"></div><span><span class="small" id="calSub" style="margin-right:12px"></span><button class="txt" data-act="calm" data-i="-1">이전</button> &nbsp; <button class="txt" data-act="calm" data-i="1">다음</button></span></div>
+   <div class="cal" id="cal"></div>
+   <div id="dayView"></div>
+   <form id="evForm" class="line"><input class="field" id="evText" placeholder="일정" maxlength="60" aria-label="일정"><input class="field" type="time" id="evTime" aria-label="시각" style="flex:0 0 112px"><button class="txt">더하기</button></form>
+  </div>
+  <div>
+   <div class="label">이번 주</div>
+   <input class="field" id="wkGood" placeholder="잘 된 것" maxlength="80" aria-label="잘 된 것">
+   <input class="field" id="wkFix" placeholder="고칠 것" maxlength="80" aria-label="고칠 것">
+   <div class="label">민이 사용 설명서</div>
+   <div id="manualList"></div>
+   <form id="manualForm" class="form">
+    <input class="field" id="manSign" placeholder="신호" maxlength="40" aria-label="신호">
+    <div class="line"><input class="field" id="manDo" placeholder="대처" maxlength="40" aria-label="대처"><button class="txt">더하기</button></div>
+   </form>
+  </div>
    </div>
   </div>
  </div>
@@ -325,27 +343,7 @@ input[type=range]:not(.grad){width:100%;accent-color:var(--ink)}
 #dayView .tg:first-child{display:none}
 .split .num{font-size:28px}
 </style>
-<section id="v-review" class="view">
- <div class="cols">
-  <div>
-   <div class="split" style="align-items:center"><div class="num" id="calNum"></div><span><span class="small" id="calSub" style="margin-right:12px"></span><button class="txt" data-act="calm" data-i="-1">이전</button> &nbsp; <button class="txt" data-act="calm" data-i="1">다음</button></span></div>
-   <div class="cal" id="cal"></div>
-   <div id="dayView"></div>
-   <form id="evForm" class="line"><input class="field" id="evText" placeholder="일정" maxlength="60" aria-label="일정"><input class="field" type="time" id="evTime" aria-label="시각" style="flex:0 0 112px"><button class="txt">더하기</button></form>
-  </div>
-  <div>
-   <div class="label">이번 주</div>
-   <input class="field" id="wkGood" placeholder="잘 된 것" maxlength="80" aria-label="잘 된 것">
-   <input class="field" id="wkFix" placeholder="고칠 것" maxlength="80" aria-label="고칠 것">
-   <div class="label">민이 사용 설명서</div>
-   <div id="manualList"></div>
-   <form id="manualForm" class="form">
-    <input class="field" id="manSign" placeholder="신호" maxlength="40" aria-label="신호">
-    <div class="line"><input class="field" id="manDo" placeholder="대처" maxlength="40" aria-label="대처"><button class="txt">더하기</button></div>
-   </form>
-  </div>
- </div>
-</section>
+
 
 </main>
 
@@ -365,11 +363,30 @@ input[type=range]:not(.grad){width:100%;accent-color:var(--ink)}
 .zc{border-radius:18px}.mblk{border-radius:8px}.mblk i{border-radius:3px}
 .seg .thumb{box-shadow:0 4px 14px rgba(0,0,0,.08)}
 .chip{background:var(--card)}
+.chip.on,.slot.on{border-color:var(--ink);box-shadow:var(--shadow)}
+.zc.core{box-shadow:var(--shadow)}
+.ck.on,.sq.on{background:var(--ink);border-color:var(--ink)}
+.ck.on::after,.sq.on::after{border-color:var(--paper)}
+.addb{border:1px solid var(--cardb);box-shadow:var(--shadow)}
+.seg button svg{width:21px;height:21px;display:block;margin:auto;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.seg button{padding:9px 0}
+input,textarea,select{font-size:16px}
+.field:focus-visible,textarea:focus-visible,input:not([type=range]):focus-visible{outline:none}
+.modal{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:24px;background:rgba(20,22,30,.28);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.mcard{width:100%;max-width:340px;padding:22px;background:color-mix(in srgb,var(--paper) 86%,transparent)}
+.mcard .field{margin-top:6px}
 </style>
+<div class="modal" id="tdModal" hidden><div class="mcard card" role="dialog" aria-modal="true" aria-label="할 일이나 일정 더하기">
+ <form id="tdForm">
+  <div class="chips" id="tdKind" style="padding-top:0"></div>
+  <input class="field" id="tdText" placeholder="내용" maxlength="60" aria-label="내용">
+  <input class="field" type="date" id="tdDate" aria-label="날짜">
+  <div class="split" style="margin-top:18px"><button type="button" class="txt" data-act="tdAdd">닫기</button><button class="txt">더하기</button></div>
+ </form></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 const KEY='life2027.v1';
-const HABITS=[['water','물 1.5L'],['bed','12시 전 취침'],['workout','홈트'],['meal','만든 식사']], CUPS=5;
+const HABITS=[['water','물 1.5L'],['workout','홈트']], CUPS=5;
 const LICENSE=['등록','필기','기능','도로주행','발급'];
 const STYLE=['재킷과 슬랙스','블라우스와 스커트','구두와 가방','주얼리와 머리'];
 const STAGES=['가고 싶은 곳','계획 중','다녀옴'];
@@ -430,7 +447,7 @@ const cats=()=>[...new Set([...state.budgets.map(b=>b.n),...Object.values(state.
 function rToday(){
  const d=day();
  $('dateTxt').innerHTML='<span>'+NOW.getFullYear()+'년 '+(NOW.getMonth()+1)+'월 '+NOW.getDate()+'일 '+WD[NOW.getDay()]+'요일</span>';
- rTodo();
+ rTodo();rReview();
  const mv=$('moodV'); mv.classList.toggle('unset',d.moodV==null);
  if(document.activeElement!==mv) mv.value=d.moodV==null?50:d.moodV;
  for(const [id,f] of [['moodName','moodName'],['moodMemo','moodMemo'],['note','note']]) if(document.activeElement!==$(id)) $(id).value=d[f]||'';
@@ -453,19 +470,20 @@ function rTodo(){
  const todos=state.todos.filter(x=>!x.d||x.on===TODAY), left=state.todos.filter(x=>!x.d).length;
  const evs=state.events.filter(x=>x.date>=TODAY).sort(evSort).slice(0,6);
  const hd=HABITS.filter(([k])=>hon(TODAY,k)).length;
- $('tdCounts').innerHTML=[['todo','할 일',left],['event','일정',evs.length],['habit','습관',hd+' / '+HABITS.length]].map(([k,n,v])=>`<button class="cnt ${tdFilter===k?'on':''}" data-act="tdf" data-k="${k}" aria-pressed="${tdFilter===k}"><b>${v}</b>${n}</button>`).join('')+`<button class="addb" data-act="tdAdd" aria-label="할 일이나 일정 더하기" aria-expanded="${tdOpen}">${tdOpen?'×':'+'}</button>`;
- $('tdForm').hidden=!tdOpen;
+ $('tdCounts').innerHTML=[['todo','할 일',left],['event','일정',evs.length],['habit','습관',hd+' / '+HABITS.length]].map(([k,n,v])=>`<button class="cnt ${tdFilter===k?'on':''}" data-act="tdf" data-k="${k}" aria-pressed="${tdFilter===k}"><b>${v}</b>${n}</button>`).join('')+`<button class="addb" data-act="tdAdd" aria-label="할 일이나 일정 더하기" aria-haspopup="dialog">+</button>`;
+ if($('tdModal').hidden===tdOpen){$('tdModal').hidden=!tdOpen;if(tdOpen)setTimeout(()=>$('tdText').focus(),30)}
  $('tdKind').innerHTML=[['todo','할 일'],['event','일정']].map(([k,n])=>`<button type="button" class="chip ${k===tdKind?'on':''}" data-act="tdKind" data-k="${k}">${n}</button>`).join('');
- $('tdTime').hidden=tdKind!=='event';
  const none='<div class="trow"><span class="small">비어 있어요</span></div>', show=k=>!tdFilter||tdFilter===k;
  let h='';
  if(show('todo')) h+='<div class="gh">할 일</div>'+(todos.map(x=>trow('todo',x.id,x.d,x.t,x.due?`<span class="tg ${!x.d&&x.due<TODAY?'late':''}">${rel(x.due)}</span>`:'',x.ex)).join('')||none);
  if(show('event')) h+='<div class="gh">일정</div>'+(evs.map(evRow).join('')||none);
- if(show('habit')) h+='<div class="gh">습관</div>'+HABITS.map(([k,n])=>{const on=hon(TODAY,k),c=hstats(k).cur,dn=cups(day());
+ const dn=cups(day());
+ if(show('habit')) h+='<div class="gh">습관</div>'+HABITS.map(([k,n])=>{const on=hon(TODAY,k),c=hstats(k).cur;
   const tags=(k==='water'?`<span class="tg">${dn} / ${CUPS}컵</span>`:'')+(c>1?`<span class="tg">연속 ${c}일</span>`:'');
-  const cupRow=k==='water'?'<div class="cups">'+Array.from({length:CUPS},(_,i)=>{const full=i<CUPS-dn;return `<button class="cup ${full?'':'empty'}" data-act="cup" data-i="${full?1:-1}" aria-label="${full?'한 컵 마심':'한 컵 되돌리기'}"><svg viewBox="0 0 24 28"><path class="w" d="M5.3 10h13.4l-1.3 14H6.6z"/><path d="M4 3.5h16l-2 21.5H6z"/></svg></button>`}).join('')+'</div>':'';
-  return `<div class="trow" style="--h:${HCOL[k]}"><button class="hi ${on?'on':''}" data-act="habit" data-k="${k}" aria-pressed="${on}" aria-label="${n}">${hicon(k)}</button><div class="tb"><div class="tt">${n}</div><div class="tgs">${tags}</div>${cupRow}</div></div>`}).join('');
+  const cupRow=k==='water'?'<div class="cups" id="cupSlot">'+Array.from({length:CUPS},(_,i)=>{const full=i<CUPS-dn;return `<button class="cup ${full?'':'empty'}" data-act="cup" data-i="${full?1:-1}" aria-label="${full?'한 컵 마심':'한 컵 되돌리기'}"><svg viewBox="0 0 24 28"><path class="w" d="M5.3 10h13.4l-1.3 14H6.6z"/><path d="M4 3.5h16l-2 21.5H6z"/></svg></button>`}).join('')+'</div>':'';
+  return `<div class="trow" style="--h:${HCOL[k]};align-items:center"><button class="hi ${on?'on':''}" data-act="habit" data-k="${k}" aria-pressed="${on}" aria-label="${n}" style="margin-top:0">${hicon(k)}</button><div class="tb"><div class="tt">${n}</div><div class="tgs">${tags}</div></div>${cupRow}</div>`}).join('');
  $('tdList').innerHTML=h;
+ const slot=$('cupSlot');if(slot){cups3d.mount(slot);cups3d.set(dn)}
 }
 
 /* 습관: 카드마다 잔디 지도와 오늘 체크. 카드를 누르면 그 습관의 통계 화면 */
@@ -595,7 +613,7 @@ function rReview(){
  $('cal').innerHTML=h;
  const d=state.days[selDay]&&day(selDay), sd=new Date(selDay+'T00:00:00');
  $('dayView').innerHTML=`<div class="gh" style="margin-top:6px">${md(selDay)} ${WD[sd.getDay()]}요일</div>`+
-  (d&&touched(d)?`<div class="row"><span>${esc(d.note||d.moodMemo||'—')}</span><span class="small" style="white-space:nowrap">${d.moodName?esc(d.moodName)+' · ':''}습관 ${Math.round(dayScore(d)*5)}/5 · ${won(d.spend.reduce((a,x)=>a+x.a,0))}원</span></div>`:'')+
+  (d&&touched(d)?`<div class="row"><span>${esc(d.note||d.moodMemo||'—')}</span><span class="small" style="white-space:nowrap">${d.moodName?esc(d.moodName)+' · ':''}습관 ${HABITS.filter(([k])=>hval(d,k)).length}/${HABITS.length} · ${won(d.spend.reduce((a,x)=>a+x.a,0))}원</span></div>`:'')+
   state.events.filter(x=>x.date===selDay).sort(evSort).map(evRow).join('');
  const w=state.weeks[wkey]||{};
  if(document.activeElement!==$('wkGood')) $('wkGood').value=w.good||'';
@@ -640,6 +658,35 @@ const orb=(()=>{
   draw()}
  function layout(rim){cfg=rim?CFG.rim:CFG.free;build()}
  return {init,update,layout};
+})();
+
+/* 물 컵 다섯 개: 유리컵에 담긴 물이 마실 때마다 내려간다 */
+const cups3d=(()=>{
+ let r,scene,cam,items=[],ok=false,run=false,wmat,gmat,rmat;
+ const el=document.createElement('div');el.className='cupgl';
+ function colors(){if(!ok)return;const m=look==='mono';wmat.color.set(m?'#ECECE8':HCOL.water);gmat.color.set(m?'#FFFFFF':'#AEBBD3');gmat.opacity=m?.2:.3;rmat.color.set(m?'#FFFFFF':'#8C9DBC')}
+ function init(){if(!window.THREE)return;
+  try{
+   r=new THREE.WebGLRenderer({antialias:true,alpha:true});r.setPixelRatio(Math.min(devicePixelRatio||1,2));r.setSize(160,46,false);el.appendChild(r.domElement);
+   scene=new THREE.Scene();const hw=2.5,hh=hw*46/160;cam=new THREE.OrthographicCamera(-hw,hw,hh,-hh,.1,30);cam.position.set(0,2.1,6);cam.lookAt(0,0,0);
+   scene.add(new THREE.HemisphereLight(0xffffff,0xb8c0d0,1.1));const dl=new THREE.DirectionalLight(0xffffff,.7);dl.position.set(-2,4,3);scene.add(dl);
+   gmat=new THREE.MeshStandardMaterial({transparent:true,opacity:.3,roughness:.08,side:THREE.DoubleSide,depthWrite:false});
+   wmat=new THREE.MeshStandardMaterial({roughness:.2,transparent:true,opacity:.92});
+   rmat=new THREE.MeshBasicMaterial({transparent:true,opacity:.9});
+   for(let i=0;i<CUPS;i++){const g=new THREE.Group();g.position.x=-2+i;
+    const glass=new THREE.Mesh(new THREE.CylinderGeometry(.35,.28,1,48,1,true),gmat);
+    const base=new THREE.Mesh(new THREE.CylinderGeometry(.28,.28,.06,48),gmat);base.position.y=-.5;
+    const rim=new THREE.Mesh(new THREE.TorusGeometry(.35,.014,8,64),rmat);rim.rotation.x=Math.PI/2;rim.position.y=.5;
+    const wg=new THREE.Group();wg.position.y=-.46;const w=new THREE.Mesh(new THREE.CylinderGeometry(.315,.26,.8,48),wmat);w.position.y=.4;wg.add(w);
+    g.add(wg,glass,base,rim);scene.add(g);items.push({wg,level:1,target:1})}
+   ok=true;colors();
+  }catch(e){ok=false}}
+ function tick(){let moving=false;
+  for(const o of items){const d=o.target-o.level;if(Math.abs(d)>.004){o.level+=d*.16;moving=true}else o.level=o.target;o.wg.scale.y=Math.max(o.level,.001);o.wg.visible=o.level>.03}
+  r.render(scene,cam);if(moving)requestAnimationFrame(tick);else run=false}
+ function set(n){if(!ok)return;colors();items.forEach((o,i)=>o.target=i<CUPS-n?1:0);if(!run){run=true;requestAnimationFrame(tick)}}
+ function mount(slot){if(ok){slot.classList.add('gl');slot.prepend(el)}}
+ return {init,set,mount};
 })();
 
 /* 캡처한 사진에서 금액 읽기 (기기 안에서만 처리) */
@@ -697,12 +744,14 @@ $('shot').addEventListener('change',async e=>{
 });
 
 /* 화면 전환 */
-const VIEWS=['today','habits','goals','money','taste','review'], R={today:rToday,habits:rHabits,goals:rGoals,money:rMoney,taste:rTaste,review:rReview};
+const VIEWS=['today','habits','goals','money','taste'], R={today:rToday,habits:rHabits,goals:rGoals,money:rMoney,taste:rTaste};
 /* 오늘 안의 항목은 아래쪽 토글로, 여섯 메뉴는 오른쪽 위 메뉴 버튼으로 옮겨 다닌다 */
-const NAMES=['할 일','저널','지출'], VNAMES={today:'오늘',habits:'습관',goals:'목표',money:'가계부',taste:'취향',review:'돌아보기'};
+const SICON=['<circle cx="12" cy="12" r="8.5"/><path d="m8.4 12.3 2.4 2.4 4.8-5.2"/>','<path d="M4.5 19.5h4L19.5 8.5l-4-4-11 11v4zM13.5 6.5l4 4"/>',
+ '<rect x="3.5" y="6" width="17" height="12" rx="2"/><path d="M3.5 10h17M7 14.5h3"/>','<rect x="4" y="5.5" width="16" height="14" rx="2"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/>'];
+const NAMES=['할 일','저널','지출','캘린더'], VNAMES={today:'오늘',habits:'습관',goals:'목표',money:'가계부',taste:'취향',review:'돌아보기'};
 const dateStr=()=>NOW.getFullYear()+'년 '+(NOW.getMonth()+1)+'월 '+NOW.getDate()+'일 '+WD[NOW.getDay()]+'요일';
 let secCur=0;
-$('seg').innerHTML='<i class="thumb"></i>'+NAMES.map((n,j)=>`<button data-i="${j}">${n}</button>`).join('');
+$('seg').innerHTML='<i class="thumb"></i>'+NAMES.map((n,j)=>`<button data-i="${j}" aria-label="${n}"><svg viewBox="0 0 24 24">${SICON[j]}</svg></button>`).join('');
 function secOpen(i,keep){secCur=i;document.querySelectorAll('.sec').forEach((x,j)=>x.classList.toggle('on',j===i));
  $('seg').querySelectorAll('button').forEach((x,j)=>{x.classList.toggle('on',j===i);x.setAttribute('aria-pressed',j===i)});
  if(!keep) $('seg').querySelector('.thumb').style.transform='translateX('+i*100+'%)'}
@@ -730,9 +779,10 @@ document.addEventListener('click',e=>{const t=e.target.closest('button[data-look
 const popSet=o=>{$('pop').classList.toggle('on',o);$('menuBtn').setAttribute('aria-expanded',o)};
 $('menuBtn').addEventListener('click',e=>{e.stopPropagation();popSet(!$('pop').classList.contains('on'))});
 document.addEventListener('click',()=>popSet(false));
-document.addEventListener('keydown',e=>{if(e.key==='Escape')popSet(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){popSet(false);if(tdOpen){tdOpen=false;refresh()}}});
 
 function route(){
+ if(location.hash==='#review'){secOpen(3)}
  const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'today';
  VIEWS.forEach(n=>$('v-'+n).classList.toggle('on',n===v));
  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v));
@@ -783,9 +833,10 @@ $('amt').addEventListener('input',money);
 $('bAmt').addEventListener('input',money);
 $('tdForm').addEventListener('submit',e=>{e.preventDefault();
  const t=$('tdText').value.trim(); if(!t) return;
- if(tdKind==='event') state.events.push({id:uid(),t,date:$('tdDate').value||TODAY,time:$('tdTime').value||'',d:0});
+ if(tdKind==='event') state.events.push({id:uid(),t,date:$('tdDate').value||TODAY,time:'',d:0});
  else state.todos.push({id:uid(),t,due:$('tdDate').value||'',d:0});
- $('tdText').value='';$('tdTime').value='';tdOpen=false;refresh()});
+ $('tdText').value='';tdOpen=false;refresh()});
+$('tdModal').addEventListener('click',e=>{if(e.target===$('tdModal')){tdOpen=false;refresh()}});
 $('evForm').addEventListener('submit',e=>{e.preventDefault();
  const t=$('evText').value.trim(); if(!t) return;
  state.events.push({id:uid(),t,date:selDay,time:$('evTime').value||'',d:0});
@@ -837,7 +888,7 @@ function start(d){
  state.budgets=state.budgets||[];state.events=state.events||[];
  for(const k of ['todos','lib','travel','manual']) state[k]=(state[k]||[]).filter(x=>!x.ex);
  if(!Array.isArray(state.mandal)||state.mandal.length!==8) state.mandal=seedMandal();
- orb.init();route();
+ orb.init();cups3d.init();route();
 }
 window.claude?.hot?.snapshot?.(()=>state);
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
