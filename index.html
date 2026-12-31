@@ -502,6 +502,14 @@ select.field:invalid,select.field option[value=""]{color:var(--mute)}
 .oh{display:none;position:absolute;right:-9px;bottom:-9px;width:20px;height:20px;border-radius:50%;background:#fff;border:1.5px solid #2B2B33;cursor:nwse-resize}
 .oi.on .oh{display:block}
 .ci.cl img+span{display:none}
+/* 목표: 휴대폰 화면에서는 스크롤 없이 한 화면에 */
+#goalSec.on{display:flex;flex-direction:column;height:calc(100dvh - 114px)}
+#goalSec .cols{flex:1;min-height:0;display:flex;flex-direction:column}
+#goalSec .cols>div:last-child{flex:1;min-height:0;display:flex;flex-direction:column}
+#goalSec .mmap{flex:none;width:min(236px,26dvh);max-width:none;margin-bottom:10px}
+#goalSec .mzoom{flex:0 1 auto;aspect-ratio:1;min-height:0;margin-top:8px;grid-template-rows:repeat(3,minmax(0,1fr))}
+#goalSec .zc{aspect-ratio:auto;min-height:0;overflow:hidden}
+@media (min-width:960px){html:not(.phone) #goalSec.on{display:block;height:auto}html:not(.phone) #goalSec .cols{display:grid}html:not(.phone) #goalSec .cols>div:last-child{display:block}html:not(.phone) #goalSec .mmap{width:auto}html:not(.phone) #goalSec .mzoom{aspect-ratio:auto;grid-template-rows:none}html:not(.phone) #goalSec .zc{aspect-ratio:1}}
 .vw{width:100%;max-width:340px}
 #ofBig{position:relative;aspect-ratio:3/4;border-radius:20px;overflow:hidden}
 .th{flex:none;width:44px;height:44px;border-radius:12px;overflow:hidden;border:1px solid var(--cardb);margin-right:2px}.th img{width:100%;height:100%;object-fit:cover}
