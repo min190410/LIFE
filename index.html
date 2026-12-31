@@ -7,12 +7,12 @@
 <meta name="claude:search" content="한 해의 목표와 하루 기록을 한곳에 모으는 개인용 기록 도구의 러프 시안입니다. 오늘 화면에서는 아래쪽 토글로 습관, 기분, 지출, 일기를 고르고, 오른쪽 위 메뉴 버튼으로 오늘, 습관, 목표, 가계부, 취향, 돌아보기 여섯 탭에서 습관 체크, 기분, 지출, 영화와 책, 여행을 기록하고, 캡처한 사진에서 금액을 읽어 지출을 채웁니다. 종이색과 먹색의 미니멀한 화면에 목표는 만다라트 칸을 칠해 가며 채웁니다. 다이어리, 해빗 트래커, 가계부, 라이프 로그.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
 <style>
-:root{/* 종이와 먹 두 색. 유색은 기분의 분홍에서 파랑까지 한 줄뿐. 글꼴은 프리텐다드 하나, 크기는 작고 고르게. 선과 여백으로만 나눈다. 좁은 화면은 한 단과 아래 탭, 넓은 화면은 왼쪽 메뉴와 두 단. */
---paper:#F1F1EE;--ink:#0D0D0F;--mute:#86868A;--line:rgba(13,13,15,.16);--fill:rgba(13,13,15,.06);
---pink:#FFB1C8;--blue:#9FB7FF;--onmood:#0D0D0F;
+:root{/* 톤은 둘. 파스텔(라이트): 밝은 종이색에 연보라 강조와 파스텔 칠. 모노(다크): 먹색 바탕에 회색 농담만. 글꼴은 프리텐다드 하나, 크기는 작고 고르게. 선과 여백으로만 나눈다. */
+--paper:#FAF9F7;--ink:#33333B;--mute:#9A9AA3;--line:rgba(51,51,59,.14);--fill:#F1F0EE;
+--acc:#D9CFFF;--onacc:#33333B;--bar:#B5A5F0;--pink:#FFC9D7;--blue:#C7D3FF;--onmood:#33333B;color-scheme:light;
 --body:"Pretendard Variable",Pretendard,system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#0D0D0F;--ink:#ECECE8;--mute:#7C7C80;--line:rgba(236,236,232,.18);--fill:rgba(236,236,232,.07);color-scheme:dark}}
-:root[data-theme="dark"]{--paper:#0D0D0F;--ink:#ECECE8;--mute:#7C7C80;--line:rgba(236,236,232,.18);--fill:rgba(236,236,232,.07);color-scheme:dark}
+:root[data-look="mono"]{--paper:#0D0D0F;--ink:#ECECE8;--mute:#7C7C80;--line:rgba(236,236,232,.18);--fill:rgba(236,236,232,.07);
+--acc:#ECECE8;--onacc:#0D0D0F;--bar:#ECECE8;--pink:#3E3E43;--blue:#E2E2DE;--onmood:#0D0D0F;color-scheme:dark}
 *{box-sizing:border-box;margin:0;padding:0}
 [hidden]{display:none!important}
 html,body{height:100%}
@@ -37,10 +37,15 @@ nav{display:none}
 .pop.on{display:flex}
 .pop a{padding:10px 18px;font-size:14px;color:var(--mute);text-decoration:none}
 .pop a.on{color:var(--ink);font-weight:500}
-.seg{order:2;flex:none;display:none;gap:4px;margin:0 16px 16px;padding:4px;background:var(--fill);border-radius:999px}
+.seg{order:2;flex:none;display:none;position:relative;margin:0 16px 16px;padding:4px;background:var(--fill);border-radius:999px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
 body.t .seg{display:flex}
-.seg button{flex:1;padding:10px 0;border-radius:999px;font-size:13px;color:var(--mute)}
-.seg button.on{background:var(--ink);color:var(--paper)}
+.seg button{flex:1;position:relative;padding:10px 0;border-radius:999px;font-size:13px;color:var(--mute);transition:color .2s}
+.seg button.on{color:var(--onacc)}
+.seg .thumb{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/4);border-radius:999px;background:var(--acc);transition:transform .28s cubic-bezier(.2,.8,.2,1)}
+.seg.drag .thumb{transition:none}
+.pop .looks{display:flex;gap:14px;padding:10px 18px 6px;margin-top:6px;border-top:1px solid var(--line)}
+.looks button{font-size:12px;color:var(--mute);border-bottom:1px solid transparent;padding:2px 0}
+.looks button.on{color:var(--ink);border-bottom-color:var(--ink)}
 nav .brand{display:none}
 nav a{color:var(--mute);text-decoration:none;font-size:13px;padding:2px 0;border-bottom:1px solid transparent;white-space:nowrap}
 nav a.on{color:var(--ink);border-bottom-color:var(--ink)}
@@ -53,17 +58,19 @@ main{order:1;flex:1 1 0;min-height:0;overflow-y:auto;padding:24px 20px;max-width
 .small{font-size:12px;color:var(--mute)}
 .ex{font-size:10px;letter-spacing:.1em;color:var(--mute);border:1px solid var(--line);padding:1px 6px;margin-left:8px;white-space:nowrap}
 .sq{width:20px;height:20px;border:1px solid var(--ink);flex:none;transition:background .15s}
-.sq.on{background:var(--ink)}
+.sq{position:relative}
+.sq.on{background:var(--acc)}
+.sq.on::after{content:'';position:absolute;left:28%;top:10%;width:32%;height:58%;border:solid var(--onacc);border-width:0 1.5px 1.5px 0;transform:rotate(42deg)}
 .chips{display:flex;flex-wrap:wrap;gap:8px;padding:10px 0}
 .chip{border:1px solid var(--line);border-radius:999px;padding:5px 13px;font-size:13px}
-.chip.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.chip.on{background:var(--acc);color:var(--onacc);border-color:var(--acc)}
 .field{width:100%;background:transparent;border:0;border-bottom:1px solid var(--ink);padding:9px 0;border-radius:0;min-width:0}
 .field::placeholder{color:var(--mute)}
 .line{display:flex;gap:16px;align-items:flex-end}
 .txt{border-bottom:1px solid var(--ink);padding:9px 0;white-space:nowrap;font-size:13px;cursor:pointer}
 .x{color:var(--mute);font-size:12px;padding:4px 0 4px 12px}
 .bar{height:2px;background:var(--line);position:relative;margin-top:10px}
-.bar i{position:absolute;left:0;top:-1px;height:4px;background:var(--ink);max-width:100%}
+.bar i{position:absolute;left:0;top:-1px;height:4px;background:var(--bar);max-width:100%}
 .split{display:flex;align-items:flex-end;justify-content:space-between;gap:16px}
 @media (min-width:960px){
  html:not(.phone) body{display:grid;grid-template-columns:200px 1fr;overflow:visible}
@@ -88,7 +95,7 @@ main{order:1;flex:1 1 0;min-height:0;overflow-y:auto;padding:24px 20px;max-width
 .mode button{color:var(--mute);border-bottom:1px solid transparent;padding:2px 0}
 .mode button.on{color:var(--ink);border-bottom-color:var(--ink)}
 </style>
-<div class="mode"><button id="modePhone" data-mode="1">모바일</button><button id="modeWide" data-mode="0">PC</button></div>
+<div class="mode"><span class="looks" style="display:flex;gap:14px;margin-right:18px"><button data-look="pastel">파스텔</button><button data-look="mono">모노</button></span><button id="modePhone" data-mode="1">모바일</button><button id="modeWide" data-mode="0">PC</button></div>
 <div class="top"><div id="topTitle"></div><button class="menuBtn" id="menuBtn" aria-label="메뉴" aria-expanded="false" aria-controls="pop"><svg viewBox="0 0 24 24"><path d="M5 8h14M5 12h14M5 16h14"/></svg></button><div class="pop" id="pop"></div></div>
 <nav id="nav">
  <div class="brand num">2027</div>
@@ -168,7 +175,7 @@ main{order:1;flex:1 1 0;min-height:0;overflow-y:auto;padding:24px 20px;max-width
 .ms{padding:10px 0;border-bottom:1px solid var(--line)}
 .strip{display:grid;gap:2px;margin-top:8px}
 .strip i{height:10px;background:var(--fill)}
-.strip i.on{background:var(--ink)}
+.strip i.on{background:var(--bar)}
 </style>
 <section id="v-habits" class="view">
  <div class="cols">
@@ -190,7 +197,7 @@ main{order:1;flex:1 1 0;min-height:0;overflow-y:auto;padding:24px 20px;max-width
 .mblk i{aspect-ratio:1;background:var(--fill);font-size:0;font-style:normal;overflow:hidden;display:grid;place-items:center;text-align:center;line-height:1.2;word-break:keep-all;transition:background .25s}
 .mzoom{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:12px}
 .zc{aspect-ratio:1;background:var(--fill);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:6px;font:400 13px/1.3 var(--body);text-align:center;word-break:keep-all;border:0;width:100%;resize:none;color:var(--ink);border-radius:0;transition:background .25s}
-.zc.core{background:var(--ink);color:var(--paper);font-weight:600}
+.zc.core{background:var(--acc);color:var(--onacc);font-weight:600}
 .zc.fill{color:var(--onmood)}
 .zc.empty{color:var(--mute)}
 textarea.zc{outline:1px dashed var(--mute);outline-offset:-1px;padding-top:14px}
@@ -234,7 +241,7 @@ textarea.zc{outline:1px dashed var(--mute);outline-offset:-1px;padding-top:14px}
 <style>
 .slots{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;padding:12px 0}
 .slot{aspect-ratio:3/4;border:1px solid var(--line);font:400 13px var(--body);color:var(--mute);display:flex;align-items:flex-end;padding:6px 8px}
-.slot.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.slot.on{background:var(--acc);color:var(--onacc);border-color:var(--acc)}
 .item{padding:14px 0;border-bottom:1px solid var(--line)}
 .item .t{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
 .item h3{font:500 15px var(--body)}
@@ -326,7 +333,7 @@ const monday=off=>{const d=new Date(NOW);d.setHours(0,0,0,0);d.setDate(d.getDate
 const wkey=dkey(monday(0));
 const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
-const moodColor=v=>{const a=hex('#FFB1C8'),b=hex('#9FB7FF');return 'rgb('+a.map((x,i)=>Math.round(x+(b[i]-x)*v/100)).join(',')+')'};
+const moodColor=v=>{const a=hex(PAL[look].mood[0]),b=hex(PAL[look].mood[1]);return 'rgb('+a.map((x,i)=>Math.round(x+(b[i]-x)*v/100)).join(',')+')'};
 
 const seed=()=>({mandal:null,days:{},trips:[0,0,0,0],license:0,outfits:0,style:[0,0,0,0],budgets:[],
  lib:[{k:'책',t:'데미안',s:4.5,r:'읽을 때마다 다른 문장이 남는다',ex:1}],
@@ -353,7 +360,7 @@ const seedMandal=()=>[
  mk('도전',['면허 등록','면허 필기','면허 기능','도로주행','면허 발급 (2월)','바이브 코딩 도구','외국어'])];
 const mdone=x=>x.items.filter(i=>i.t&&i.d).length, mall=x=>x.items.filter(i=>i.t).length;
 const mratio=idx=>{let d=0,a=0;idx.forEach(i=>{d+=mdone(state.mandal[i]);a+=mall(state.mandal[i])});return a?d/a:0};
-const mrgba=(i,al)=>{const a=hex('#FFB1C8'),b=hex('#9FB7FF');return 'rgba('+a.map((x,j)=>Math.round(x+(b[j]-x)*i/7)).join(',')+','+al+')'};
+const mrgba=(i,al)=>'rgba('+hex(PAL[look].blocks[i]).join(',')+','+al+')';
 function progress(){
  const ds=Object.keys(state.days).map(k=>day(k)).filter(touched);
  const habit=ds.length?ds.reduce((a,d)=>a+dayScore(d),0)/ds.length:0;
@@ -398,13 +405,13 @@ function rHabits(){
 
 /* 목표: 만다라트. 가운데 2027, 둘레 여덟 갈래, 갈래마다 여덟 칸. 이룬 칸은 갈래의 색으로 칠해진다 */
 function rGoals(){
- const M=state.mandal, paint=(i,al)=>`style="background:${mrgba(i,al)};color:var(--onmood)"`;
+ const M=state.mandal, paint=(i,al)=>`style="background:${mrgba(i,al)};color:var(${look==='mono'&&al<.6?'--ink':'--onmood'})"`;
  const subPaint=i=>{const r=mall(M[i])?mdone(M[i])/mall(M[i]):0;return r?paint(i,.25+.75*r):''};
  const allDone=M.every(x=>mall(x)&&mdone(x)===mall(x));
  let h='';
  for(let b=0;b<9;b++){let c9='';
   for(let c=0;c<9;c++){let st='',t='';
-   if(b===4){if(c===4){t='2027';st=allDone?'style="background:var(--ink);color:var(--paper)"':''}else{const i=MPOS.indexOf(c);t=M[i].n;st=subPaint(i)}}
+   if(b===4){if(c===4){t='2027';st=allDone?'style="background:var(--acc);color:var(--onacc)"':''}else{const i=MPOS.indexOf(c);t=M[i].n;st=subPaint(i)}}
    else{const i=MPOS.indexOf(b);if(c===4){t=M[i].n;st=subPaint(i)}else{const it=M[i].items[MPOS.indexOf(c)];t=it.t;st=it.t&&it.d?paint(i,1):''}}
    c9+=`<i ${st}>${esc(t)}</i>`}
   h+=`<button class="mblk ${b===mcur?'on':''}" data-act="mblk" data-i="${b}" aria-label="${b===4?'가운데':esc(M[MPOS.indexOf(b)].n)}">${c9}</button>`}
@@ -464,7 +471,7 @@ function rReview(){
  $('calSub').textContent=rec+' / '+n+'일';
  let h=WD.map(w=>`<span>${w}</span>`).join('')+'<i></i>'.repeat(first);
  for(let i=1;i<=n;i++){const k=MONTH+'-'+pad(i), d=state.days[k], has=d&&d.moodV!=null;
-  h+=`<button class="${has?'has':''} ${k===selDay?'sel':''}" ${has?`style="background:${moodColor(d.moodV)}"`:''} data-act="day" data-k="${k}">${i}</button>`}
+  h+=`<button class="${has?'has':''} ${k===selDay?'sel':''}" ${has?`style="background:${moodColor(d.moodV)};color:var(${look==='mono'&&d.moodV<50?'--ink':'--onmood'})"`:''} data-act="day" data-k="${k}">${i}</button>`}
  $('cal').innerHTML=h;
  const d=state.days[selDay]&&day(selDay);
  $('dayView').innerHTML=d&&touched(d)
@@ -501,8 +508,7 @@ const orb=(()=>{
    ok=true;build();
    new ResizeObserver(()=>{const w=el.clientWidth;if(w){r.setSize(w,w,false);draw()}}).observe(el);
    colors();
-   matchMedia('(prefers-color-scheme:dark)').addEventListener('change',colors);
-   new MutationObserver(colors).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+   new MutationObserver(colors).observe(document.documentElement,{attributes:true,attributeFilter:['data-look']});
    if(!still)(function loop(t){requestAnimationFrame(loop);if(!el.offsetParent||!cfg.sway)return;
     g.rotation.y=Math.sin((t||0)/2600)*cfg.sway;g.rotation.x=cfg.tilt+Math.sin((t||0)/3700)*cfg.sway*.3;draw()})();
   }catch(e){ok=false;el.style.display='none'}
@@ -574,10 +580,32 @@ const VIEWS=['today','habits','goals','money','taste','review'], R={today:rToday
 /* 오늘 안의 항목은 아래쪽 토글로, 여섯 메뉴는 오른쪽 위 메뉴 버튼으로 옮겨 다닌다 */
 const NAMES=['습관','기분','지출','일기'], VNAMES={today:'오늘',habits:'습관',goals:'목표',money:'가계부',taste:'취향',review:'돌아보기'};
 const dateStr=()=>NOW.getFullYear()+'년 '+(NOW.getMonth()+1)+'월 '+NOW.getDate()+'일 '+WD[NOW.getDay()]+'요일';
-function secOpen(i){document.querySelectorAll('.sec').forEach((x,j)=>x.classList.toggle('on',j===i));
- $('seg').innerHTML=NAMES.map((n,j)=>`<button data-act="sec" data-i="${j}" class="${j===i?'on':''}" aria-pressed="${j===i}">${n}</button>`).join('')}
+let secCur=0;
+$('seg').innerHTML='<i class="thumb"></i>'+NAMES.map((n,j)=>`<button data-i="${j}">${n}</button>`).join('');
+function secOpen(i,keep){secCur=i;document.querySelectorAll('.sec').forEach((x,j)=>x.classList.toggle('on',j===i));
+ $('seg').querySelectorAll('button').forEach((x,j)=>{x.classList.toggle('on',j===i);x.setAttribute('aria-pressed',j===i)});
+ if(!keep) $('seg').querySelector('.thumb').style.transform='translateX('+i*100+'%)'}
 secOpen(0);
-$('pop').innerHTML=VIEWS.map(v=>`<a href="#${v}">${VNAMES[v]}</a>`).join('');
+(()=>{const seg=$('seg'),th=seg.querySelector('.thumb'),n=NAMES.length;let g=null;
+ const at=e=>{const r=seg.getBoundingClientRect();return Math.max(0,Math.min(n-1,(e.clientX-r.left-4)/(r.width-8)*n-.5))};
+ seg.addEventListener('pointerdown',e=>{g={x:e.clientX,moved:false};try{seg.setPointerCapture(e.pointerId)}catch(_){}});
+ seg.addEventListener('pointermove',e=>{if(!g)return;if(!g.moved&&Math.abs(e.clientX-g.x)<5)return;
+  g.moved=true;seg.classList.add('drag');const f=at(e);th.style.transform='translateX('+f*100+'%)';
+  if(Math.round(f)!==secCur) secOpen(Math.round(f),true)});
+ const end=e=>{if(!g)return;g=null;seg.classList.remove('drag');secOpen(Math.round(at(e)))};
+ seg.addEventListener('pointerup',end);seg.addEventListener('pointercancel',()=>{if(g){g=null;seg.classList.remove('drag');secOpen(secCur)}});
+ seg.addEventListener('click',e=>{const t=e.target.closest('button');if(t&&e.detail===0)secOpen(+t.dataset.i)});
+ seg.addEventListener('keydown',e=>{const k={ArrowLeft:-1,ArrowRight:1}[e.key];if(k){e.preventDefault();secOpen(Math.max(0,Math.min(n-1,secCur+k)))}});
+})();
+$('pop').innerHTML=VIEWS.map(v=>`<a href="#${v}">${VNAMES[v]}</a>`).join('')+'<div class="looks"><button data-look="pastel">파스텔</button><button data-look="mono">모노</button></div>';
+/* 톤 고르기: 파스텔(라이트)과 모노(다크) */
+const PAL={pastel:{mood:['#FFC9D7','#C7D3FF'],blocks:['#FFD3DE','#FFDCC2','#FFEDB0','#DCD3FF','#C6EEDD','#CFDBFF','#FFD3DE','#DCD3FF']},
+ mono:{mood:['#3E3E43','#E2E2DE'],blocks:Array(8).fill('#ECECE8')}};
+let look='pastel';
+function setLook(v,keep){look=v==='mono'?'mono':'pastel';document.documentElement.dataset.look=look;
+ document.querySelectorAll('[data-look]').forEach(x=>{if(x.tagName==='BUTTON')x.classList.toggle('on',x.dataset.look===look)});
+ if(keep){try{localStorage.setItem(KEY+'.look',look)}catch(e){}route()}}
+document.addEventListener('click',e=>{const t=e.target.closest('button[data-look]');if(t){e.stopPropagation();setLook(t.dataset.look,true)}},true);
 const popSet=o=>{$('pop').classList.toggle('on',o);$('menuBtn').setAttribute('aria-expanded',o)};
 $('menuBtn').addEventListener('click',e=>{e.stopPropagation();popSet(!$('pop').classList.contains('on'))});
 document.addEventListener('click',()=>popSet(false));
@@ -599,7 +627,6 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('[data-act]'); if(!b) return;
  const a=b.dataset.act, i=+b.dataset.i, d=day();
  const stepTo=cur=>cur===i+1?i:i+1;
- if(a==='sec'){secOpen(i);return}
  if(a==='habit') d.h[b.dataset.k]=!hval(d,b.dataset.k);
  else if(a==='hb'){const x=day(b.dataset.d);x.h[b.dataset.k]=!hval(x,b.dataset.k)}
  else if(a==='wk') weekOff=Math.min(0,weekOff+i);
@@ -663,6 +690,7 @@ function setPhone(v,keep){document.documentElement.classList.toggle('phone',v);p
  if(keep){try{localStorage.setItem(KEY+'.phone',v?'1':'0')}catch(e){}}}
 document.querySelector('.mode').addEventListener('click',e=>{const m=e.target.dataset.mode;if(m!=null)setPhone(m==='1',true)});
 setPhone((()=>{try{return localStorage.getItem(KEY+'.phone')!=='0'}catch(e){return true}})());
+setLook((()=>{try{return localStorage.getItem(KEY+'.look')}catch(e){}})()||(matchMedia('(prefers-color-scheme:dark)').matches?'mono':'pastel'));
 
 function start(d){
  state=Object.assign(seed(),load(),d&&d.days?d:{});
