@@ -8,15 +8,19 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
 <style>
 :root{/* 톤은 둘. 파스텔(라이트): 밝은 종이색에 연보라 강조와 파스텔 칠. 모노(다크): 먹색 바탕에 회색 농담만. 글꼴은 프리텐다드 하나, 크기는 작고 고르게. 선과 여백으로만 나눈다. */
---paper:#FAF9F7;--ink:#33333B;--mute:#9A9AA3;--line:rgba(51,51,59,.14);--fill:#F1F0EE;
+--paper:#FAF9F7;--ink:#33333B;--mute:#9A9AA3;--line:rgba(51,51,59,.12);--fill:rgba(51,51,59,.055);
+--card:rgba(255,255,255,.6);--cardb:rgba(255,255,255,.95);--shadow:0 12px 32px rgba(120,110,170,.12);
+--bg:radial-gradient(110% 55% at 0% 0%,#FFE6EE 0,transparent 62%),radial-gradient(100% 55% at 100% 8%,#E3EAFF 0,transparent 62%),radial-gradient(120% 60% at 50% 100%,#ECE5FF 0,transparent 62%),#FAF9F7;
 --acc:#D9CFFF;--onacc:#33333B;--bar:#B5A5F0;--pink:#FFC9D7;--blue:#C7D3FF;--onmood:#33333B;color-scheme:light;
 --body:"Pretendard Variable",Pretendard,system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
-:root[data-look="mono"]{--paper:#0D0D0F;--ink:#ECECE8;--mute:#7C7C80;--line:rgba(236,236,232,.18);--fill:rgba(236,236,232,.07);
+:root[data-look="mono"]{--card:rgba(255,255,255,.055);--cardb:rgba(255,255,255,.09);--shadow:none;
+--bg:radial-gradient(120% 55% at 50% 0%,#202024 0,transparent 70%),#09090B;--paper:#0D0D0F;--ink:#ECECE8;--mute:#7C7C80;--line:rgba(236,236,232,.18);--fill:rgba(236,236,232,.07);
 --acc:#ECECE8;--onacc:#0D0D0F;--bar:#ECECE8;--pink:#3E3E43;--blue:#E2E2DE;--onmood:#0D0D0F;color-scheme:dark}
 *{box-sizing:border-box;margin:0;padding:0}
 [hidden]{display:none!important}
 html,body{height:100%}
-body{background:var(--paper);color:var(--ink);font:400 15px/1.6 var(--body);-webkit-font-smoothing:antialiased}
+html{background:var(--paper)}
+body{background:var(--bg);color:var(--ink);font:400 15px/1.6 var(--body);-webkit-font-smoothing:antialiased}
 button,input,select{font:inherit;color:inherit}
 button{background:none;border:0;cursor:pointer}
 :focus-visible{outline:1.5px solid var(--ink);outline-offset:3px}
@@ -167,28 +171,29 @@ main{order:1;flex:1 1 0;min-height:0;overflow-y:auto;padding:24px 20px;max-width
 </section>
 
 <style>
-.hrow{display:grid;grid-template-columns:92px repeat(7,1fr);gap:6px;align-items:center;padding:5px 0}
-.hrow .small{text-align:center;line-height:1.35}
-.hrow .small.now{color:var(--ink)}
-.hrow .sq{width:100%;max-width:36px;height:auto;aspect-ratio:1;justify-self:center}
-.hrow .sq:disabled{border-color:var(--line);cursor:default}
-.ms{padding:10px 0;border-bottom:1px solid var(--line)}
-.strip{display:grid;gap:2px;margin-top:8px}
-.strip i{height:10px;background:var(--fill)}
-.strip i.on{background:var(--bar)}
+.hgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.hcard{padding:14px 12px 12px;display:flex;flex-direction:column;gap:12px;cursor:pointer;background:linear-gradient(165deg,color-mix(in srgb,var(--h) 24%,var(--card)),color-mix(in srgb,var(--h) 7%,var(--card)))}
+.hh{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:500;min-width:0}
+.hh span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hh svg,.tile svg{width:18px;height:18px;flex:none;fill:none;stroke:var(--h);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.heat{display:grid;grid-template-rows:repeat(7,auto);grid-auto-flow:column;gap:3px}
+.hc{aspect-ratio:1;border-radius:28%;background:color-mix(in srgb,var(--h) 15%,transparent);padding:0;min-width:0}
+.hc.l1{background:color-mix(in srgb,var(--h) 48%,transparent)}.hc.l2{background:color-mix(in srgb,var(--h) 68%,transparent)}
+.hc.l3{background:color-mix(in srgb,var(--h) 85%,transparent)}.hc.l4{background:var(--h)}
+.hc.fu{visibility:hidden}.hc.td{outline:1.5px solid var(--h);outline-offset:-1.5px}
+.hbtn{border-radius:999px;padding:10px 0;font-size:13px;font-weight:500;background:var(--h);color:var(--onh)}
+.hbtn.on{background:color-mix(in srgb,var(--h) 26%,transparent);color:var(--ink)}
+.hpanel{padding:16px;margin:14px 0 12px;background:linear-gradient(170deg,color-mix(in srgb,var(--h) 26%,var(--card)),color-mix(in srgb,var(--h) 8%,var(--card)))}
+.hwrap{display:grid;grid-template-columns:auto 1fr;gap:8px;margin-bottom:12px}
+.hwd{display:grid;grid-template-rows:repeat(7,1fr);font-size:9px;color:var(--mute);align-items:center}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{padding:16px;display:flex;flex-direction:column;justify-content:space-between;min-height:132px}
+.tile .hh{font-size:13px;font-weight:400}
+.tile b{font:600 34px/1.1 var(--body);color:var(--h);letter-spacing:-.02em}
+.tile .bar i{background:var(--h)}
+@media (min-width:960px){html:not(.phone) .hgrid{grid-template-columns:repeat(3,1fr)}html:not(.phone) #hview{max-width:760px}}
 </style>
-<section id="v-habits" class="view">
- <div class="cols">
-  <div>
-   <div class="split"><h2 id="wkTitle" style="font:500 17px var(--body)"></h2><span><button class="txt" data-act="wk" data-i="-1">이전</button> &nbsp; <button class="txt" data-act="wk" data-i="1">다음</button></span></div>
-   <div id="week" style="margin-top:12px"></div>
-  </div>
-  <div>
-   <div class="label" id="msTitle"></div>
-   <div id="months"></div>
-  </div>
- </div>
-</section>
+<section id="v-habits" class="view"><div id="hview"></div></section>
 
 <style>
 .mmap{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;max-width:236px;margin:0 auto 22px}
@@ -312,6 +317,21 @@ input[type=range]:not(.grad){width:100%;accent-color:var(--ink)}
 
 <div class="seg" id="seg"></div>
 
+<style>
+/* 둥근 유리 카드와 부드러운 그라데이션 */
+:root{--onh:#33333B}
+:root[data-look="mono"]{--onh:#0D0D0F}
+:root[data-look="mono"] [style*="--h"]{--h:#ECECE8!important}
+.card,.sec,.hero,.pop,.seg,.menuBtn{background:var(--card);border:1px solid var(--cardb);box-shadow:var(--shadow);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+.card,.sec,.hero{border-radius:24px}
+.sec,.hero{padding:18px}
+.menuBtn{border-radius:50%}
+.pop{border-radius:18px;background:color-mix(in srgb,var(--paper) 72%,transparent);overflow:hidden}
+.sq{border-radius:6px}.slot{border-radius:14px}.cal button{border-radius:10px}
+.zc{border-radius:18px}.mblk{border-radius:8px}.mblk i{border-radius:3px}
+.seg .thumb{box-shadow:0 4px 14px rgba(0,0,0,.08)}
+.chip{background:var(--card)}
+</style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 const KEY='life2027.v1';
@@ -339,7 +359,7 @@ const seed=()=>({mandal:null,days:{},trips:[0,0,0,0],license:0,outfits:0,style:[
  lib:[{k:'책',t:'데미안',s:4.5,r:'읽을 때마다 다른 문장이 남는다',ex:1}],
  travel:[{p:'그리스 · 이탈리아',st:1},{p:'제주',st:0,ex:1}],
  manual:[{s:'몸이 뭉치고 지칠 때',m:'마사지',ex:1}],weeks:{}});
-let state=seed(), kind='책', shelf=0, selDay=TODAY, weekOff=0, editing=false, mcur=4, medit=false;
+let state=seed(), kind='책', shelf=0, selDay=TODAY, weekOff=0, editing=false, mcur=4, medit=false, hsel=null, hoff=0;
 const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}}};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}};
 const day=(k=TODAY)=>{const d=state.days[k]||(state.days[k]={h:{},spend:[],note:''});d.h=d.h||{};d.spend=d.spend||[];return d};
@@ -389,18 +409,55 @@ function rToday(){
  orb.update(progress());
 }
 
-/* 습관 */
+/* 습관: 카드마다 잔디 지도와 오늘 체크. 카드를 누르면 그 습관의 통계 화면 */
+const HICON={water:'<path d="M12 3.5c3 3.6 5.5 6.6 5.5 9.8a5.5 5.5 0 0 1-11 0c0-3.2 2.5-6.2 5.5-9.8z"/>',
+ sleep:'<path d="M19.5 14.5a8 8 0 0 1-10-10 8 8 0 1 0 10 10z"/>',bed:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+ workout:'<path d="M4 9.5v5M7 7v10M17 7v10M20 9.5v5M7 12h10"/>',meal:'<path d="M4 11h16a8 8 0 0 1-16 0zM9.5 8c0-1.5 1-1.5 1-3M13.5 8c0-1.5 1-1.5 1-3"/>'};
+const HCOL={water:'#7FA8FF',sleep:'#A892FF',bed:'#FF8FB3',workout:'#FFA667',meal:'#5FCFA6'}, HGOAL={workout:3};
+const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const hon=(kk,k)=>!!(state.days[kk]&&hval(day(kk),k));
+const hname=k=>HABITS.find(h=>h[0]===k)[1];
+const hicon=k=>`<svg viewBox="0 0 24 24">${HICON[k]}</svg>`;
+const clock=m=>m==null?'—':(m<720?'오전 ':'오후 ')+((Math.floor(m/60)+11)%12+1)+':'+pad(m%60);
+const mins=t=>+t.slice(0,2)*60+ +t.slice(3);
+function toggleToday(k){const d=day(),v=!hval(d,k);d.h[k]=v;d.ht=d.ht||{};if(v){const n=new Date();d.ht[k]=pad(n.getHours())+':'+pad(n.getMinutes())}else delete d.ht[k]}
+function hstats(k){
+ const keys=Object.keys(state.days).filter(x=>hon(x,k)).sort();
+ let cur=0,d=new Date(NOW);d.setHours(0,0,0,0);if(!hon(TODAY,k))d=addDays(d,-1);
+ while(hon(dkey(d),k)){cur++;d=addDays(d,-1)}
+ let best=0,run=0,prev=null;
+ for(const x of keys){const dt=new Date(x+'T00:00:00');run=prev&&Math.round((dt-prev)/864e5)===1?run+1:1;best=Math.max(best,run);prev=dt}
+ let wk=0;for(let i=0;i<7;i++)if(hon(dkey(addDays(monday(0),i)),k))wk++;
+ const times=keys.map(x=>state.days[x].ht&&state.days[x].ht[k]).filter(Boolean).map(mins);
+ return {cur,best,total:keys.length,first:keys[0],wk,goal:HGOAL[k]||7,keys,avg:times.length?Math.round(times.reduce((a,b)=>a+b,0)/times.length):null};
+}
+function heat(k,weeks,end,btn){let h='';
+ for(let w=weeks-1;w>=0;w--)for(let r=0;r<7;r++){const dt=addDays(end,-7*w+r),kk=dkey(dt),fu=kk>TODAY,on=!fu&&hon(kk,k);
+  let lv=0;if(on){lv=1;let p=addDays(dt,-1);while(lv<4&&hon(dkey(p),k)){lv++;p=addDays(p,-1)}}
+  const cls='hc'+(fu?' fu':'')+(on?' l'+lv:'')+(kk===TODAY?' td':'');
+  h+=btn&&!fu?`<button class="${cls}" data-act="hcell" data-d="${kk}" aria-label="${dt.getMonth()+1}월 ${dt.getDate()}일" aria-pressed="${on}"></button>`:`<i class="${cls}"></i>`}
+ return `<div class="heat" style="grid-template-columns:repeat(${weeks},1fr)">${h}</div>`}
+const md=k=>+k.slice(5,7)+'월 '+ +k.slice(8)+'일';
 function rHabits(){
- const m0=monday(weekOff), days=Array.from({length:7},(_,i)=>{const x=new Date(m0);x.setDate(x.getDate()+i);return x});
- $('wkTitle').textContent=(m0.getMonth()+1)+'월 '+m0.getDate()+'일 주';
- $('week').innerHTML=`<div class="hrow"><span></span>${days.map(x=>`<span class="small ${dkey(x)===TODAY?'now':''}">${WD[x.getDay()]}<br>${x.getDate()}</span>`).join('')}</div>`+
-  HABITS.map(([k,n])=>`<div class="hrow"><span>${n}</span>${days.map(x=>{const kk=dkey(x),on=state.days[kk]&&hval(day(kk),k);
-   return `<button class="sq ${on?'on':''}" data-act="hb" data-k="${k}" data-d="${kk}" ${kk>TODAY?'disabled':''} aria-label="${n} ${x.getDate()}일" aria-pressed="${!!on}"></button>`}).join('')}</div>`).join('');
- const y=NOW.getFullYear(), m=NOW.getMonth(), n=new Date(y,m+1,0).getDate();
- $('msTitle').textContent=(m+1)+'월';
- $('months').innerHTML=HABITS.map(([k,name])=>{let c=0,cells='';
-  for(let i=1;i<=n;i++){const kk=MONTH+'-'+pad(i),on=state.days[kk]&&hval(day(kk),k);if(on)c++;cells+=`<i class="${on?'on':''}"></i>`}
-  return `<div class="ms"><div class="split"><span>${name}</span><span class="small">${c} / ${n}일</span></div><div class="strip" style="grid-template-columns:repeat(${n},1fr)">${cells}</div></div>`}).join('');
+ if(!hsel){
+  $('hview').innerHTML='<div class="hgrid">'+HABITS.map(([k,n])=>{const on=hon(TODAY,k),st=hstats(k);
+   return `<div class="hcard card" style="--h:${HCOL[k]}" data-act="hopen" data-k="${k}" role="button" tabindex="0" aria-label="${n} 통계"><div class="hh">${hicon(k)}<span>${n}</span></div>${heat(k,10,monday(0))}<button class="hbtn ${on?'on':''}" data-act="hcheck" data-k="${k}" aria-pressed="${on}">${on?'✓'+(st.cur>1?' × '+st.cur:''):'체크'}</button></div>`}).join('')+'</div>';
+  return}
+ const k=hsel,st=hstats(k),W=16,end=monday(-W*hoff),from=addDays(end,-7*(W-1)),to=addDays(end,6),pct=Math.min(100,Math.round(st.wk/st.goal*100));
+ const tile=(icon,label,val,sub)=>`<div class="tile card"><div class="hh"><svg viewBox="0 0 24 24">${icon}</svg><span>${label}</span></div><b>${val}</b>${sub}</div>`;
+ $('hview').innerHTML=`<div style="--h:${HCOL[k]}">
+  <div class="split" style="align-items:center"><button class="menuBtn" data-act="hback" aria-label="습관 목록으로"><svg viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></svg></button><div class="hh" style="font-size:16px">${hicon(k)}<span>${hname(k)}</span></div><span style="width:40px"></span></div>
+  <div class="hpanel card"><div class="hwrap"><div class="hwd">${['월','화','수','목','금','토','일'].map(w=>`<span>${w}</span>`).join('')}</div>${heat(k,W,end,true)}</div>
+   <div class="split" style="align-items:center"><button class="txt" data-act="hpage" data-i="1">이전</button><span class="small">${from.getFullYear()}년 ${md(dkey(from))} — ${md(dkey(to>NOW?NOW:to))}</span><button class="txt" data-act="hpage" data-i="-1" ${hoff?'':'style="visibility:hidden"'}>다음</button></div></div>
+  <div class="tiles">
+   ${tile('<path d="M12 3.5c1 3 4.5 4.5 4.5 9a4.5 4.5 0 0 1-9 0c0-1.6.7-2.8 1.6-3.8.4 1.5 1.3 2.2 2.1 2.3-.6-2.6-.2-5.2.8-7.5z"/>','연속',st.cur,`<span class="small">최장 ${st.best}일</span>`)}
+   ${tile('<rect x="4" y="5.5" width="16" height="14" rx="2"/><path d="m8.5 12.5 2.5 2.5 4.5-5"/>','총 체크',st.total,`<span class="small">${st.first?'시작 '+md(st.first):'아직 없음'}</span>`)}
+   ${tile('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>','평균 체크 시각',st.avg==null?'—':clock(st.avg).slice(3),`<span class="small">${st.avg==null?'체크하면 쌓여요':clock(st.avg).slice(0,2)}</span>`)}
+   ${tile('<path d="M8 4.5h8v4a4 4 0 0 1-8 0zM8 6H5.5a2.5 2.5 0 0 0 2.6 3M16 6h2.5a2.5 2.5 0 0 1-2.6 3M12 12.5v4M9 19.5h6"/>','이번 주 목표',pct+'%',`<div><span class="small">${st.wk} / ${st.goal}회</span><div class="bar"><i style="width:${pct}%"></i></div></div>`)}
+  </div>
+  <div class="label">기록</div>
+  ${st.keys.slice().reverse().slice(0,8).map(x=>`<div class="row"><span>${md(x)}</span><span class="small">${state.days[x].ht&&state.days[x].ht[k]?clock(mins(state.days[x].ht[k])):''}</span></div>`).join('')||'<div class="row"><span class="small">아직 기록이 없어요</span></div>'}
+ </div>`;
 }
 
 /* 목표: 만다라트. 가운데 2027, 둘레 여덟 갈래, 갈래마다 여덟 칸. 이룬 칸은 갈래의 색으로 칠해진다 */
@@ -627,9 +684,11 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('[data-act]'); if(!b) return;
  const a=b.dataset.act, i=+b.dataset.i, d=day();
  const stepTo=cur=>cur===i+1?i:i+1;
- if(a==='habit') d.h[b.dataset.k]=!hval(d,b.dataset.k);
- else if(a==='hb'){const x=day(b.dataset.d);x.h[b.dataset.k]=!hval(x,b.dataset.k)}
- else if(a==='wk') weekOff=Math.min(0,weekOff+i);
+ if(a==='habit'||a==='hcheck') toggleToday(b.dataset.k);
+ else if(a==='hopen'){hsel=b.dataset.k;hoff=0}
+ else if(a==='hback') hsel=null;
+ else if(a==='hpage') hoff=Math.max(0,hoff+i);
+ else if(a==='hcell'){const x=day(b.dataset.d);x.h[hsel]=!hval(x,hsel);if(!x.h[hsel]&&x.ht)delete x.ht[hsel]}
  else if(a==='pick'){$('amt').value=won(i);return}
  else if(a==='delspend') day(b.dataset.k).spend.splice(i,1);
  else if(a==='editBudget') editing=!editing;
@@ -683,6 +742,7 @@ $('mzoom').addEventListener('input',e=>{const t=e.target,M=state.mandal;
  if(t.dataset.ms!=null) M[+t.dataset.ms].n=t.value.replace(/\n/g,' ');
  else if(t.dataset.mi!=null){const it=M[MPOS.indexOf(mcur)].items[+t.dataset.mi];it.t=t.value.replace(/\n/g,' ').trim();if(!it.t)it.d=0}
  save()});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('[role=button][data-act]')){e.preventDefault();e.target.click()}});
 addEventListener('hashchange',route);
 function placeOrb(){}
 function setPhone(v,keep){document.documentElement.classList.toggle('phone',v);placeOrb();
