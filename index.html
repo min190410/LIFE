@@ -182,16 +182,13 @@ main{order:1;flex:1 1 0;min-height:0;overflow-y:auto;padding:24px 20px;max-width
     <textarea class="field" id="note" rows="7" maxlength="500" aria-label="일기"></textarea>
    </div>
    <div class="sec plain">
-    <div class="split" style="align-items:center;padding:0 4px"><div><div class="small">오늘 지출</div><b id="spToday" style="font:600 22px/1.3 var(--body)"></b></div><button class="addb" data-act="spAdd" aria-label="지출 더하기" aria-haspopup="dialog" style="height:46px">+</button></div>
+    <div class="split" style="align-items:center;padding:0 4px"><div><div class="small">오늘 지출</div><b id="spToday" style="font:600 22px/1.3 var(--body)"></b></div><span style="display:flex;gap:8px"><button class="addb" id="budBtn" data-act="goBudget" aria-label="예산 정하기" title="예산 정하기" style="height:46px"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H17v3M4 7.5V17a2.5 2.5 0 0 0 2.5 2.5H20V8H6.5A2.5 2.5 0 0 1 4 7.5zM16.2 13.7h.1"/></svg></button><button class="addb" data-act="spAdd" aria-label="지출 더하기" aria-haspopup="dialog" style="height:46px">+</button></span></div>
     <div class="card pad" style="margin-top:12px">
      <div class="mnav" style="margin-top:0"><button class="ib sm" data-act="lgm" data-i="-1" aria-label="이전 달"><svg viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></svg></button><b id="lgMonth"></b><button class="ib sm" data-act="lgm" data-i="1" aria-label="다음 달"><svg viewBox="0 0 24 24"><path d="m10 6 6 6-6 6"/></svg></button></div>
-     <div class="dark" id="lgTotal"></div>
-     <div class="share" id="lgShare"></div>
      <div id="lgCats"></div>
      <form id="budgetForm" class="line" style="margin-top:10px" hidden><label class="fl">구분<input class="field" id="bName" maxlength="12"></label><label class="fl">한 달 예산<input class="field" id="bAmt" inputmode="numeric" style="text-align:right"></label><button class="ib" aria-label="구분 더하기" title="구분 더하기" style="align-self:flex-end;margin-bottom:5px"><svg viewBox="0 0 24 24"><path d="M12 5.5v13M5.5 12h13"/></svg></button></form>
-     <div style="text-align:right;margin-top:12px"><button class="txt" data-act="goBudget" id="editBtn"></button></div>
     </div>
-    <div class="card pad" style="margin-top:12px"><div class="gh" style="margin-top:0">지출 내역</div><div id="spendList"></div></div>
+    <div class="card pad" id="spendCard" style="margin-top:12px"><div id="spendList"></div></div>
    </div>
    <div class="sec" id="calSec">
     <div class="label">캘린더</div>
@@ -445,8 +442,13 @@ select.field:invalid,select.field option[value=""]{color:var(--mute)}
 .cal button.dn::after{opacity:.3}
 #evForm .ib{width:30px;height:30px}#evForm .ib svg{width:19px;height:19px}
 .modal.bottom{place-items:end center;padding:0}
-.sheet{width:100%;max-width:430px;padding:10px 20px 28px;border-radius:28px 28px 0 0;background:color-mix(in srgb,var(--paper) 94%,transparent);animation:up .28s cubic-bezier(.2,.8,.2,1)}
+.sheet{width:100%;max-width:430px;padding:10px 20px 28px;border-radius:28px 28px 0 0;background:var(--bg);background-color:var(--paper);animation:up .28s cubic-bezier(.2,.8,.2,1)}
 @keyframes up{from{transform:translateY(100%)}to{transform:none}}
+*{scrollbar-width:none}
+*::-webkit-scrollbar{display:none}
+#budBtn[aria-pressed=true]{border-color:var(--ink)}
+.fl .field{color:var(--ink)}
+.lc:last-child,#lgCats .row:last-child{border-bottom:0}
 .grab{width:36px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 10px}
 .fl{display:flex;flex-direction:column;gap:5px;flex:1;min-width:0;font-size:11px;color:var(--mute)}
 .field{min-height:40px;padding:9px 11px}
@@ -548,9 +550,8 @@ function rToday(){
  const sc=$('spCat'),cur=sc.value;
  sc.innerHTML='<option value=""></option>'+state.budgets.map(b=>`<option>${esc(b.n)}</option>`).join('')+'<option value="__new">＋ 구분 만들기</option>';
  sc.value=state.budgets.some(b=>b.n===cur)?cur:'';
- const rec=[];for(const k in state.days)(state.days[k].spend||[]).forEach((x,i)=>rec.push({k,i,x}));
- rec.sort((p,q)=>p.k<q.k?1:p.k>q.k?-1:q.i-p.i);
- $('spendList').innerHTML=rec.slice(0,12).map(({k,i,x})=>`<div class="row"><span><span class="small" style="margin-right:10px">${+k.slice(5,7)}/${+k.slice(8)}</span>${esc(x.p||x.m||x.c)} <span class="small">${x.p||x.m?esc(x.c):''}${x.p&&x.m?' · '+esc(x.m):''}</span></span><span style="white-space:nowrap">${won(x.a)}원<button class="x" data-act="delspend" data-k="${k}" data-i="${i}" aria-label="지우기" title="지우기">${XI}</button></span></div>`).join('')||'<div class="row" style="border-bottom:0"><span class="small">아직 없어요</span></div>';
+ $('spendList').innerHTML=d.spend.map((x,i)=>({x,i})).reverse().map(({x,i})=>`<div class="row"><span>${esc(x.p||x.m||x.c)} <span class="small">${x.p||x.m?esc(x.c):''}${x.p&&x.m?' · '+esc(x.m):''}</span></span><span style="white-space:nowrap">${won(x.a)}원<button class="x" data-act="delspend" data-k="${TODAY}" data-i="${i}" aria-label="지우기" title="지우기">${XI}</button></span></div>`).join('');
+ $('spendCard').hidden=editing||!d.spend.length;
  $('spDate').max=TODAY;if(!$('spDate').value)$('spDate').value=TODAY;
  orb.update(progress());
 }
@@ -720,19 +721,16 @@ function rLedger(){
  const base=new Date(NOW.getFullYear(),NOW.getMonth()+lgOff,1), y=base.getFullYear(), m=base.getMonth(), ym=y+'-'+pad(m+1), n=new Date(y,m+1,0).getDate();
  $('lgMonth').textContent=MON[m]+' '+y;
  const by=monthSpend(ym), spent=Object.values(by).reduce((a,b)=>a+b,0), budget=state.budgets.reduce((a,b)=>a+(b.a||0),0), days=lgOff===0?NOW.getDate():n;
- const dr=(name,val,of,pct)=>`<div class="dr"><div class="split"><span>${name}</span><span><b>${won(val)}</b>${of!=null?` <span>/ ${won(of)}</span>`:''}</span></div>${pct!=null?`<div class="bar"><i style="width:${Math.max(0,Math.min(100,pct))}%"></i></div>`:''}</div>`;
- $('lgTotal').innerHTML=dr('지출',spent,budget||null,budget?spent/budget*100:(spent?100:0))+(budget?dr('남은 돈',budget-spent,budget,(budget-spent)/budget*100):'')+dr('하루 평균',spent/days,null,null);
  const names=[...new Set([...state.budgets.map(x=>x.n),...Object.keys(by)])].sort((p,q)=>(by[q]||0)-(by[p]||0));
- $('lgShare').innerHTML=names.filter(c=>by[c]).map(c=>`<i style="flex:${by[c]};background:${catColor(names.indexOf(c))}" title="${esc(c)}"></i>`).join('')||'<i style="flex:1;background:var(--fill)"></i>';
  $('lgCats').innerHTML=names.map((c,i)=>{const v=by[c]||0,bu=(state.budgets.find(x=>x.n===c)||{}).a||0,open=lgOpen===c;
   let t='';
   if(open){const rows=[];for(const k in state.days)if(k.startsWith(ym))for(const x of day(k).spend)if(x.c===c)rows.push([k,x]);
    rows.sort((p,q)=>p[0]<q[0]?1:-1);
    t=rows.length?`<table class="lt"><thead><tr><th>날짜</th><th>지급처</th><th>내용</th><th>금액</th></tr></thead><tbody>${rows.map(([k,x])=>`<tr><td>${+k.slice(5,7)}/${+k.slice(8)}</td><td>${esc(x.p||(x.m&&!x.p?x.m:''))}</td><td>${esc(x.p?x.m||'':'')}</td><td>${won(x.a)}</td></tr>`).join('')}</tbody></table>`:'<div class="small" style="padding:10px 0 0 14px">쓴 돈이 없어요</div>'}
   if(editing) return '';
-  return `<div class="lc"><button class="lcb" data-act="lgcat" data-k="${esc(c)}" aria-expanded="${open}"><i style="background:${catColor(i)}"></i><span class="lcn">${esc(c)}</span><span class="lcv">${bu&&v>bu?'<span class="tg late" style="margin-right:6px">초과</span>':''}<b>${won(v)}</b>${bu?' / '+won(bu):''}</span></button>${bu?`<div class="bar"><i style="width:${Math.min(100,v/bu*100)}%"></i></div>`:''}${t}</div>`}).join('')||(editing?'':'<div class="row" style="border-bottom:0"><span class="small">구분과 지출이 아직 없어요</span></div>');
+  return `<div class="lc"><button class="lcb" data-act="lgcat" data-k="${esc(c)}" aria-expanded="${open}"><i style="background:${catColor(i)}"></i><span class="lcn">${esc(c)}</span><span class="lcv">${bu&&v>bu?'<span class="tg late" style="margin-right:6px">초과</span>':''}<b>${won(v)}</b>${bu?' / '+won(bu):''}</span></button>${bu?`<div class="bar"><i style="width:${Math.min(100,v/bu*100)}%"></i></div>`:''}${t}</div>`}).join('');
  if(editing) $('lgCats').innerHTML=state.budgets.map((b,i)=>`<div class="row"><span>${esc(b.n)}</span><span style="white-space:nowrap;display:flex;align-items:center"><input class="field" inputmode="numeric" data-b="${i}" value="${b.a?won(b.a):''}" aria-label="${esc(b.n)} 한 달 예산" style="width:120px;text-align:right"><button class="x" data-act="delbudget" data-i="${i}" title="지우기">${XI}</button></span></div>`).join('');
- $('budgetForm').hidden=!editing;$('editBtn').textContent=editing?'마침':'구분과 예산 정하기';
+ $('budgetForm').hidden=!editing;$('budBtn').setAttribute('aria-pressed',editing);
 }
 
 /* 세 겹 고리: 바깥부터 건강, 아름다움, 주도성. 12시에서 시계 방향으로 찬다. 휴대폰에서는 다이얼의 테두리가 된다 */
