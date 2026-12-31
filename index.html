@@ -978,7 +978,7 @@ function rTaste(){
   h=`<div class="cg two">${state.fits.slice().sort((a,b)=>(b.id===fit)-(a.id===fit)).map(o=>`<button class="ci of ${o.id===fit?'pick':''}" data-act="ofOpen" data-k="${o.id}" aria-label="${esc(o.n||'조합')}">${collage(o)}</button>`).join('')}</div>`;
  }else if(clTab===2){
   h=`<div class="line flt"><select class="field" data-f="lse" aria-label="계절" style="flex:0 0 calc(50% - 4px)">${['계절',...SEASONS].map((n,i)=>`<option value="${i-1}" ${i-1===lkSeason?'selected':''}>${n}</option>`).join('')}</select></div>`+
-   `<div class="cg two">${state.looks.filter(o=>lkSeason<0||!o.se||!o.se.length||o.se.includes(lkSeason)).map(o=>IMG[o.id]?`<button class="ci" data-act="lookOpen" data-k="${o.id}" aria-label="스타일 사진 크게 보기"><img src="${IMG[o.id]}" alt=""><span>${esc(o.m||'')}</span></button>`:'').join('')}</div>`;
+   `<div class="cg two">${state.looks.filter(o=>lkSeason<0||!o.se||!o.se.length||o.se.includes(lkSeason)).map(o=>IMG[o.id]?`<div class="sw cardsw ${swOpen===o.id?'open':''}" data-sw="${o.id}"><span class="swa v"><button class="rb" data-act="lookOpen" data-k="${o.id}" aria-label="고치기" title="고치기"><svg viewBox="0 0 24 24"><path d="M4.5 19.5h4L19.5 8.5l-4-4-11 11v4zM13.5 6.5l4 4"/></svg></button><button class="rb" data-act="lookRm" data-k="${o.id}" aria-label="지우기" title="지우기"><svg viewBox="0 0 24 24"><path d="M5 7.5h14M10 4.5h4M7 7.5l.8 11a1.5 1.5 0 0 0 1.5 1.4h5.4a1.5 1.5 0 0 0 1.5-1.4l.8-11M10.5 11v5.5M13.5 11v5.5"/></svg></button></span><button class="swc ci" data-act="lookOpen" data-k="${o.id}" aria-label="스타일 사진 크게 보기" style="width:100%"><img src="${IMG[o.id]}" alt="" draggable="false"><span>${esc(o.m||'')}</span></button></div>`:'').join('')}</div>`;
  }else{
   h=`<div class="cg two ws">${state.wish.map(x=>`<div class="sw cardsw ${swOpen===x.id?'open':''}" data-sw="${x.id}"><span class="swa v"><button class="rb" data-act="wsEdit" data-k="${x.id}" aria-label="고치기" title="고치기"><svg viewBox="0 0 24 24"><path d="M4.5 19.5h4L19.5 8.5l-4-4-11 11v4zM13.5 6.5l4 4"/></svg></button><button class="rb" data-act="wsDel" data-k="${x.id}" aria-label="지우기" title="지우기"><svg viewBox="0 0 24 24"><path d="M5 7.5h14M10 4.5h4M7 7.5l.8 11a1.5 1.5 0 0 0 1.5 1.4h5.4a1.5 1.5 0 0 0 1.5-1.4l.8-11M10.5 11v5.5M13.5 11v5.5"/></svg></button></span><div class="swc"><div class="wimg">${x.img&&IMG[x.img]?`<button data-act="imgOpen" data-k="${x.img}" aria-label="사진 크게 보기"><img src="${IMG[x.img]}" alt="" draggable="false"></button>`:''}<button class="ck ${x.d?'on':''}" data-act="wsDone" data-k="${x.id}" aria-pressed="${!!x.d}" aria-label="샀어요"></button></div><div class="wn ${x.d?'dn':''}">${esc(x.n)}</div><div class="small">${x.a?won(x.a)+'원':''}</div></div></div>`).join('')}</div>`.replace(/(\d)\.500/g,'$1.5');
  }
@@ -1288,7 +1288,8 @@ document.addEventListener('click',e=>{
   else if(a==='ofCat') ofCat=k;
   else if(a==='ofWear'){const d=day();d.fit=d.fit===ofCur?'':ofCur;if(d.fit)ofCur=null}
   else if(a==='ofDel'){const o=state.fits.find(x=>x.id===ofCur);if(o&&o.img)imgDel(o.img);state.fits=state.fits.filter(x=>x.id!==ofCur);ofCur=null}
-  else if(a==='lookOpen') viewCur={id:k,look:true};
+  else if(a==='lookOpen'){viewCur={id:k,look:true};swOpen=null}
+  else if(a==='lookRm'){state.looks=state.looks.filter(o=>o.id!==k);imgDel(k);swOpen=null}
   else if(a==='lkPick') lkPick=lkPick.includes(i)?lkPick.filter(x=>x!==i):[...lkPick,i].sort();
   else if(a==='imgOpen') viewCur={id:k};
   else if(a==='lookSe'){const o=viewCur&&state.looks.find(x=>x.id===viewCur.id);if(o){const se=o.se||[];o.se=se.includes(i)?se.filter(x=>x!==i):[...se,i].sort()}}
