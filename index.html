@@ -534,7 +534,7 @@ input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and
 .wo{width:34px;height:34px;display:grid;place-items:center}
 .wo svg{width:28px;height:28px;fill:none;stroke:var(--h);stroke-width:1.3;stroke-linejoin:round;transition:fill .2s}
 .wo.on svg{fill:var(--h)}
-.wkr{align-items:center}.wkb{display:flex;align-items:center;gap:12px;flex:1;min-width:0;text-align:left;padding:2px 0}.wkb span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.wkr{align-items:center}#wkList .wrow:last-child .row{border-bottom:0}.wkb{display:flex;align-items:center;gap:12px;flex:1;min-width:0;text-align:left;padding:2px 0}.wkb span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .wkr a svg{fill:none}a.tg{text-decoration:none;color:inherit}
 .wos{flex-wrap:wrap;justify-content:flex-end;max-width:150px;gap:6px}.wkr span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .wkr svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
@@ -625,8 +625,12 @@ main{padding-top:14px}
 </div></div>
 <div class="modal bottom" id="wkSheet" hidden><div class="sheet card" role="dialog" aria-modal="true" aria-label="홈트 영상 고르기">
  <div class="grab"></div>
- <form id="wkForm"><div class="line" style="align-items:flex-end;margin-top:0"><label class="fl" style="flex:0 0 34%">이름<input class="field" id="wkTitle" maxlength="30"></label><label class="fl">유튜브 링크<input class="field" id="wkUrl" inputmode="url" maxlength="300"></label><button class="ib" aria-label="저장" title="저장" style="margin-bottom:5px"><svg viewBox="0 0 24 24"><path d="m5.5 12.5 4.5 4.5 8.5-10"/></svg></button></div></form>
- <div id="wkList" style="max-height:40vh;overflow-y:auto;margin-top:8px"></div>
+ <div style="margin-bottom:8px"><button class="rb" data-act="wkAdd" id="wkAddB" aria-label="링크 더하기" title="링크 더하기"><svg viewBox="0 0 24 24"><path d="M12 5.5v13M5.5 12h13"/></svg></button></div>
+ <form id="wkForm" hidden>
+  <div class="line" style="margin-top:0"><label class="fl" style="flex:0 0 32%">구분<input class="field" id="wkCat" maxlength="10" list="wkCats"><datalist id="wkCats"></datalist></label><label class="fl">이름<input class="field" id="wkTitle" maxlength="30"></label></div>
+  <div class="line" style="align-items:flex-end"><label class="fl">유튜브 링크<input class="field" id="wkUrl" inputmode="url" maxlength="300"></label><button class="ib" aria-label="저장" title="저장" style="margin-bottom:5px"><svg viewBox="0 0 24 24"><path d="m5.5 12.5 4.5 4.5 8.5-10"/></svg></button></div>
+ </form>
+ <div class="ofp" style="height:40vh"><div class="ofc" id="wkCatList"></div><div id="wkList" style="flex:1;min-width:0;overflow-y:auto"></div></div>
 </div></div>
 <div class="modal bottom" id="tdModal" hidden><div class="sheet card" role="dialog" aria-modal="true" aria-label="할 일 더하기">
  <div class="grab"></div>
@@ -722,7 +726,7 @@ function rToday(){
 }
 
 /* 오늘의 할 일 · 일정 · 습관: 한 줄 목록과 동그라미 체크. 일정은 돌아보기 달력과 같은 기록을 쓴다 */
-let hwOpen=false, hwSw=null, hwEdit=null, moodDrag=false, moodShown=false, tdOpen=false, tdKind='todo', tdFilter=null, jnOpen=false, evOpen=false, jKey=TODAY;
+let hwOpen=false, hwSw=null, hwEdit=null, hwCat='', hwForm=false, moodDrag=false, moodShown=false, tdOpen=false, tdKind='todo', tdFilter=null, jnOpen=false, evOpen=false, jKey=TODAY;
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const rel=k=>k===TODAY?'오늘':k===dkey(addDays(NOW,1))?'내일':md(k);
 const evSort=(a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||''));
@@ -749,7 +753,11 @@ function rTodo(){
  if(!state.wk) state.wk=[];
  if($('wkSheet').hidden===hwOpen) $('wkSheet').hidden=!hwOpen;
  const picked=plan(day()).map(o=>o.id);
- $('wkList').innerHTML=state.wk.map(v=>`<div class="sw wrow ${hwSw===v.id?'open':''}" data-sw="${v.id}"><span class="swa"><button class="rb" data-act="wkEdit" data-k="${v.id}" aria-label="고치기" title="고치기"><svg viewBox="0 0 24 24"><path d="M4.5 19.5h4L19.5 8.5l-4-4-11 11v4zM13.5 6.5l4 4"/></svg></button><button class="rb" data-act="wkDel" data-k="${v.id}" aria-label="지우기" title="지우기"><svg viewBox="0 0 24 24"><path d="M5 7.5h14M10 4.5h4M7 7.5l.8 11a1.5 1.5 0 0 0 1.5 1.4h5.4a1.5 1.5 0 0 0 1.5-1.4l.8-11M10.5 11v5.5M13.5 11v5.5"/></svg></button></span><div class="swc row wkr"><button class="wkb" data-act="wkGo" data-k="${v.id}" aria-pressed="${picked.includes(v.id)}"><span class="ck ${picked.includes(v.id)?'on':''}" style="margin:0"></span><span>${esc(v.t||v.u)}</span></button><a class="ib sm" href="${esc(v.u)}" target="_blank" rel="noopener" draggable="false" aria-label="영상 열기" title="영상 열기"><svg viewBox="0 0 24 24"><path d="M9 7.5v9l7.5-4.5z"/></svg></a></div></div>`).join('');
+ const wcats=[...new Set(state.wk.map(v=>v.c||'기타'))];if(!wcats.includes(hwCat))hwCat=wcats[0]||'';
+ $('wkCatList').innerHTML=wcats.map(c=>{const n=state.wk.filter(v=>(v.c||'기타')===c&&picked.includes(v.id)).length;return `<button type="button" class="${c===hwCat?'on':''}" data-act="wkCat" data-k="${esc(c)}" aria-pressed="${c===hwCat}">${esc(c)}${n?`<i>${n}</i>`:''}</button>`}).join('');
+ $('wkCats').innerHTML=wcats.map(c=>`<option value="${esc(c)}">`).join('');
+ $('wkForm').hidden=!hwForm;$('wkAddB').setAttribute('aria-pressed',hwForm);
+ $('wkList').innerHTML=state.wk.filter(v=>(v.c||'기타')===hwCat).map(v=>`<div class="sw wrow ${hwSw===v.id?'open':''}" data-sw="${v.id}"><span class="swa"><button class="rb" data-act="wkEdit" data-k="${v.id}" aria-label="고치기" title="고치기"><svg viewBox="0 0 24 24"><path d="M4.5 19.5h4L19.5 8.5l-4-4-11 11v4zM13.5 6.5l4 4"/></svg></button><button class="rb" data-act="wkDel" data-k="${v.id}" aria-label="지우기" title="지우기"><svg viewBox="0 0 24 24"><path d="M5 7.5h14M10 4.5h4M7 7.5l.8 11a1.5 1.5 0 0 0 1.5 1.4h5.4a1.5 1.5 0 0 0 1.5-1.4l.8-11M10.5 11v5.5M13.5 11v5.5"/></svg></button></span><div class="swc row wkr"><button class="wkb" data-act="wkGo" data-k="${v.id}" aria-pressed="${picked.includes(v.id)}"><span class="ck ${picked.includes(v.id)?'on':''}" style="margin:0"></span><span>${esc(v.t||v.u)}</span></button><a class="ib sm" href="${esc(v.u)}" target="_blank" rel="noopener" draggable="false" aria-label="영상 열기" title="영상 열기"><svg viewBox="0 0 24 24"><path d="M9 7.5v9l7.5-4.5z"/></svg></a></div></div>`).join('');
  const slot=$('cupSlot');if(slot){cups3d.mount(slot);cups3d.set(dn)}
 }
 
@@ -1270,8 +1278,10 @@ document.addEventListener('click',e=>{
  if(a==='day') jOpen=false;
  if(a==='habit'||a==='hcheck') toggleToday(b.dataset.k);
  else if(a==='cup') drink(i);
- else if(a==='woPick'){hwOpen=true;hwEdit=null;$('wkTitle').value='';$('wkUrl').value=''}
- else if(a==='wkEdit'){const v=state.wk.find(o=>o.id===b.dataset.k);if(v){hwEdit=v.id;hwSw=null;$('wkTitle').value=v.t||'';$('wkUrl').value=v.u;$('wkTitle').focus()}}
+ else if(a==='woPick'){hwOpen=true;hwEdit=null;hwForm=false}
+ else if(a==='wkAdd'){hwForm=!hwForm||!!hwEdit;hwEdit=null;$('wkCat').value=hwCat;$('wkTitle').value='';$('wkUrl').value=''}
+ else if(a==='wkCat') hwCat=b.dataset.k;
+ else if(a==='wkEdit'){const v=state.wk.find(o=>o.id===b.dataset.k);if(v){hwEdit=v.id;hwForm=true;hwSw=null;$('wkCat').value=v.c||'기타';$('wkTitle').value=v.t||'';$('wkUrl').value=v.u}}
  else if(a==='woDone'){const d=day(),o=plan(d)[i];if(o){if(d.h.workout===true){d.h.workout=false;plan(d).forEach(x=>x.d=1)}o.d=o.d?0:1;stamp(d,'workout',hval(d,'workout'))}}
  else if(a==='wkGo'){const d=day(),pl=plan(d),n=pl.findIndex(o=>o.id===b.dataset.k);if(n>=0)pl.splice(n,1);else pl.push({id:b.dataset.k,d:0});stamp(d,'workout',hval(d,'workout'))}
  else if(a==='wkDel'){state.wk=state.wk.filter(o=>o.id!==b.dataset.k);const d=day();d.wo=plan(d).filter(o=>o.id!==b.dataset.k);hwSw=null}
@@ -1332,8 +1342,8 @@ function swipeable(body,set){let g=null,moved=false;
 swipeable($('tdList'),id=>tdSw=id);swipeable($('wkList'),id=>hwSw=id);
 $('wkForm').addEventListener('submit',e=>{e.preventDefault();let u=$('wkUrl').value.trim();if(!u)return;if(!/^https?:\/\//i.test(u))u='https://'+u;
  try{new URL(u)}catch(err){return}
- const old=hwEdit&&state.wk.find(o=>o.id===hwEdit);if(old){old.t=$('wkTitle').value.trim();old.u=u}else state.wk.push({id:uid(),t:$('wkTitle').value.trim(),u});
- hwEdit=null;$('wkTitle').value='';$('wkUrl').value='';refresh()});
+ const c=$('wkCat').value.trim()||'기타', old=hwEdit&&state.wk.find(o=>o.id===hwEdit);if(old){old.t=$('wkTitle').value.trim();old.u=u;old.c=c}else state.wk.push({id:uid(),t:$('wkTitle').value.trim(),u,c});
+ hwEdit=null;hwForm=false;hwCat=c;$('wkTitle').value='';$('wkUrl').value='';refresh()});
 $('wkSheet').addEventListener('click',e=>{if(e.target===$('wkSheet')){hwOpen=false;refresh()}});swipeable($('dayView'),id=>jSw=id);swipeable($('spendList'),id=>spSw=id);swipeable($('lgCats'),id=>bgSw=id);swipeable($('tripList'),id=>trSw=id);swipeable($('clBody'),id=>swOpen=id);swipeable($('weekView'),id=>wkOpen=id);
 $('ofForm').addEventListener('submit',async e=>{e.preventDefault();if(!ofPick.length)return;
  await arrange();ofOpen=false;ofStep=1;ofSel=null;refresh()});
