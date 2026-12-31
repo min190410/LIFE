@@ -569,6 +569,10 @@ main{padding-top:14px}
  </form>
 </div></div>
 <div class="modal" id="lbView" hidden><div class="vw"><div class="card" style="padding:16px;position:relative;background:var(--paper)"><button class="rb" data-act="lbDel" aria-label="지우기" style="position:absolute;top:12px;right:12px;z-index:1"><svg viewBox="0 0 24 24"><path d="m7 7 10 10M17 7 7 17"/></svg></button><div id="lbBody"></div></div></div></div>
+<div class="modal bottom" id="lkSheet" hidden><div class="sheet card" role="dialog" aria-modal="true" aria-label="스타일 사진 올리기">
+ <div class="grab"></div>
+ <div class="line" style="align-items:center;margin-top:0"><div class="chips" id="lkSe" style="padding:0;flex:1"></div><label class="ib" for="lookFile" aria-label="사진 고르기" title="사진 고르기"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="8.5" cy="10" r="1.6"/><path d="m4 17 5-4.5 3.5 3 3-2.5 4.5 4"/></svg></label></div>
+</div></div>
 <div class="modal bottom" id="tdModal" hidden><div class="sheet card" role="dialog" aria-modal="true" aria-label="할 일 더하기">
  <div class="grab"></div>
  <form id="tdForm">
@@ -778,7 +782,7 @@ function rGoals(){
 /* 옷장: 옷(계절·구분별), 닮고 싶은 스타일 사진, 구매 희망 */
 const CLTABS=['옷장','조합','스타일','위시'], SEASONS=['봄','여름','가을','겨울'], CATS=['상의','바지','치마','원피스','아우터','악세서리','신발','잡화'];
 const NOWSE=[3,3,0,0,0,1,1,1,2,2,2,3][NOW.getMonth()];
-let clTab=1, clSeason=-1, clCat='', clNewCat='상의', clOpen=false, wsOpen=false, ofOpen=false, clPick=[], ofPick=[], clShot='', wsShot='', viewCur=null, ofCur=null, lkSeason=-1, swOpen=null, ofSe=-1, ofCat='상의';
+let clTab=1, clSeason=-1, clCat='', clNewCat='상의', clOpen=false, wsOpen=false, ofOpen=false, clPick=[], ofPick=[], clShot='', wsShot='', viewCur=null, ofCur=null, lkSeason=-1, lkOpen=false, lkPick=[], swOpen=null, ofSe=-1, ofCat='상의';
 /* 조합 그림: 고른 옷 사진을 흰 판 위에 왼쪽(옷), 오른쪽(소품·신발)으로 늘어놓는다 */
 const WT={'상의':1.3,'아우터':1.3,'원피스':1.7,'바지':1.2,'치마':1,'신발':1.4}, LEFT=['아우터','상의','원피스','바지','치마'], RIGHT=['악세서리','잡화','신발'];
 /* 고른 옷 사진들을 흰 바탕 한 장의 사진으로 굽는다 */
@@ -910,8 +914,9 @@ function rTaste(){
  $('ofCats').innerHTML=CATS.map(c=>{const n=ofPick.filter(id=>{const x=state.closet.find(o=>o.id===id);return x&&x.cat===c}).length;return `<button type="button" class="${c===ofCat?'on':''}" data-act="ofCat" data-k="${c}" aria-pressed="${c===ofCat}">${c}${n?`<i>${n}</i>`:''}</button>`}).join('');
  $('ofGrid').innerHTML=pool.filter(x=>x.cat===ofCat).map(x=>`<button type="button" class="ci cl ${ofPick.includes(x.id)?'sel':''}" data-act="ofToggle" data-k="${x.id}" aria-pressed="${ofPick.includes(x.id)}">${tile(x)}</button>`).join('');
  if(ofStep===1) boardDraw();
+ $('lkSe').innerHTML=SEASONS.map((n,i)=>`<button type="button" class="chip ${lkPick.includes(i)?'on':''}" data-act="lkPick" data-i="${i}" aria-pressed="${lkPick.includes(i)}">${n}</button>`).join('');
  const oc=ofCur&&state.fits.find(o=>o.id===ofCur);
- for(const [id,on] of [['clSheet',clOpen],['wsSheet',wsOpen],['ofSheet',ofOpen],['ofEdit',ofStep===1],['lookView',!!viewCur],['ofView',!!oc]]) if($(id).hidden===on) $(id).hidden=!on;
+ for(const [id,on] of [['clSheet',clOpen],['wsSheet',wsOpen],['lkSheet',lkOpen],['ofSheet',ofOpen],['ofEdit',ofStep===1],['lookView',!!viewCur],['ofView',!!oc]]) if($(id).hidden===on) $(id).hidden=!on;
  if(viewCur){$('lookImg').src=IMG[viewCur.id]||'';const lk=viewCur.look&&state.looks.find(o=>o.id===viewCur.id);$('lookMemo').hidden=$('lookDelB').hidden=$('lookSe').hidden=!lk;if(lk)$('lookSe').innerHTML=SEASONS.map((n,i)=>{const on=(lk.se||[]).includes(i);return `<button type="button" class="chip ${on?'on':''}" data-act="lookSe" data-i="${i}" aria-pressed="${on}">${n}</button>`}).join('');if(lk&&document.activeElement!==$('lookMemo'))$('lookMemo').value=lk.m||''}
  if(oc){$('ofBig').innerHTML=collage(oc);$('ofName').textContent=oc.n||'';const on=day().fit===oc.id;$('ofWearB').setAttribute('aria-pressed',on);$('ofWearB').setAttribute('aria-label',on?'오늘 입기 취소':'오늘 입기')}
  state.lib.forEach(b=>{if(!b.id)b.id=uid()});
@@ -1161,7 +1166,7 @@ document.addEventListener('click',e=>{
   else if(a==='lbDel'){const n=state.lib.findIndex(b=>b.id===lbCur);if(n>=0){if(state.lib[n].img)imgDel(state.lib[n].img);state.lib.splice(n,1)}lbCur=null}
   else if(a==='clAdd'){if(clTab===0){clOpen=true;clPick=[clSeason<0?NOWSE:clSeason];clNewCat=clCat||'상의';clShot='';$('clName').value=''}
    else if(clTab===1){ofOpen=true;ofPick=[];ofLay=[];ofSel=null;ofStep=0;ofSe=-1;ofCat='상의'}
-   else if(clTab===2){$('lookFile').click();return}
+   else if(clTab===2){lkOpen=true;lkPick=lkSeason<0?[]:[lkSeason]}
    else{wsOpen=true;wsShot=''}}
   else if(a==='clPick') clPick=clPick.includes(i)?clPick.filter(x=>x!==i):[...clPick,i];
   else if(a==='clDel'){const n=state.closet.findIndex(x=>x.id===k);if(n>=0){if(state.closet[n].img)imgDel(state.closet[n].img);state.closet.splice(n,1)}}
@@ -1176,6 +1181,7 @@ document.addEventListener('click',e=>{
   else if(a==='ofWear'){const d=day();d.fit=d.fit===ofCur?'':ofCur;if(d.fit)ofCur=null}
   else if(a==='ofDel'){const o=state.fits.find(x=>x.id===ofCur);if(o&&o.img)imgDel(o.img);state.fits=state.fits.filter(x=>x.id!==ofCur);ofCur=null}
   else if(a==='lookOpen') viewCur={id:k,look:true};
+  else if(a==='lkPick') lkPick=lkPick.includes(i)?lkPick.filter(x=>x!==i):[...lkPick,i].sort();
   else if(a==='imgOpen') viewCur={id:k};
   else if(a==='lookSe'){const o=viewCur&&state.looks.find(x=>x.id===viewCur.id);if(o){const se=o.se||[];o.se=se.includes(i)?se.filter(x=>x!==i):[...se,i].sort()}}
   else if(a==='lookDel'){state.looks=state.looks.filter(o=>o.id!==viewCur.id);imgDel(viewCur.id);viewCur=null}
@@ -1266,13 +1272,13 @@ $('ofForm').addEventListener('submit',async e=>{e.preventDefault();if(!ofPick.le
 $('wsPhoto').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{wsShot=await shrink(f,640,true)}catch(err){wsShot=''}refresh()});
 $('lookMemo').addEventListener('input',e=>{const o=viewCur&&state.looks.find(x=>x.id===viewCur.id);if(o){o.m=e.target.value;save()}});
 $('lookFile').addEventListener('change',async e=>{const fs=[...e.target.files];e.target.value='';
- for(const f of fs){try{const id=uid();imgPut(id,await shrink(f,1100));state.looks.unshift({id,m:'',se:lkSeason<0?[]:[lkSeason]})}catch(err){}}refresh()});
+ for(const f of fs){try{const id=uid();imgPut(id,await shrink(f,1100));state.looks.unshift({id,m:'',se:lkPick.slice()})}catch(err){}}lkOpen=false;refresh()});
 $('wsForm').addEventListener('submit',e=>{e.preventDefault();
  const n=$('wsName').value.trim(); if(!n) return;
  const w={id:uid(),n,a:digits($('wsPrice').value),d:0};if(wsShot){w.img=uid();imgPut(w.img,wsShot);wsShot=''}
  state.wish.push(w);$('wsName').value='';$('wsPrice').value='';wsOpen=false;refresh()});
 $('wsPrice').addEventListener('input',money);
-for(const [id,f] of [['clSheet',()=>clOpen=false],['wsSheet',()=>wsOpen=false],['ofSheet',()=>ofOpen=false],['lookView',()=>viewCur=null],['ofView',()=>ofCur=null]]) $(id).addEventListener('click',e=>{if(e.target===$(id)){f();refresh()}});
+for(const [id,f] of [['clSheet',()=>clOpen=false],['wsSheet',()=>wsOpen=false],['lkSheet',()=>lkOpen=false],['ofSheet',()=>ofOpen=false],['lookView',()=>viewCur=null],['ofView',()=>ofCur=null]]) $(id).addEventListener('click',e=>{if(e.target===$(id)){f();refresh()}});
 $('tdModal').addEventListener('click',e=>{if(e.target===$('tdModal')){tdOpen=false;refresh()}});
 $('evForm').addEventListener('submit',e=>{e.preventDefault();
  const t=$('evText').value.trim(); if(!t) return;
