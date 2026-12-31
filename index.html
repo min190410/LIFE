@@ -534,7 +534,7 @@ input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and
 .wo{width:34px;height:34px;display:grid;place-items:center}
 .wo svg{width:28px;height:28px;fill:none;stroke:var(--h);stroke-width:1.3;stroke-linejoin:round;transition:fill .2s}
 .wo.on svg{fill:var(--h)}
-.wkr{color:inherit;text-decoration:none;align-items:center}.wkr span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.wkr{color:inherit;text-decoration:none;align-items:center;-webkit-user-drag:none;-webkit-touch-callout:none}.wkr span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .wkr svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 /* 휴대폰 화면: 화면은 고정, 긴 목록만 안에서 밀린다 */
 html.m main{overflow:hidden}
@@ -719,7 +719,7 @@ function rToday(){
 }
 
 /* 오늘의 할 일 · 일정 · 습관: 한 줄 목록과 동그라미 체크. 일정은 돌아보기 달력과 같은 기록을 쓴다 */
-let hwOpen=false, hwSw=null, moodDrag=false, moodShown=false, tdOpen=false, tdKind='todo', tdFilter=null, jnOpen=false, evOpen=false, jKey=TODAY;
+let hwOpen=false, hwSw=null, hwEdit=null, moodDrag=false, moodShown=false, tdOpen=false, tdKind='todo', tdFilter=null, jnOpen=false, evOpen=false, jKey=TODAY;
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const rel=k=>k===TODAY?'오늘':k===dkey(addDays(NOW,1))?'내일':md(k);
 const evSort=(a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||''));
@@ -741,12 +741,12 @@ function rTodo(){
   const ws=sets(day()), tags=(k==='water'?`<span class="tg">${dn} / ${CUPS}컵</span>`:`<span class="tg">${ws} / ${SETS}</span>`)+(c>1?`<span class="tg">연속 ${c}일</span>`:'');
   const cupRow=k==='water'?'<div class="cups" id="cupSlot">'+Array.from({length:CUPS},(_,i)=>{const full=i<CUPS-dn;return `<button class="cup ${full?'':'empty'}" data-act="cup" data-i="${full?1:-1}" aria-label="${full?'한 컵 마심':'한 컵 되돌리기'}"><svg viewBox="0 0 24 28"><path class="w" d="M5.3 10h13.4l-1.3 14H6.6z"/><path d="M4 3.5h16l-2 21.5H6z"/></svg></button>`}).join('')+'</div>':'';
   const woRow=k==='workout'?'<div class="wos">'+Array.from({length:SETS},(_,i)=>{const id=(day().wo||[])[i],v=id&&state.wk.find(o=>o.id===id),full=i<ws;return `<button class="wo ${full?'on':''}" data-act="${full?'woUndo':'woPick'}" data-i="${i}" aria-label="${full?esc((v&&v.t)||'홈트')+' 취소':'홈트 영상 고르기'}" title="${v?esc(v.t):''}"><svg viewBox="0 0 24 24">${HICON.workout}</svg></button>`}).join('')+'</div>':'';
-  return `<div class="trow" style="--h:${HCOL[k]};align-items:center"><button class="hi ${on?'on':''}" data-act="habit" data-k="${k}" aria-pressed="${on}" aria-label="${n}" style="margin-top:0">${hicon(k)}</button><div class="tb"><div class="tt">${n}</div><div class="tgs">${tags}</div></div>${cupRow}${woRow}</div>`}).join('');
+  return `<div class="trow" style="--h:${HCOL[k]};align-items:center"><button class="hi ${on?'on':''}" data-act="${k==='workout'?'woPick':'habit'}" data-k="${k}" aria-label="${k==='workout'?'홈트 영상 고르기':n}" style="margin-top:0">${hicon(k)}</button><div class="tb"><div class="tt">${n}</div><div class="tgs">${tags}</div></div>${cupRow}${woRow}</div>`}).join('');
  $('tdList').innerHTML=h;
  if(!state.wk) state.wk=[];
  if($('wkSheet').hidden===hwOpen) $('wkSheet').hidden=!hwOpen;
  const picked=day().wo||[];
- $('wkList').innerHTML=state.wk.map(v=>`<div class="sw wrow one ${hwSw===v.id?'open':''}" data-sw="${v.id}"><span class="swa"><button class="rb" data-act="wkDel" data-k="${v.id}" aria-label="지우기" title="지우기"><svg viewBox="0 0 24 24"><path d="M5 7.5h14M10 4.5h4M7 7.5l.8 11a1.5 1.5 0 0 0 1.5 1.4h5.4a1.5 1.5 0 0 0 1.5-1.4l.8-11M10.5 11v5.5M13.5 11v5.5"/></svg></button></span><a class="swc row wkr" href="${esc(v.u)}" target="_blank" rel="noopener" data-act="wkGo" data-k="${v.id}"><span>${esc(v.t||v.u)}</span>${picked.includes(v.id)?'<svg viewBox="0 0 24 24"><path d="m5.5 12.5 4.5 4.5 8.5-10"/></svg>':''}</a></div>`).join('');
+ $('wkList').innerHTML=state.wk.map(v=>`<div class="sw wrow ${hwSw===v.id?'open':''}" data-sw="${v.id}"><span class="swa"><button class="rb" data-act="wkEdit" data-k="${v.id}" aria-label="고치기" title="고치기"><svg viewBox="0 0 24 24"><path d="M4.5 19.5h4L19.5 8.5l-4-4-11 11v4zM13.5 6.5l4 4"/></svg></button><button class="rb" data-act="wkDel" data-k="${v.id}" aria-label="지우기" title="지우기"><svg viewBox="0 0 24 24"><path d="M5 7.5h14M10 4.5h4M7 7.5l.8 11a1.5 1.5 0 0 0 1.5 1.4h5.4a1.5 1.5 0 0 0 1.5-1.4l.8-11M10.5 11v5.5M13.5 11v5.5"/></svg></button></span><a class="swc row wkr" draggable="false" href="${esc(v.u)}" target="_blank" rel="noopener" data-act="wkGo" data-k="${v.id}"><span>${esc(v.t||v.u)}</span>${picked.includes(v.id)?'<svg viewBox="0 0 24 24"><path d="m5.5 12.5 4.5 4.5 8.5-10"/></svg>':''}</a></div>`).join('');
  const slot=$('cupSlot');if(slot){cups3d.mount(slot);cups3d.set(dn)}
 }
 
@@ -1267,7 +1267,8 @@ document.addEventListener('click',e=>{
  if(a==='day') jOpen=false;
  if(a==='habit'||a==='hcheck') toggleToday(b.dataset.k);
  else if(a==='cup') drink(i);
- else if(a==='woPick') hwOpen=true;
+ else if(a==='woPick'){hwOpen=true;hwEdit=null;$('wkTitle').value='';$('wkUrl').value=''}
+ else if(a==='wkEdit'){const v=state.wk.find(o=>o.id===b.dataset.k);if(v){hwEdit=v.id;hwSw=null;$('wkTitle').value=v.t||'';$('wkUrl').value=v.u;$('wkTitle').focus()}}
  else if(a==='woUndo'){const d=day();if(d.h.workout===true){d.h.workout=false;d.wo=[]}else (d.wo=d.wo||[]).splice(Math.min(i,d.wo.length-1),1);stamp(d,'workout',hval(d,'workout'))}
  else if(a==='wkGo'){const d=day();d.wo=d.wo||[];if(d.wo.length<SETS)d.wo.push(b.dataset.k);stamp(d,'workout',hval(d,'workout'));hwOpen=false}
  else if(a==='wkDel'){state.wk=state.wk.filter(o=>o.id!==b.dataset.k);hwSw=null}
@@ -1328,7 +1329,8 @@ function swipeable(body,set){let g=null,moved=false;
 swipeable($('tdList'),id=>tdSw=id);swipeable($('wkList'),id=>hwSw=id);
 $('wkForm').addEventListener('submit',e=>{e.preventDefault();let u=$('wkUrl').value.trim();if(!u)return;if(!/^https?:\/\//i.test(u))u='https://'+u;
  try{new URL(u)}catch(err){return}
- state.wk.push({id:uid(),t:$('wkTitle').value.trim(),u});$('wkTitle').value='';$('wkUrl').value='';refresh()});
+ const old=hwEdit&&state.wk.find(o=>o.id===hwEdit);if(old){old.t=$('wkTitle').value.trim();old.u=u}else state.wk.push({id:uid(),t:$('wkTitle').value.trim(),u});
+ hwEdit=null;$('wkTitle').value='';$('wkUrl').value='';refresh()});
 $('wkSheet').addEventListener('click',e=>{if(e.target===$('wkSheet')){hwOpen=false;refresh()}});swipeable($('dayView'),id=>jSw=id);swipeable($('spendList'),id=>spSw=id);swipeable($('lgCats'),id=>bgSw=id);swipeable($('tripList'),id=>trSw=id);swipeable($('clBody'),id=>swOpen=id);swipeable($('weekView'),id=>wkOpen=id);
 $('ofForm').addEventListener('submit',async e=>{e.preventDefault();if(!ofPick.length)return;
  await arrange();ofOpen=false;ofStep=1;ofSel=null;refresh()});
