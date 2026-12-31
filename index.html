@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>2027 삶 기록 시안</title>
-<meta name="claude:search" content="한 해의 목표와 하루 기록을 한곳에 모으는 개인용 기록 도구의 러프 시안입니다. 오늘, 습관, 목표, 가계부, 취향, 돌아보기 여섯 탭에서 습관 체크, 기분, 지출, 영화와 책, 여행을 기록하고, 캡처한 사진에서 금액을 읽어 지출을 채웁니다. 종이색과 먹색의 미니멀한 잡지풍 화면에 세 겹의 입체 도넛이 진행률을 보여줍니다. 다이어리, 해빗 트래커, 가계부, 라이프 로그.">
+<meta name="claude:search" content="한 해의 목표와 하루 기록을 한곳에 모으는 개인용 기록 도구의 러프 시안입니다. 오늘 화면에서는 아래쪽 다이얼을 돌려 습관, 기분, 지출, 일기를 고르고, 오늘, 습관, 목표, 가계부, 취향, 돌아보기 여섯 탭에서 습관 체크, 기분, 지출, 영화와 책, 여행을 기록하고, 캡처한 사진에서 금액을 읽어 지출을 채웁니다. 종이색과 먹색의 미니멀한 잡지풍 화면에 세 겹의 입체 도넛이 진행률을 보여줍니다. 다이어리, 해빗 트래커, 가계부, 라이프 로그.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@300;400;500&family=Instrument+Serif&family=Noto+Serif+KR:wght@300;500&display=swap" rel="stylesheet">
 <style>
@@ -27,11 +27,12 @@ button{background:none;border:0;cursor:pointer}
 <body>
 
 <style>
-nav{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;justify-content:space-between;gap:4px;padding:14px 18px 18px;background:var(--paper);border-top:1px solid var(--line)}
+body{display:flex;flex-direction:column;overflow:hidden}
+nav{display:flex;order:3;flex:none;justify-content:space-between;gap:4px;padding:12px 18px 14px;border-top:1px solid var(--line)}
 nav .brand{display:none}
 nav a{color:var(--mute);text-decoration:none;font-size:13px;padding:2px 0;border-bottom:1px solid transparent;white-space:nowrap}
 nav a.on{color:var(--ink);border-bottom-color:var(--ink)}
-main{padding:24px 20px 96px;max-width:1180px}
+main{order:1;flex:1 1 0;min-height:0;overflow-y:auto;padding:24px 20px;max-width:1180px;width:100%}
 .view{display:none}.view.on{display:block}
 .label{font-size:11px;letter-spacing:.14em;color:var(--mute);margin:28px 0 4px}
 .row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid var(--line);min-height:46px}
@@ -53,19 +54,21 @@ main{padding:24px 20px 96px;max-width:1180px}
 .bar i{position:absolute;left:0;top:-1px;height:4px;background:var(--ink);max-width:100%}
 .split{display:flex;align-items:flex-end;justify-content:space-between;gap:16px}
 @media (min-width:960px){
- html:not(.phone) body{display:grid;grid-template-columns:200px 1fr}
- html:not(.phone) nav{position:sticky;top:0;height:100vh;height:100dvh;flex-direction:column;justify-content:flex-start;align-items:flex-start;gap:14px;padding:44px 32px;border-top:0;border-right:1px solid var(--line)}
+ html:not(.phone) body{display:grid;grid-template-columns:200px 1fr;overflow:visible}
+ html:not(.phone) .dialWrap{display:none!important}
+ html:not(.phone) .sec{display:block}
+ html:not(.phone) .sec>.label:first-child{display:block}
+ html:not(.phone) nav{order:0;z-index:5;position:sticky;top:0;height:100vh;height:100dvh;flex-direction:column;justify-content:flex-start;align-items:flex-start;gap:14px;padding:44px 32px;border-top:0;border-right:1px solid var(--line)}
  html:not(.phone) nav .brand{display:block;font-size:64px;margin-bottom:40px}
  html:not(.phone) nav a{font-size:14px}
- html:not(.phone) main{padding:44px 64px 80px;width:100%}
+ html:not(.phone) main{order:0;padding:44px 64px 80px;width:100%;overflow:visible}
  html:not(.phone) .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:72px;align-items:start}
  html:not(.phone) .cols>div>.label:first-child{margin-top:8px}
  html:not(.phone) .head{display:block}
- html:not(.phone) .mast h1{font-size:56px}
+ html:not(.phone) .mast h1{font-size:28px}
  html:not(.phone) #orb{width:min(100%,340px);margin-top:48px}
  html:not(.phone) .hero .num{font-size:min(calc((100vw - 400px)/7.6),132px)}
- html.phone body{max-width:390px;margin:0 auto;min-height:100%;border-left:1px solid var(--line);border-right:1px solid var(--line)}
- html.phone nav{left:50%;right:auto;width:390px;transform:translateX(-50%);border-left:1px solid var(--line);border-right:1px solid var(--line)}
+ html.phone body{max-width:390px;margin:0 auto;border-left:1px solid var(--line);border-right:1px solid var(--line)}
  html.phone .hero .num{font-size:66px}
  .mode{display:flex!important}
 }
@@ -88,9 +91,10 @@ main{padding:24px 20px 96px;max-width:1180px}
 
 <style>
 .head{display:flex;align-items:center;justify-content:space-between;gap:16px}
-.mast h1{font:300 34px/1.25 var(--serif);letter-spacing:-.01em}
+.mast h1{font:300 17px/1.4 var(--serif);letter-spacing:-.01em}
 .mast h1 span{white-space:nowrap}
 #orb{display:block;width:116px;aspect-ratio:1;flex:none}
+#dial #orb{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:var(--t);pointer-events:none}
 #orb canvas{width:100%;height:100%;display:block}
 .checks{display:grid;grid-template-columns:1fr 1fr;column-gap:20px}
 .check{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);text-align:left;min-height:44px}
@@ -100,6 +104,11 @@ main{padding:24px 20px 96px;max-width:1180px}
 .grad.unset::-webkit-slider-thumb{opacity:.4}
 .grad.unset::-moz-range-thumb{opacity:.4}
 #amt{font-size:26px;line-height:1.2}
+.head{margin-bottom:18px}
+.sec{display:none}.sec.on{display:block}
+.sec>.label:first-child{display:none}
+#note{resize:none;display:block;font-family:var(--serif);line-height:1.7}
+#spDate{flex:0 0 122px;font-size:13px}
 #ocr{font-size:12px;color:var(--mute)}
 #ocr:not(:empty){padding-top:8px}
 </style>
@@ -110,21 +119,29 @@ main{padding:24px 20px 96px;max-width:1180px}
    <a href="#goals" id="orb" aria-label="목표"></a>
   </div>
   <div>
-   <div class="label">습관</div>
-   <div class="checks" id="habits"></div>
-   <div class="label">기분</div>
-   <input type="range" class="grad unset" id="moodV" min="0" max="100" value="50" aria-label="기분의 위치">
-   <div class="line"><input class="field" id="moodName" placeholder="기분 이름" maxlength="12" aria-label="기분 이름" style="flex:0 0 36%"><input class="field" id="moodMemo" placeholder="메모" maxlength="60" aria-label="기분 메모"></div>
-   <div class="label">지출</div>
-   <form id="spendForm">
-    <div class="line"><input class="field num" id="amt" inputmode="numeric" placeholder="0" aria-label="금액"><label class="txt" for="shot">사진</label><input type="file" id="shot" accept="image/*" hidden><button class="txt">더하기</button></div>
-    <div class="line"><input class="field" id="spMemo" placeholder="내용" maxlength="40" aria-label="내용"><input class="field" id="spCat" placeholder="구분" maxlength="12" list="catList" aria-label="구분" style="flex:0 0 36%"></div>
-    <datalist id="catList"></datalist>
-   </form>
-   <div id="ocr" aria-live="polite"></div>
-   <div id="spendList"></div>
-   <div class="label">한 줄</div>
-   <input class="field" id="note" maxlength="80" aria-label="한 줄 일기" style="font-family:var(--serif)">
+   <div class="sec on">
+    <div class="label">습관</div>
+    <div class="checks" id="habits"></div>
+   </div>
+   <div class="sec">
+    <div class="label">기분</div>
+    <input type="range" class="grad unset" id="moodV" min="0" max="100" value="50" aria-label="기분의 위치">
+    <div class="line"><input class="field" id="moodName" placeholder="기분 이름" maxlength="12" aria-label="기분 이름" style="flex:0 0 36%"><input class="field" id="moodMemo" placeholder="메모" maxlength="60" aria-label="기분 메모"></div>
+   </div>
+   <div class="sec">
+    <div class="label">지출</div>
+    <form id="spendForm">
+     <div class="line"><input class="field num" id="amt" inputmode="numeric" placeholder="0" aria-label="금액"><label class="txt" for="shot">사진</label><input type="file" id="shot" accept="image/*" hidden><button class="txt">더하기</button></div>
+     <div class="line"><input class="field" id="spMemo" placeholder="내용" maxlength="40" aria-label="내용"><input class="field" type="date" id="spDate" aria-label="날짜"><input class="field" id="spCat" placeholder="구분" maxlength="12" list="catList" aria-label="구분" style="flex:0 0 24%"></div>
+     <datalist id="catList"></datalist>
+    </form>
+    <div id="ocr" aria-live="polite"></div>
+    <div id="spendList"></div>
+   </div>
+   <div class="sec">
+    <div class="label">일기</div>
+    <textarea class="field" id="note" rows="5" maxlength="300" aria-label="일기"></textarea>
+   </div>
   </div>
  </div>
 </section>
@@ -274,6 +291,20 @@ input[type=range]:not(.grad){width:100%;accent-color:var(--ink)}
 
 </main>
 
+<style>
+.dialWrap{order:2;flex:0 0 33.33%;min-height:190px;display:none;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:8px 0 12px}
+body.t .dialWrap{display:flex}
+#dialName{font:300 15px/1.2 var(--serif)}
+.tick{width:1px;height:8px;background:var(--ink)}
+#dial{border-radius:50%;background:var(--fill);position:relative;touch-action:none;cursor:grab;flex:none;--rot:0deg;--r:80px}
+#dial button{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px;border-radius:50%;display:grid;place-items:center;color:var(--mute);
+ transform:rotate(calc(var(--a) + var(--rot))) translateY(calc(var(--r) * -1)) rotate(calc((var(--a) + var(--rot)) * -1))}
+#dial.anim button{transition:transform .38s cubic-bezier(.2,.8,.2,1),background .2s,color .2s}
+#dial button.on{background:var(--ink);color:var(--paper)}
+#dial svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+</style>
+<div class="dialWrap" id="dialWrap"><div id="dialName"></div><div class="tick"></div><div id="dial" aria-label="메뉴 다이얼"></div></div>
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 const KEY='life2027.v1';
@@ -327,13 +358,16 @@ const cats=()=>[...new Set([...state.budgets.map(b=>b.n),...Object.values(state.
 /* 오늘 */
 function rToday(){
  const d=day();
- $('dateTxt').innerHTML='<span>'+(NOW.getMonth()+1)+'월 '+NOW.getDate()+'일</span> <span>'+WD[NOW.getDay()]+'요일</span>';
+ $('dateTxt').innerHTML='<span>'+NOW.getFullYear()+'년 '+(NOW.getMonth()+1)+'월 '+NOW.getDate()+'일 '+WD[NOW.getDay()]+'요일</span>';
  $('habits').innerHTML=HABITS.map(([k,n])=>`<button class="check" data-act="habit" data-k="${k}" aria-pressed="${hval(d,k)}"><span class="sq ${hval(d,k)?'on':''}"></span>${n}</button>`).join('');
  const mv=$('moodV'); mv.classList.toggle('unset',d.moodV==null);
  if(document.activeElement!==mv) mv.value=d.moodV==null?50:d.moodV;
  for(const [id,f] of [['moodName','moodName'],['moodMemo','moodMemo'],['note','note']]) if(document.activeElement!==$(id)) $(id).value=d[f]||'';
  $('catList').innerHTML=cats().map(c=>`<option value="${esc(c)}">`).join('');
- $('spendList').innerHTML=d.spend.map((s,i)=>`<div class="row"><span>${esc(s.m||s.c)} <span class="small">${s.m?esc(s.c):''}</span></span><span style="white-space:nowrap">${won(s.a)}원<button class="x" data-act="delspend" data-i="${i}" aria-label="지우기">지움</button></span></div>`).join('');
+ const rec=[];for(const k in state.days)(state.days[k].spend||[]).forEach((x,i)=>rec.push({k,i,x}));
+ rec.sort((p,q)=>p.k<q.k?1:p.k>q.k?-1:q.i-p.i);
+ $('spendList').innerHTML=rec.slice(0,5).map(({k,i,x})=>`<div class="row"><span><span class="small" style="margin-right:10px">${+k.slice(5,7)}/${+k.slice(8)}</span>${esc(x.m||x.c)} <span class="small">${x.m?esc(x.c):''}</span></span><span style="white-space:nowrap">${won(x.a)}원<button class="x" data-act="delspend" data-k="${k}" data-i="${i}" aria-label="지우기">지움</button></span></div>`).join('');
+ $('spDate').max=TODAY;if(!$('spDate').value)$('spDate').value=TODAY;
  orb.update(progress());
 }
 
@@ -407,12 +441,15 @@ function rReview(){
  $('manualList').innerHTML=state.manual.map((x,i)=>`<div class="row"><span><span class="small" style="margin-right:12px">${esc(x.s)}</span>${esc(x.m)}${x.ex?'<span class="ex">예시</span>':''}</span><button class="x" data-act="delman" data-i="${i}">지움</button></div>`).join('');
 }
 
-/* 세 겹 입체 도넛: 바깥부터 건강, 아름다움, 주도성. 12시에서 시계 방향으로 찬다 */
+/* 세 겹 고리: 바깥부터 건강, 아름다움, 주도성. 12시에서 시계 방향으로 찬다. 휴대폰에서는 다이얼의 테두리가 된다 */
 const orb=(()=>{
- let r,scene,cam,g,rings=[],mat,trackMat,ok=false;
+ const CFG={free:{R:[1.45,1.08,.71],tube:.1,tilt:-.16,sway:.14,track:.1},rim:{R:[1.62,1.5,1.38],tube:.04,tilt:0,sway:0,track:.16}};
+ let r,scene,cam,g,rings=[],mat,trackMat,ok=false,cfg=CFG.free,last=[0,0,0];
  const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
  const draw=()=>{if(ok) r.render(scene,cam)};
  function colors(){if(!ok)return;mat.color.set(css('--ink'));trackMat.color.set(css('--ink'));draw()}
+ function build(){if(!ok)return;trackMat.opacity=cfg.track;g.rotation.set(cfg.tilt,0,0);
+  rings.forEach((o,i)=>{o.R=cfg.R[i];o.track.geometry.dispose();o.track.geometry=new THREE.TorusGeometry(o.R,cfg.tube,20,200)});update(last)}
  function init(){
   const el=$('orb'); if(!window.THREE||!el) return;
   try{
@@ -423,42 +460,57 @@ const orb=(()=>{
    const dl=new THREE.DirectionalLight(0xffffff,.8);dl.position.set(-2,3,4);scene.add(dl);
    mat=new THREE.MeshStandardMaterial({roughness:.42,metalness:.05});
    trackMat=new THREE.MeshBasicMaterial({transparent:true,opacity:.1});
-   g=new THREE.Group();g.rotation.x=-.3;scene.add(g);
+   g=new THREE.Group();scene.add(g);
    const flip=new THREE.Group();flip.rotation.y=Math.PI;g.add(flip);
-   [1.45,1.08,.71].forEach(R=>{
-    g.add(new THREE.Mesh(new THREE.TorusGeometry(R,.1,20,160),trackMat));
-    const arc=new THREE.Mesh(new THREE.BufferGeometry(),mat);arc.rotation.z=Math.PI/2;flip.add(arc);rings.push({arc,R})});
-   ok=true;
+   for(let i=0;i<3;i++){const track=new THREE.Mesh(new THREE.BufferGeometry(),trackMat);g.add(track);
+    const arc=new THREE.Mesh(new THREE.BufferGeometry(),mat);arc.rotation.z=Math.PI/2;flip.add(arc);rings.push({arc,track,R:1})}
+   ok=true;build();
    new ResizeObserver(()=>{const w=el.clientWidth;if(w){r.setSize(w,w,false);draw()}}).observe(el);
    colors();
    matchMedia('(prefers-color-scheme:dark)').addEventListener('change',colors);
    new MutationObserver(colors).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
-   if(!still)(function loop(t){requestAnimationFrame(loop);if(!el.offsetParent)return;
-    g.rotation.y=Math.sin((t||0)/2600)*.22;g.rotation.x=-.3+Math.sin((t||0)/3700)*.05;draw()})();
+   if(!still)(function loop(t){requestAnimationFrame(loop);if(!el.offsetParent||!cfg.sway)return;
+    g.rotation.y=Math.sin((t||0)/2600)*cfg.sway;g.rotation.x=cfg.tilt+Math.sin((t||0)/3700)*cfg.sway*.3;draw()})();
   }catch(e){ok=false;el.style.display='none'}
  }
- function update(p){if(!ok)return;
+ function update(p){last=p;if(!ok)return;
   rings.forEach((o,i)=>{o.arc.geometry.dispose();o.arc.visible=p[i]>0.004;
-   o.arc.geometry=new THREE.TorusGeometry(o.R,.1,24,200,Math.min(1,Math.max(p[i],.004))*Math.PI*2)});
+   o.arc.geometry=new THREE.TorusGeometry(o.R,cfg.tube,24,220,Math.min(1,Math.max(p[i],.004))*Math.PI*2)});
   draw()}
- return {init,update};
+ function layout(rim){cfg=rim?CFG.rim:CFG.free;build()}
+ return {init,update,layout};
 })();
 
 /* 캡처한 사진에서 금액 읽기 (기기 안에서만 처리) */
 const U=p=>new URL(p,location.href).href;
 let tessLoading;
 const loadTess=()=>tessLoading||(tessLoading=new Promise((ok,no)=>{const s=document.createElement('script');s.src='ocr/tesseract.min.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)}));
-function readAmounts(text){
- const lines=text.split('\n').map(s=>s.trim()).filter(Boolean), found=[];
- for(const l of lines) for(const m of l.matchAll(/(\d{1,3}(?:[,.]\s?\d{3})+|\d{3,7})\s*(원)?/g)){
-  const comma=/[,.]/.test(m[1]); if(!comma&&!m[2]) continue;
-  const n=digits(m[1]); if(n<100||n>99999999) continue;
-  found.push({n,score:(/합계|총|결제|승인|청구|받을|출금/.test(l)?4:0)+(m[2]?2:0)+(comma?1:0)});
- }
- found.sort((a,b)=>b.score-a.score||b.n-a.n);
- const uniq=[...new Set(found.map(f=>f.n))];
- const name=lines.find(l=>/[가-힣A-Za-z]{2,}/.test(l)&&!/\d{3,}/.test(l)&&!/승인|일시|카드|결제|합계|금액|잔액|출금|입금/.test(l)&&l.length<=24);
- return {amounts:uniq.slice(0,5),name:name||''};
+function parseReceipt(data){
+ const L=(data.lines&&data.lines.length?data.lines.map(l=>({t:l.text,h:l.bbox?l.bbox.y1-l.bbox.y0:0})):String(data.text||'').split('\n').map(t=>({t,h:0})))
+  .map(l=>({t:l.t.replace(/\s+/g,' ').trim(),h:l.h})).filter(l=>l.t);
+ const han=t=>(t.match(/[가-힣]/g)||[]).length, skip=/알림톡|바로가기|채널|이용내역|매출전표|누적|일시불|할부|카카오톡/;
+ let amount=0,name='',date='';const found=[];
+ L.forEach((l,i)=>{
+  const m=l.t.match(/(\d[\d,. ]*)\s*원\s*승\s*인/);
+  if(m&&!amount){amount=digits(m[1]);for(let j=i-1;j>=0&&!name;j--) if(han(L[j].t)>=2&&!skip.test(L[j].t)&&!/^승\s*인$/.test(L[j].t)) name=L[j].t}
+  for(const x of l.t.matchAll(/(\d{1,3}(?:[,.]\s?\d{3})+|\d{3,7})\s*(원)?/g)){
+   const comma=/[,.]/.test(x[1]); if(!comma&&!x[2]) continue;
+   const n=digits(x[1]); if(n<100||n>99999999) continue;
+   found.push({n,score:(/승\s*인|결제|합계|청구|출금/.test(l.t)?4:0)+(x[2]?2:0)+(comma?1:0)-(/누적|잔액|한도/.test(l.t)?6:0)});
+  }
+ });
+ found.sort((p,q)=>q.score-p.score||q.n-p.n);
+ const amounts=[...new Set((amount?[amount]:[]).concat(found.map(f=>f.n)))].slice(0,4);
+ if(!amount) amount=amounts[0]||0;
+ const big=L.filter(l=>l.h&&han(l.t)>=2&&!skip.test(l.t)&&!/^승\s*인$/.test(l.t)&&!/\d{3,}/.test(l.t)).sort((p,q)=>q.h-p.h)[0];
+ if(big&&(!name||big.h>0)) name=name&&name.replace(/\s/g,'')===big.t.replace(/\s/g,'')?name:(big.t||name);
+ const all=L.map(l=>l.t).join('\n'), y=NOW.getFullYear();
+ let m=all.match(/(\d{4})\s*[.\-\/]\s*(\d{1,2})\s*[.\-\/]\s*(\d{1,2})/);
+ if(m) date=m[1]+'-'+pad(m[2])+'-'+pad(m[3]);
+ else if((m=all.match(/(\d{1,2})\s*\/\s*(\d{1,2})\s+\d{1,2}\s*:\s*\d{2}/))||(m=all.match(/(\d{1,2})\s*월\s*(\d{1,2})\s*일/))){
+  date=y+'-'+pad(m[1])+'-'+pad(m[2]); if(date>TODAY) date=(y-1)+date.slice(4)}
+ if(!/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(date)) date='';
+ return {amount,amounts,name,date};
 }
 function setOcr(msg,amounts){
  $('ocr').innerHTML=esc(msg)+(amounts&&amounts.length>1?`<div class="chips">${amounts.map(a=>`<button type="button" class="chip" data-act="pick" data-i="${a}">${won(a)}</button>`).join('')}</div>`:'');
@@ -471,22 +523,56 @@ $('shot').addEventListener('change',async e=>{
   const w=await Tesseract.createWorker('kor',1,{workerPath:U('ocr/worker.min.js'),corePath:U('ocr'),langPath:U('ocr'),workerBlobURL:false,cacheMethod:'none',
    logger:m=>{if(m.status==='recognizing text') setOcr('사진 읽는 중 '+Math.round(m.progress*100)+'%')}});
   const {data}=await w.recognize(f); await w.terminate();
-  const got=readAmounts(data.text||'');
-  if(!got.amounts.length){setOcr('금액을 찾지 못했어요. 직접 적어 주세요.');return}
-  $('amt').value=won(got.amounts[0]);
-  if(!$('spMemo').value&&got.name) $('spMemo').value=got.name.slice(0,40);
-  setOcr('읽은 금액이에요. 확인하고 구분을 넣어 주세요.',got.amounts);
+  const got=parseReceipt(data);
+  if(!got.amount){setOcr('금액을 찾지 못했어요. 직접 적어 주세요.');return}
+  $('amt').value=won(got.amount);
+  if(got.name) $('spMemo').value=got.name.slice(0,40);
+  if(got.date) $('spDate').value=got.date;
+  const known=got.name&&state.shops&&state.shops[got.name.slice(0,40)];
+  if(known) $('spCat').value=known;
+  setOcr(known?'읽었어요. 확인하고 더하기를 눌러 주세요.':'읽었어요. 구분을 넣고 더하기를 눌러 주세요.',got.amounts);
   $('spCat').focus();
  }catch(err){setOcr('사진을 읽지 못했어요. 금액을 직접 적어 주세요.')}
 });
 
 /* 화면 전환 */
 const VIEWS=['today','habits','goals','money','taste','review'], R={today:rToday,habits:rHabits,goals:rGoals,money:rMoney,taste:rTaste,review:rReview};
+/* 오늘의 다이얼: 돌려서 맨 위에 맞춘 항목이 위쪽에 열린다 */
+const NAMES=['습관','기분','지출','일기'];
+const ICONS=['<rect x="4" y="4" width="16" height="16" rx="2"/><path d="m8 12.5 3 3 5-6"/>',
+ '<circle cx="12" cy="12" r="8.5"/><path d="M8.5 14.2a4.2 4.2 0 0 0 7 0M9.2 9.8v.4M14.8 9.8v.4"/>',
+ '<rect x="3.5" y="6" width="17" height="12" rx="2"/><path d="M3.5 10h17M7 14.5h3"/>',
+ '<path d="M4.5 19.5h4L19.5 8.5l-4-4-11 11v4zM13.5 6.5l4 4"/>'];
+const dial=$('dial'), N=NAMES.length, STEP=360/N; let rot=0, drag=null;
+dial.innerHTML=NAMES.map((n,i)=>`<button data-i="${i}" style="--a:${i*STEP}deg" aria-label="${n}"><svg viewBox="0 0 24 24">${ICONS[i]}</svg></button>`).join('');
+const dialNearest=()=>((Math.round(-rot/STEP)%N)+N)%N;
+function dialMark(i){dial.querySelectorAll('button').forEach((b,j)=>b.classList.toggle('on',j===i));$('dialName').textContent=NAMES[i]}
+function dialGo(i){const cur=-rot/STEP;let d=((i-cur)%N+N)%N;if(d>N/2)d-=N;rot=-Math.round(cur+d)*STEP;dial.classList.add('anim');dial.style.setProperty('--rot',rot+'deg');dialMark(i)}
+function dialOpen(i){document.querySelectorAll('.sec').forEach((x,j)=>x.classList.toggle('on',j===i));dialGo(i)}
+const dialAng=e=>Math.atan2(e.clientY-drag.cy,e.clientX-drag.cx)*180/Math.PI;
+dial.addEventListener('pointerdown',e=>{const r=dial.getBoundingClientRect(),t=e.target.closest('button');
+ drag={cx:r.left+r.width/2,cy:r.top+r.height/2,x:e.clientX,y:e.clientY,moved:false,i:t?+t.dataset.i:null};drag.last=dialAng(e);
+ try{dial.setPointerCapture(e.pointerId)}catch(_){}});
+dial.addEventListener('pointermove',e=>{if(!drag)return;
+ if(!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<6)return;
+ drag.moved=true;dial.classList.remove('anim');const a=dialAng(e);rot+=((a-drag.last+540)%360)-180;drag.last=a;
+ dial.style.setProperty('--rot',rot+'deg');dialMark(dialNearest())});
+const dialEnd=()=>{if(!drag)return;const d=drag;drag=null;dialOpen(d.moved?dialNearest():(d.i==null?dialNearest():d.i))};
+dial.addEventListener('pointerup',dialEnd);dial.addEventListener('pointercancel',dialEnd);
+dial.addEventListener('click',e=>{const t=e.target.closest('button');if(t&&e.detail===0)dialOpen(+t.dataset.i)});
+dial.addEventListener('keydown',e=>{const k={ArrowLeft:-1,ArrowRight:1}[e.key];if(k){e.preventDefault();dialOpen((dialNearest()+k+N)%N)}});
+new ResizeObserver(()=>{const w=$('dialWrap'),T=Math.max(150,Math.min(w.clientHeight-48,w.clientWidth-40,300)),sz=Math.round(T*.76);
+ dial.style.width=dial.style.height=sz+'px';dial.style.margin=Math.round((T-sz)/2)+'px';
+ dial.style.setProperty('--t',T+'px');dial.style.setProperty('--r',(sz/2-29)+'px')}).observe($('dialWrap'));
+dialOpen(0);
+
 function route(){
  const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'today';
  VIEWS.forEach(n=>$('v-'+n).classList.toggle('on',n===v));
  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v));
+ document.body.classList.toggle('t',v==='today');
  R[v]();
+ $('v-'+v).parentElement.scrollTop=0;
 }
 const refresh=()=>{save();route()};
 
@@ -498,7 +584,7 @@ document.addEventListener('click',e=>{
  else if(a==='hb'){const x=day(b.dataset.d);x.h[b.dataset.k]=!hval(x,b.dataset.k)}
  else if(a==='wk') weekOff=Math.min(0,weekOff+i);
  else if(a==='pick'){$('amt').value=won(i);return}
- else if(a==='delspend') d.spend.splice(i,1);
+ else if(a==='delspend') day(b.dataset.k).spend.splice(i,1);
  else if(a==='editBudget') editing=!editing;
  else if(a==='delbudget') state.budgets.splice(i,1);
  else if(a==='trip') state.trips[i]=state.trips[i]?0:1;
@@ -519,8 +605,10 @@ $('amt').addEventListener('input',money);
 $('bAmt').addEventListener('input',money);
 $('spendForm').addEventListener('submit',e=>{e.preventDefault();
  const n=digits($('amt').value); if(!n) return;
- day().spend.push({a:n,c:$('spCat').value.trim()||'미분류',m:$('spMemo').value.trim()});
- $('amt').value='';$('spMemo').value='';$('spCat').value='';$('ocr').innerHTML='';refresh()});
+ const k=$('spDate').value||TODAY, c=$('spCat').value.trim()||'미분류', m=$('spMemo').value.trim();
+ day(k).spend.push({a:n,c,m});
+ if(m&&c!=='미분류')(state.shops||(state.shops={}))[m]=c;
+ $('amt').value='';$('spMemo').value='';$('spCat').value='';$('spDate').value=TODAY;$('ocr').innerHTML='';refresh()});
 $('moodV').addEventListener('input',e=>{day().moodV=+e.target.value;e.target.classList.remove('unset');save()});
 for(const [id,f] of [['moodName','moodName'],['moodMemo','moodMemo'],['note','note']])
  $(id).addEventListener('input',e=>{day()[f]=e.target.value;save()});
@@ -544,7 +632,11 @@ $('manualForm').addEventListener('submit',e=>{e.preventDefault();
 for(const [id,f] of [['wkGood','good'],['wkFix','fix']])
  $(id).addEventListener('input',e=>{(state.weeks[wkey]||(state.weeks[wkey]={}))[f]=e.target.value;save()});
 addEventListener('hashchange',route);
-function setPhone(v,keep){document.documentElement.classList.toggle('phone',v);
+const wideMq=matchMedia('(min-width:960px)');
+function placeOrb(){const wide=wideMq.matches&&!document.documentElement.classList.contains('phone'), home=wide?document.querySelector('.head'):dial;
+ if($('orb').parentElement!==home) home.appendChild($('orb'));orb.layout(!wide)}
+wideMq.addEventListener('change',placeOrb);
+function setPhone(v,keep){document.documentElement.classList.toggle('phone',v);placeOrb();
  $('modePhone').classList.toggle('on',v);$('modeWide').classList.toggle('on',!v);
  if(keep){try{localStorage.setItem(KEY+'.phone',v?'1':'0')}catch(e){}}}
 document.querySelector('.mode').addEventListener('click',e=>{const m=e.target.dataset.mode;if(m!=null)setPhone(m==='1',true)});
