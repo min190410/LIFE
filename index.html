@@ -510,6 +510,15 @@ select.field:invalid,select.field option[value=""]{color:var(--mute)}
 #goalSec .mzoom{flex:0 1 auto;aspect-ratio:1;min-height:0;margin-top:8px;grid-template-rows:repeat(3,minmax(0,1fr))}
 #goalSec .zc{aspect-ratio:auto;min-height:0;overflow:hidden}
 @media (min-width:960px){html:not(.phone) #goalSec.on{display:block;height:auto}html:not(.phone) #goalSec .cols{display:grid}html:not(.phone) #goalSec .cols>div:last-child{display:block}html:not(.phone) #goalSec .mmap{width:auto}html:not(.phone) #goalSec .mzoom{aspect-ratio:auto;grid-template-rows:none}html:not(.phone) #goalSec .zc{aspect-ratio:1}}
+.wr{display:grid;grid-template-columns:70px 64px minmax(0,1fr);gap:8px;padding:9px 4px;font-size:13px;border-bottom:1px solid var(--line);align-items:start}
+.wr.head{color:var(--mute);font-size:12px;margin-top:14px;padding-bottom:6px}
+.wr>span:first-child{color:var(--mute);white-space:nowrap}.wr.dn>span{text-decoration:line-through;color:var(--mute)}
+.wrow{border-radius:0}.wrow.open .swc{transform:translateX(-88px)}
+.swa{position:absolute;right:2px;top:50%;transform:translateY(-50%);display:flex;gap:6px;opacity:0;pointer-events:none;transition:opacity .2s}
+.sw.open .swa{opacity:1;pointer-events:auto}
+input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-width:0;width:100%;max-width:100%;display:block;box-sizing:border-box;text-align:left}
+input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and-time-value{text-align:left;margin:0}
+.fl{min-width:0}
 .vw{width:100%;max-width:340px}
 #ofBig{position:relative;aspect-ratio:3/4;border-radius:20px;overflow:hidden}
 .th{flex:none;width:44px;height:44px;border-radius:12px;overflow:hidden;border:1px solid var(--cardb);margin-right:2px}.th img{width:100%;height:100%;object-fit:cover}
@@ -544,7 +553,8 @@ main{padding-top:14px}
  <div class="grab"></div>
  <form id="evForm">
   <div class="line" style="align-items:flex-end"><label class="fl" style="flex:0 0 30%">구분<input class="field" id="evCat" maxlength="12" list="evCats"><datalist id="evCats"></datalist></label><label class="fl">내용<input class="field" id="evText" maxlength="60"></label><button class="ib" aria-label="저장" title="저장" style="margin-bottom:5px"><svg viewBox="0 0 24 24"><path d="M5 4.5h11l3 3v12H5zM8 4.5v5h7v-5M8 19.5v-6h8v6"/></svg></button></div>
-  <div class="line"><label class="fl">날짜<input class="field" type="date" id="evDate"></label><label class="fl">시각<input class="field" type="time" id="evTime"></label></div>
+  <div class="line"><label class="fl">날짜<input class="field" type="date" id="evDate"></label></div>
+  <div class="line"><label class="fl">시각<input class="field" type="time" id="evTime"></label></div>
  </form>
 </div></div>
 <div class="modal bottom" id="clSheet" hidden><div class="sheet card" role="dialog" aria-modal="true" aria-label="옷 더하기">
@@ -791,7 +801,7 @@ function rGoals(){
 /* 옷장: 옷(계절·구분별), 닮고 싶은 스타일 사진, 구매 희망 */
 const CLTABS=['옷장','조합','스타일','위시'], SEASONS=['봄','여름','가을','겨울'], CATS=['상의','바지','치마','원피스','아우터','악세서리','신발','잡화'];
 const NOWSE=[3,3,0,0,0,1,1,1,2,2,2,3][NOW.getMonth()];
-let clTab=1, clSeason=-1, clCat='', clNewCat='상의', clOpen=false, wsOpen=false, ofOpen=false, clPick=[], ofPick=[], clShot='', wsShot='', viewCur=null, ofCur=null, lkSeason=-1, lkOpen=false, lkPick=[], swOpen=null, ofSe=-1, ofCat='상의';
+let clTab=1, clSeason=-1, clCat='', clNewCat='상의', clOpen=false, wsOpen=false, ofOpen=false, clPick=[], ofPick=[], clShot='', wsShot='', viewCur=null, ofCur=null, wkOpen=null, evEdit=null, lkSeason=-1, lkOpen=false, lkPick=[], swOpen=null, ofSe=-1, ofCat='상의';
 /* 조합 그림: 고른 옷 사진을 흰 판 위에 왼쪽(옷), 오른쪽(소품·신발)으로 늘어놓는다 */
 const WT={'상의':1.3,'아우터':1.3,'원피스':1.7,'바지':1.2,'치마':1,'신발':1.4}, LEFT=['아우터','상의','원피스','바지','치마'], RIGHT=['악세서리','잡화','신발'];
 /* 고른 옷 사진들을 흰 바탕 한 장의 사진으로 굽는다 */
@@ -970,7 +980,7 @@ function rReview(){
   return}
  const m0=new Date(sd);m0.setDate(m0.getDate()-((m0.getDay()+6)%7));
  const wk=[];for(let i=0;i<7;i++){const dt=addDays(m0,i);for(const o of (evOn[dkey(dt)]||[]).slice().sort(evSort))wk.push([dt,o])}
- $('weekView').innerHTML=wk.length?`<table class="lt wt"><thead><tr><th>날짜</th><th>구분</th><th>내용</th></tr></thead><tbody>${wk.map(([dt,o])=>`<tr class="${o.d?'dn':''}"><td>${dt.getMonth()+1}/${dt.getDate()} ${WD[dt.getDay()]}</td><td>${esc(o.c||'')}</td><td>${esc(o.t)}${o.time?` <span class="small">${clock(mins(o.time))}</span>`:''}</td></tr>`).join('')}</tbody></table>`:'';
+ $('weekView').innerHTML=wk.length?`<div class="wr head"><span>날짜</span><span>구분</span><span>내용</span></div>`+wk.map(([dt,o])=>`<div class="sw wrow ${wkOpen===o.id?'open':''}" data-sw="${o.id}"><span class="swa"><button class="rb" data-act="evEdit" data-k="${o.id}" aria-label="고치기" title="고치기"><svg viewBox="0 0 24 24"><path d="M4.5 19.5h4L19.5 8.5l-4-4-11 11v4zM13.5 6.5l4 4"/></svg></button><button class="rb" data-act="evDel" data-k="${o.id}" aria-label="지우기" title="지우기"><svg viewBox="0 0 24 24"><path d="M5 7.5h14M10 4.5h4M7 7.5l.8 11a1.5 1.5 0 0 0 1.5 1.4h5.4a1.5 1.5 0 0 0 1.5-1.4l.8-11M10.5 11v5.5M13.5 11v5.5"/></svg></button></span><div class="swc wr ${o.d?'dn':''}"><span>${dt.getMonth()+1}/${dt.getDate()} ${WD[dt.getDay()]}</span><span>${esc(o.c||'')}</span><span>${esc(o.t)}${o.time?` <span class="small">${clock(mins(o.time))}</span>`:''}</span></div></div>`).join(''):'';
  $('evCats').innerHTML=[...new Set(state.events.map(o=>o.c).filter(Boolean))].map(c=>`<option value="${esc(c)}">`).join('');
 }
 /* 가계부: 지출 칸 안에서 이번 달 합계와 구분별 예산 대비 지출을 본다 */
@@ -1201,7 +1211,9 @@ document.addEventListener('click',e=>{
  const a=b.dataset.act, i=+b.dataset.i, d=day();
  const stepTo=cur=>cur===i+1?i:i+1;
  if(a==='calmode'){flipTo(!sched);return}
- if(a==='calAdd'){if(sched){evOpen=true;$('evDate').value=selDay}else{jnOpen=true;jKey=selDay;moodShown=false}refresh();return}
+ if(a==='evEdit'){const o=state.events.find(x=>x.id===b.dataset.k);if(o){evEdit=o.id;evOpen=true;wkOpen=null;$('evText').value=o.t;$('evCat').value=o.c||'';$('evDate').value=o.date;$('evTime').value=o.time||''}refresh();return}
+ if(a==='evDel'){state.events=state.events.filter(x=>x.id!==b.dataset.k);wkOpen=null;refresh();return}
+ if(a==='calAdd'){if(sched){evOpen=true;evEdit=null;$('evText').value='';$('evCat').value='';$('evTime').value='';$('evDate').value=selDay}else{jnOpen=true;jKey=selDay;moodShown=false}refresh();return}
  if(a==='lgm') lgOff+=i;
  if(a==='lgcat') lgOpen=lgOpen===b.dataset.k?null:b.dataset.k;
  if(a==='jopen') jOpen=!jOpen;
@@ -1252,13 +1264,14 @@ $('clForm').addEventListener('submit',e=>{e.preventDefault();
 $('clPhoto').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{clShot=await shrink(f,640,true)}catch(err){clShot=''}refresh()});
 $('clCat').addEventListener('change',e=>{clNewCat=e.target.value});
 $('clBody').addEventListener('change',e=>{const f=e.target.dataset.f;if(!f)return;if(f==='se')clSeason=+e.target.value;else if(f==='lse')lkSeason=+e.target.value;else clCat=e.target.value;refresh()});
-/* 왼쪽으로 밀면 휴지통이 나온다 */
-(()=>{let g=null,moved=false;const body=$('clBody');
+/* 왼쪽으로 밀면 고치기·휴지통이 나온다 */
+function swipeable(body,set){let g=null,moved=false;
  body.addEventListener('pointerdown',e=>{const w=e.target.closest('.sw');moved=false;g=w?{w,x:e.clientX,y:e.clientY}:null});
  body.addEventListener('pointermove',e=>{if(!g)return;const dx=e.clientX-g.x,dy=e.clientY-g.y;if(Math.abs(dx)<24||Math.abs(dx)<Math.abs(dy))return;
-  moved=true;swOpen=dx<0?g.w.dataset.sw:null;body.querySelectorAll('.sw').forEach(n=>n.classList.toggle('open',n.dataset.sw===swOpen));g=null});
+  moved=true;const id=dx<0?g.w.dataset.sw:null;set(id);body.querySelectorAll('.sw').forEach(n=>n.classList.toggle('open',n.dataset.sw===id));g=null});
  addEventListener('pointerup',()=>{g=null});
- body.addEventListener('click',e=>{if(moved){moved=false;e.stopPropagation();e.preventDefault()}},true)})();
+ body.addEventListener('click',e=>{if(moved){moved=false;e.stopPropagation();e.preventDefault()}},true)}
+swipeable($('clBody'),id=>swOpen=id);swipeable($('weekView'),id=>wkOpen=id);
 $('ofForm').addEventListener('submit',async e=>{e.preventDefault();if(!ofPick.length)return;
  await arrange();ofOpen=false;ofStep=1;ofSel=null;refresh()});
 /* 캔버스 위에서 옷을 끌어 옮기고, 모서리 손잡이나 두 손가락으로 크기를 바꾼다 */
@@ -1291,8 +1304,9 @@ for(const [id,f] of [['clSheet',()=>clOpen=false],['wsSheet',()=>wsOpen=false],[
 $('tdModal').addEventListener('click',e=>{if(e.target===$('tdModal')){tdOpen=false;refresh()}});
 $('evForm').addEventListener('submit',e=>{e.preventDefault();
  const t=$('evText').value.trim(); if(!t) return;
- state.events.push({id:uid(),t,c:$('evCat').value.trim(),date:$('evDate').value||selDay,time:$('evTime').value||'',d:0});
- $('evText').value='';$('evTime').value='';$('evCat').value='';evOpen=false;refresh()});
+ const v={t,c:$('evCat').value.trim(),date:$('evDate').value||selDay,time:$('evTime').value||''}, old=evEdit&&state.events.find(x=>x.id===evEdit);
+ if(old) Object.assign(old,v); else state.events.push({id:uid(),...v,d:0});
+ $('evText').value='';$('evTime').value='';$('evCat').value='';evOpen=false;evEdit=null;refresh()});
 for(const [id,f] of [['jnSheet',()=>jnOpen=false],['evSheet',()=>evOpen=false]]) $(id).addEventListener('click',e=>{if(e.target===$(id)){f();refresh()}});
 $('spendForm').addEventListener('submit',e=>{e.preventDefault();
  const n=digits($('amt').value); if(!n) return;
