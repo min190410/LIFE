@@ -21,7 +21,7 @@
 html,body{height:100%}
 html{background:var(--paper)}
 body{background:var(--bg);color:var(--ink);font:400 15px/1.6 var(--body);-webkit-font-smoothing:antialiased}
-button,input,select{font:inherit;color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
 button{background:none;border:0;cursor:pointer}
 :focus-visible{outline:1.5px solid var(--ink);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -45,7 +45,7 @@ nav{display:none}
 body.t .seg{display:flex}
 .seg button{flex:1;position:relative;padding:10px 0;border-radius:999px;font-size:13px;color:var(--mute);transition:color .2s}
 .seg button.on{color:var(--onacc)}
-.seg .thumb{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/4);border-radius:999px;background:var(--acc);transition:transform .28s cubic-bezier(.2,.8,.2,1)}
+.seg .thumb{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/3);border-radius:999px;background:var(--acc);transition:transform .28s cubic-bezier(.2,.8,.2,1)}
 .seg.drag .thumb{transition:none}
 .pop .looks{display:flex;gap:14px;padding:10px 18px 6px;margin-top:6px;border-top:1px solid var(--line)}
 .looks button{font-size:12px;color:var(--mute);border-bottom:1px solid transparent;padding:2px 0}
@@ -135,6 +135,15 @@ main{order:1;flex:1 1 0;min-height:0;overflow-y:auto;padding:24px 20px;max-width
 .cnt.on{border-color:var(--ink)}
 .addb{width:46px;border-radius:14px;background:var(--acc);color:var(--onacc);font-size:22px;line-height:1;flex:none}
 .gh{font-size:12px;color:var(--mute);margin:18px 0 2px}
+.hi{width:32px;height:32px;flex:none;display:grid;place-items:center;margin:-4px -5px 0}
+.hi svg{width:25px;height:25px;fill:none;stroke:var(--h);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;transition:fill .2s}
+.hi.on svg{fill:var(--h)}
+.hi.on svg .cut{stroke:var(--paper);fill:none}.hi svg .nf{fill:none}
+.cups{display:flex;gap:8px;margin-top:8px}
+.cup{width:30px;height:36px;display:grid;place-items:center}
+.cup svg{width:28px;height:33px;stroke:var(--h);stroke-width:1.5;fill:none;stroke-linejoin:round;stroke-linecap:round}
+.cup svg .w{fill:var(--h);stroke:none;opacity:.8;transition:opacity .25s}
+.cup.empty svg .w{opacity:0}
 .trow{display:flex;align-items:flex-start;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
 .ck{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--ink);flex:none;margin-top:1px;position:relative;transition:background .15s}
 .ck.on{background:var(--acc);border-color:var(--acc)}
@@ -170,9 +179,12 @@ main{order:1;flex:1 1 0;min-height:0;overflow-y:auto;padding:24px 20px;max-width
     <div id="tdList"></div>
    </div>
    <div class="sec">
-    <div class="label">기분</div>
+    <div class="label">저널</div>
+    <div class="gh" style="margin-top:0">기분</div>
     <input type="range" class="grad unset" id="moodV" min="0" max="100" value="50" aria-label="기분의 위치">
     <div class="line"><input class="field" id="moodName" placeholder="기분 이름" maxlength="12" aria-label="기분 이름" style="flex:0 0 36%"><input class="field" id="moodMemo" placeholder="메모" maxlength="60" aria-label="기분 메모"></div>
+    <div class="gh" style="margin-top:22px">일기</div>
+    <textarea class="field" id="note" rows="7" maxlength="500" aria-label="일기"></textarea>
    </div>
    <div class="sec">
     <div class="label">지출</div>
@@ -183,10 +195,6 @@ main{order:1;flex:1 1 0;min-height:0;overflow-y:auto;padding:24px 20px;max-width
     </form>
     <div id="ocr" aria-live="polite"></div>
     <div id="spendList"></div>
-   </div>
-   <div class="sec">
-    <div class="label">일기</div>
-    <textarea class="field" id="note" rows="5" maxlength="300" aria-label="일기"></textarea>
    </div>
   </div>
  </div>
@@ -361,7 +369,7 @@ input[type=range]:not(.grad){width:100%;accent-color:var(--ink)}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 const KEY='life2027.v1';
-const HABITS=[['water','물 1.5L'],['sleep','7시간 수면'],['bed','12시 전 취침'],['workout','홈트'],['meal','만든 식사']];
+const HABITS=[['water','물 1.5L'],['bed','12시 전 취침'],['workout','홈트'],['meal','만든 식사']], CUPS=5;
 const LICENSE=['등록','필기','기능','도로주행','발급'];
 const STYLE=['재킷과 슬랙스','블라우스와 스커트','구두와 가방','주얼리와 머리'];
 const STAGES=['가고 싶은 곳','계획 중','다녀옴'];
@@ -381,15 +389,14 @@ const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim
 const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 const moodColor=v=>{const a=hex(PAL[look].mood[0]),b=hex(PAL[look].mood[1]);return 'rgb('+a.map((x,i)=>Math.round(x+(b[i]-x)*v/100)).join(',')+')'};
 
-const seed=()=>({mandal:null,todos:[{id:'ex1',t:'운전면허 학원 알아보기',due:'',d:0,ex:1}],events:[],days:{},trips:[0,0,0,0],license:0,outfits:0,style:[0,0,0,0],budgets:[],
- lib:[{k:'책',t:'데미안',s:4.5,r:'읽을 때마다 다른 문장이 남는다',ex:1}],
- travel:[{p:'그리스 · 이탈리아',st:1},{p:'제주',st:0,ex:1}],
- manual:[{s:'몸이 뭉치고 지칠 때',m:'마사지',ex:1}],weeks:{}});
+const seed=()=>({mandal:null,todos:[],events:[],days:{},trips:[0,0,0,0],license:0,outfits:0,style:[0,0,0,0],budgets:[],
+ lib:[],travel:[{p:'그리스 · 이탈리아',st:1}],manual:[],weeks:{}});
 let state=seed(), kind='책', shelf=0, selDay=TODAY, weekOff=0, editing=false, mcur=4, medit=false, hsel=null, hoff=0, calOff=0;
 const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}}};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}};
 const day=(k=TODAY)=>{const d=state.days[k]||(state.days[k]={h:{},spend:[],note:''});d.h=d.h||{};d.spend=d.spend||[];return d};
-const hval=(d,k)=>k==='water'?(d.h.water===true||d.h.water>=3):!!d.h[k];
+const cups=d=>d.h.water===true?CUPS:Math.max(0,Math.min(CUPS,+d.h.water||0));
+const hval=(d,k)=>k==='water'?cups(d)>=CUPS:!!d.h[k];
 const dayScore=d=>HABITS.filter(([k])=>hval(d,k)).length/HABITS.length;
 const touched=d=>dayScore(d)>0||d.moodV!=null||d.spend.length||d.note;
 
@@ -454,14 +461,18 @@ function rTodo(){
  let h='';
  if(show('todo')) h+='<div class="gh">할 일</div>'+(todos.map(x=>trow('todo',x.id,x.d,x.t,x.due?`<span class="tg ${!x.d&&x.due<TODAY?'late':''}">${rel(x.due)}</span>`:'',x.ex)).join('')||none);
  if(show('event')) h+='<div class="gh">일정</div>'+(evs.map(evRow).join('')||none);
- if(show('habit')) h+='<div class="gh">습관</div>'+HABITS.map(([k,n])=>{const c=hstats(k).cur;return trow('habit',k,hon(TODAY,k),n,c>1?`<span class="tg">연속 ${c}일</span>`:'')}).join('');
+ if(show('habit')) h+='<div class="gh">습관</div>'+HABITS.map(([k,n])=>{const on=hon(TODAY,k),c=hstats(k).cur,dn=cups(day());
+  const tags=(k==='water'?`<span class="tg">${dn} / ${CUPS}컵</span>`:'')+(c>1?`<span class="tg">연속 ${c}일</span>`:'');
+  const cupRow=k==='water'?'<div class="cups">'+Array.from({length:CUPS},(_,i)=>{const full=i<CUPS-dn;return `<button class="cup ${full?'':'empty'}" data-act="cup" data-i="${full?1:-1}" aria-label="${full?'한 컵 마심':'한 컵 되돌리기'}"><svg viewBox="0 0 24 28"><path class="w" d="M5.3 10h13.4l-1.3 14H6.6z"/><path d="M4 3.5h16l-2 21.5H6z"/></svg></button>`}).join('')+'</div>':'';
+  return `<div class="trow" style="--h:${HCOL[k]}"><button class="hi ${on?'on':''}" data-act="habit" data-k="${k}" aria-pressed="${on}" aria-label="${n}">${hicon(k)}</button><div class="tb"><div class="tt">${n}</div><div class="tgs">${tags}</div>${cupRow}</div></div>`}).join('');
  $('tdList').innerHTML=h;
 }
 
 /* 습관: 카드마다 잔디 지도와 오늘 체크. 카드를 누르면 그 습관의 통계 화면 */
 const HICON={water:'<path d="M12 3.5c3 3.6 5.5 6.6 5.5 9.8a5.5 5.5 0 0 1-11 0c0-3.2 2.5-6.2 5.5-9.8z"/>',
- sleep:'<path d="M19.5 14.5a8 8 0 0 1-10-10 8 8 0 1 0 10 10z"/>',bed:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
- workout:'<path d="M4 9.5v5M7 7v10M17 7v10M20 9.5v5M7 12h10"/>',meal:'<path d="M4 11h16a8 8 0 0 1-16 0zM9.5 8c0-1.5 1-1.5 1-3M13.5 8c0-1.5 1-1.5 1-3"/>'};
+ bed:'<circle cx="12" cy="12" r="8.5"/><path class="cut" d="M12 7.5V12l3 2"/>',
+ workout:'<rect x="2.5" y="9.2" width="3" height="5.6" rx="1"/><rect x="6.3" y="6.5" width="3.4" height="11" rx="1.2"/><rect x="14.3" y="6.5" width="3.4" height="11" rx="1.2"/><rect x="18.5" y="9.2" width="3" height="5.6" rx="1"/><rect x="9.7" y="11" width="4.6" height="2"/>',
+ meal:'<path d="M4 11h16a8 8 0 0 1-16 0z"/><path class="nf" d="M9.5 8c0-1.5 1-1.5 1-3M13.5 8c0-1.5 1-1.5 1-3"/>'};
 const HCOL={water:'#7FA8FF',sleep:'#A892FF',bed:'#FF8FB3',workout:'#FFA667',meal:'#5FCFA6'}, HGOAL={workout:3};
 const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 const hon=(kk,k)=>!!(state.days[kk]&&hval(day(kk),k));
@@ -469,7 +480,9 @@ const hname=k=>HABITS.find(h=>h[0]===k)[1];
 const hicon=k=>`<svg viewBox="0 0 24 24">${HICON[k]}</svg>`;
 const clock=m=>m==null?'—':(m<720?'오전 ':'오후 ')+((Math.floor(m/60)+11)%12+1)+':'+pad(m%60);
 const mins=t=>+t.slice(0,2)*60+ +t.slice(3);
-function toggleToday(k){const d=day(),v=!hval(d,k);d.h[k]=v;d.ht=d.ht||{};if(v){const n=new Date();d.ht[k]=pad(n.getHours())+':'+pad(n.getMinutes())}else delete d.ht[k]}
+function stamp(d,k,v){d.ht=d.ht||{};if(v){const n=new Date();d.ht[k]=pad(n.getHours())+':'+pad(n.getMinutes())}else delete d.ht[k]}
+function drink(n){const d=day(),c=Math.max(0,Math.min(CUPS,cups(d)+n));d.h.water=c;stamp(d,'water',c>=CUPS)}
+function toggleToday(k){const d=day();if(k==='water'){drink(cups(d)>=CUPS?-1:1);return}const v=!hval(d,k);d.h[k]=v;stamp(d,k,v)}
 function hstats(k){
  const keys=Object.keys(state.days).filter(x=>hon(x,k)).sort();
  let cur=0,d=new Date(NOW);d.setHours(0,0,0,0);if(!hon(TODAY,k))d=addDays(d,-1);
@@ -490,7 +503,7 @@ const md=k=>+k.slice(5,7)+'월 '+ +k.slice(8)+'일';
 function rHabits(){
  if(!hsel){
   $('hview').innerHTML='<div class="hgrid">'+HABITS.map(([k,n])=>{const on=hon(TODAY,k),st=hstats(k);
-   return `<div class="hcard card" style="--h:${HCOL[k]}" data-act="hopen" data-k="${k}" role="button" tabindex="0" aria-label="${n} 통계"><div class="hh">${hicon(k)}<span>${n}</span></div>${heat(k,10,monday(0))}<button class="hbtn ${on?'on':''}" data-act="hcheck" data-k="${k}" aria-pressed="${on}">${on?'✓'+(st.cur>1?' × '+st.cur:''):'체크'}</button></div>`}).join('')+'</div>';
+   return `<div class="hcard card" style="--h:${HCOL[k]}" data-act="hopen" data-k="${k}" role="button" tabindex="0" aria-label="${n} 통계"><div class="hh">${hicon(k)}<span>${n}</span></div>${heat(k,10,monday(0))}<button class="hbtn ${on?'on':''}" data-act="hcheck" data-k="${k}" aria-pressed="${on}">${on?'✓'+(st.cur>1?' × '+st.cur:''):k==='water'?'한 컵 · '+cups(day())+' / '+CUPS:'체크'}</button></div>`}).join('')+'</div>';
   return}
  const k=hsel,st=hstats(k),W=16,end=monday(-W*hoff),from=addDays(end,-7*(W-1)),to=addDays(end,6),pct=Math.min(100,Math.round(st.wk/st.goal*100));
  const tile=(icon,label,val,sub)=>`<div class="tile card"><div class="hh"><svg viewBox="0 0 24 24">${icon}</svg><span>${label}</span></div><b>${val}</b>${sub}</div>`;
@@ -686,7 +699,7 @@ $('shot').addEventListener('change',async e=>{
 /* 화면 전환 */
 const VIEWS=['today','habits','goals','money','taste','review'], R={today:rToday,habits:rHabits,goals:rGoals,money:rMoney,taste:rTaste,review:rReview};
 /* 오늘 안의 항목은 아래쪽 토글로, 여섯 메뉴는 오른쪽 위 메뉴 버튼으로 옮겨 다닌다 */
-const NAMES=['할 일','기분','지출','일기'], VNAMES={today:'오늘',habits:'습관',goals:'목표',money:'가계부',taste:'취향',review:'돌아보기'};
+const NAMES=['할 일','저널','지출'], VNAMES={today:'오늘',habits:'습관',goals:'목표',money:'가계부',taste:'취향',review:'돌아보기'};
 const dateStr=()=>NOW.getFullYear()+'년 '+(NOW.getMonth()+1)+'월 '+NOW.getDate()+'일 '+WD[NOW.getDay()]+'요일';
 let secCur=0;
 $('seg').innerHTML='<i class="thumb"></i>'+NAMES.map((n,j)=>`<button data-i="${j}">${n}</button>`).join('');
@@ -736,6 +749,7 @@ document.addEventListener('click',e=>{
  const a=b.dataset.act, i=+b.dataset.i, d=day();
  const stepTo=cur=>cur===i+1?i:i+1;
  if(a==='habit'||a==='hcheck') toggleToday(b.dataset.k);
+ else if(a==='cup') drink(i);
  else if(a==='tdAdd'){tdOpen=!tdOpen;$('tdDate').value=tdKind==='event'?TODAY:''}
  else if(a==='tdKind'){tdKind=b.dataset.k;$('tdDate').value=tdKind==='event'?TODAY:''}
  else if(a==='tdf') tdFilter=tdFilter===b.dataset.k?null:b.dataset.k;
@@ -820,7 +834,8 @@ setLook((()=>{try{return localStorage.getItem(KEY+'.look')}catch(e){}})()||(matc
 
 function start(d){
  state=Object.assign(seed(),load(),d&&d.days?d:{});
- state.budgets=state.budgets||[];state.todos=state.todos||[];state.events=state.events||[];
+ state.budgets=state.budgets||[];state.events=state.events||[];
+ for(const k of ['todos','lib','travel','manual']) state[k]=(state[k]||[]).filter(x=>!x.ex);
  if(!Array.isArray(state.mandal)||state.mandal.length!==8) state.mandal=seedMandal();
  orb.init();route();
 }
