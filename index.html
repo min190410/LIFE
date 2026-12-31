@@ -203,15 +203,8 @@ main{order:1;flex:1 1 0;min-height:0;overflow-y:auto;padding:24px 20px;max-width
   <div id="clBody"></div>
  </div>
  <div id="shelf-1" hidden>
-  <div class="cols">
-   <form id="libForm" class="form">
-    <div class="chips" id="libKind"></div>
-    <input class="field" id="libTitle" placeholder="제목" maxlength="60" aria-label="제목">
-    <div class="line" style="padding:14px 0 0"><input type="range" id="libStar" min="0" max="5" step="0.5" value="4" aria-label="별점"><span class="star" id="libStarV">★ 4.0</span></div>
-    <div class="line"><input class="field" id="libLine" placeholder="한 줄 평" maxlength="80" aria-label="한 줄 평"><button class="txt">남기기</button></div>
-   </form>
-   <div id="libList"></div>
-  </div>
+  <div style="text-align:right;margin-bottom:8px"><button class="rb" data-act="lbAdd" aria-label="책이나 영화 더하기" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><path d="M12 5.5v13M5.5 12h13"/></svg></button></div>
+  <div id="shelfSlot"></div>
  </div>
  <div id="shelf-2" hidden>
   <div class="cols">
@@ -494,6 +487,14 @@ select.field:invalid,select.field option[value=""]{color:var(--mute)}
 .wimg .ck{position:absolute;top:8px;left:8px;margin:0;background:color-mix(in srgb,#fff 80%,transparent)}
 .wimg .ck.on{background:var(--ink)}
 .wn{font-size:14px;line-height:1.35;overflow-wrap:anywhere}.wn.dn{text-decoration:line-through;color:var(--mute)}
+.shelfgl{width:100%;touch-action:pan-y}.shelfgl canvas{display:block;width:100%}
+.stars{display:flex;gap:6px;justify-content:center;padding:14px 0 6px;cursor:pointer}
+.stars.ro{justify-content:flex-start;padding:0;gap:2px;cursor:default}
+.st{position:relative;display:block;width:34px;height:34px;flex:none}.stars.ro .st{width:18px;height:18px}
+.st svg{position:absolute;left:0;top:0;width:34px;height:34px;fill:none;stroke:var(--line);stroke-width:1.4;stroke-linejoin:round}.stars.ro .st svg{width:18px;height:18px}
+.st>span{position:absolute;left:0;top:0;height:100%;overflow:hidden;pointer-events:none}
+.st>span svg{fill:var(--ink);stroke:var(--ink)}
+#lbPhotoL.has{color:var(--ink);background:var(--fill);border-radius:999px}
 .vw{width:100%;max-width:340px}
 #ofBig{position:relative;aspect-ratio:3/4;border-radius:20px;overflow:hidden}
 .th{flex:none;width:44px;height:44px;border-radius:12px;overflow:hidden;border:1px solid var(--cardb);margin-right:2px}.th img{width:100%;height:100%;object-fit:cover}
@@ -551,6 +552,16 @@ main{padding-top:14px}
 </div></div>
 <div class="modal" id="lookView" hidden><div class="vw"><div style="position:relative"><img id="lookImg" alt="" style="display:block;width:100%;max-height:64vh;object-fit:contain;border-radius:20px"><button class="rb" data-act="lookDel" id="lookDelB" aria-label="지우기" style="position:absolute;top:10px;right:10px"><svg viewBox="0 0 24 24"><path d="m7 7 10 10M17 7 7 17"/></svg></button></div><div class="chips" id="lookSe" style="padding:10px 0 0;justify-content:center"></div><textarea class="field" id="lookMemo" rows="2" maxlength="200" aria-label="메모" style="margin-top:10px"></textarea></div></div>
 <div class="modal" id="ofView" hidden><div class="vw"><div id="ofBig"></div><div class="split" style="align-items:center;margin-top:10px;color:#fff"><b id="ofName"></b><span style="display:flex;gap:8px"><button class="rb" data-act="ofWear" id="ofWearB" title="오늘 입기"><svg viewBox="0 0 24 24"><path d="m6 12.5 4 4 8-9"/></svg></button><button class="rb" data-act="ofDel" aria-label="지우기" title="지우기"><svg viewBox="0 0 24 24"><path d="m7 7 10 10M17 7 7 17"/></svg></button></span></div></div></div>
+<div class="modal bottom" id="lbSheet" hidden><div class="sheet card" role="dialog" aria-modal="true" aria-label="책이나 영화 더하기">
+ <div class="grab"></div>
+ <form id="lbForm">
+  <div class="line" style="align-items:center;margin-top:0"><div class="chips" id="lbKind" style="padding:0;flex:1"></div><label class="ib" for="lbPhoto" id="lbPhotoL" aria-label="표지나 포스터" title="표지나 포스터"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="8.5" cy="10" r="1.6"/><path d="m4 17 5-4.5 3.5 3 3-2.5 4.5 4"/></svg></label><input type="file" id="lbPhoto" accept="image/*" hidden><button class="ib" aria-label="저장" title="저장"><svg viewBox="0 0 24 24"><path d="M5 4.5h11l3 3v12H5zM8 4.5v5h7v-5M8 19.5v-6h8v6"/></svg></button></div>
+  <div class="line"><label class="fl">제목<input class="field" id="lbTitle" maxlength="60"></label><label class="fl" style="flex:0 0 40%">날짜<input class="field" type="date" id="lbDate"></label></div>
+  <div class="stars" id="lbStars" role="slider" aria-label="별점" aria-valuemin="0" aria-valuemax="5" tabindex="0"></div>
+  <label class="fl">후기<textarea class="field" id="lbRev" rows="4" maxlength="600"></textarea></label>
+ </form>
+</div></div>
+<div class="modal" id="lbView" hidden><div class="vw"><div class="card" style="padding:16px;position:relative;background:var(--paper)"><button class="rb" data-act="lbDel" aria-label="지우기" style="position:absolute;top:12px;right:12px;z-index:1"><svg viewBox="0 0 24 24"><path d="m7 7 10 10M17 7 7 17"/></svg></button><div id="lbBody"></div></div></div></div>
 <div class="modal bottom" id="tdModal" hidden><div class="sheet card" role="dialog" aria-modal="true" aria-label="할 일 더하기">
  <div class="grab"></div>
  <form id="tdForm">
@@ -793,6 +804,58 @@ const shrink=(file,max,alpha)=>new Promise((ok,no)=>{const im=new Image(),u=URL.
 const SHI=['<path d="M12 9.500V8.300a2 2 0 1 0-2-2M12 9.500l8.300 6.200a1 1 0 0 1-.6 1.800H4.300a1 1 0 0 1-.6-1.800z"/>'.replace(/00/g,''),
  '<path d="M12 6.500C10.300 5.300 8 5 5 5v12.500c3 0 5.300.3 7 1.500 1.700-1.200 4-1.500 7-1.500V5c-3 0-5.300.3-7 1.500zM12 6.500V19"/>'.replace(/00/g,''),
  '<path d="M20.500 3.500 3.500 10.500l6.500 3.500 3.500 6.500zM10 14l4.500-4.500"/>'.replace(/00/g,'')];
+/* 서재: 책과 영화를 3D 책장에 표지로 세워 둔다 */
+let lbOpen=false, lbStar=0, lbShot='', lbCur=null;
+const STARP='M12 3.600l2.600 5.300 5.800.800-4.200 4.100 1 5.800L12 16.900l-5.200 2.700 1-5.800-4.200-4.100 5.800-.800z'.replace(/(\d)00/g,'$1');
+const starRow=v=>Array.from({length:5},(_,i)=>{const f=Math.max(0,Math.min(1,v-i));return `<span class="st"><svg viewBox="0 0 24 24"><path d="${STARP}"/></svg><span style="width:${f*100}%"><svg viewBox="0 0 24 24"><path d="${STARP}"/></svg></span></span>`}).join('');
+const shelf3d=(()=>{
+ let r,scene,cam,grp,ok=false,sig='',meshes=[],tx=0,ty=0,cx=0,cy=0,run=false,pick=null,totalH=4.4;
+ const el=document.createElement('div');el.className='shelfgl';
+ const COLS=4,CW=1.22,RH=2.05,BH=1.66,WW=COLS*CW+.5,FOV=24;
+ function init(){if(!window.THREE)return;try{
+   r=new THREE.WebGLRenderer({antialias:true,alpha:true});r.setPixelRatio(Math.min(devicePixelRatio||1,2));el.appendChild(r.domElement);
+   scene=new THREE.Scene();cam=new THREE.PerspectiveCamera(FOV,1,.1,200);
+   scene.add(new THREE.HemisphereLight(0xffffff,0xc4cad8,1.05));const dl=new THREE.DirectionalLight(0xffffff,.5);dl.position.set(-3,5,6);scene.add(dl);
+   grp=new THREE.Group();scene.add(grp);
+   const ray=new THREE.Raycaster(),v=new THREE.Vector2();let down=null;
+   el.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY]});
+   el.addEventListener('pointermove',e=>{const b=el.getBoundingClientRect();tx=((e.clientX-b.left)/b.width-.5)*.3;ty=((e.clientY-b.top)/b.height-.5)*.08;kick()});
+   el.addEventListener('pointerleave',()=>{tx=ty=0;kick()});
+   el.addEventListener('pointerup',e=>{const d=down;down=null;if(!d||Math.hypot(e.clientX-d[0],e.clientY-d[1])>8)return;const b=el.getBoundingClientRect();
+    v.set((e.clientX-b.left)/b.width*2-1,-((e.clientY-b.top)/b.height*2-1));ray.setFromCamera(v,cam);const h=ray.intersectObjects(meshes)[0];if(h&&pick)pick(h.object.userData.id)});
+   addEventListener('resize',()=>{size();kick()});
+   ok=true}catch(e){ok=false}}
+ function kick(){if(ok&&!run){run=true;requestAnimationFrame(tick)}}
+ function tick(){cx+=(tx-cx)*.12;cy+=(ty-cy)*.12;grp.rotation.y=-.2+cx;grp.rotation.x=.07+cy;r.render(scene,cam);
+  if(Math.abs(tx-cx)>.001||Math.abs(ty-cy)>.001)requestAnimationFrame(tick);else run=false}
+ function label(t,bg,ink){const c=document.createElement('canvas');c.width=256;c.height=384;const g=c.getContext('2d');g.fillStyle=bg;g.fillRect(0,0,256,384);
+  g.fillStyle=ink;g.font='600 36px Pretendard,sans-serif';g.textBaseline='top';let line='',y=36;
+  for(const ch of [...t]){if(g.measureText(line+ch).width>200){g.fillText(line,28,y);line=ch;y+=46;if(y>300)break}else line+=ch}
+  if(y<=300)g.fillText(line,28,y);return new THREE.CanvasTexture(c)}
+ function size(){if(!ok)return;const w=el.clientWidth;if(!w)return;const h=Math.round(w*totalH/WW);r.setSize(w,h,false);r.domElement.style.width='100%';r.domElement.style.height='auto';
+  cam.aspect=w/h;cam.position.set(0,0,totalH/2/Math.tan(FOV*Math.PI/360)*1.12+.6);cam.updateProjectionMatrix()}
+ function build(items){const mono=look==='mono';
+  while(grp.children.length){const o=grp.children.pop();o.geometry&&o.geometry.dispose();[].concat(o.material||[]).forEach(m=>{m.map&&m.map.dispose();m.dispose()})}
+  meshes=[];const rows=Math.max(2,Math.ceil(items.length/COLS));totalH=rows*RH+.25;
+  const bm=new THREE.MeshStandardMaterial({color:mono?'#26262B':'#FFFFFF',transparent:true,opacity:mono?.92:.72,roughness:.25}),
+        back=new THREE.MeshStandardMaterial({color:mono?'#151518':'#F4F6FA',transparent:true,opacity:mono?.7:.5,roughness:.6});
+  const bp=new THREE.Mesh(new THREE.BoxGeometry(WW,totalH,.04),back);bp.position.z=-.36;grp.add(bp);
+  for(const x of [-WW/2,WW/2]){const sd=new THREE.Mesh(new THREE.BoxGeometry(.07,totalH,.72),bm.clone());sd.position.x=x;grp.add(sd)}
+  const top=new THREE.Mesh(new THREE.BoxGeometry(WW,.07,.72),bm.clone());top.position.y=totalH/2-.035;grp.add(top);
+  for(let k=0;k<rows;k++){const y=totalH/2-(k+1)*RH-.06;const b=new THREE.Mesh(new THREE.BoxGeometry(WW,.08,.72),bm.clone());b.position.y=y;grp.add(b)}
+  items.forEach((it,i)=>{const row=Math.floor(i/COLS),col=i%COLS,movie=it.k==='영화',dep=movie?.05:.2;
+   const side=new THREE.MeshStandardMaterial({color:mono?'#3A3A40':(movie?'#E9ECF2':'#FBFBF8'),roughness:.5});
+   const face=new THREE.MeshBasicMaterial({color:'#ffffff'});
+   const m=new THREE.Mesh(new THREE.BoxGeometry(1.06,BH,dep),[side,side,side,side,face,side]);
+   m.position.set((col-(COLS-1)/2)*CW,totalH/2-(row+1)*RH-.02+BH/2,movie?-.12:0);m.rotation.y=((i*37)%7-3)*.012;m.userData.id=it.id;grp.add(m);meshes.push(m);
+   if(it.img&&IMG[it.img]){const im=new Image();im.onload=()=>{const a=Math.max(.8,Math.min(1.14,im.width/im.height*BH));m.scale.x=a/1.06;const t=new THREE.Texture(im);t.needsUpdate=true;face.map=t;face.needsUpdate=true;kick()};im.src=IMG[it.img]}
+   else{const pal=PAL[look].blocks;face.map=label(it.t||'',mono?'#2E2E33':pal[i%pal.length],mono?'#ECECE8':'#2B2B33')}});
+  size()}
+ function show(slot,items,cb){if(!ok)return false;pick=cb;if(el.parentNode!==slot)slot.appendChild(el);
+  const ns=look+'|'+items.map(b=>b.id+':'+(b.img&&IMG[b.img]?1:0)+b.t+b.k).join(',');
+  if(ns!==sig){sig=ns;build(items)}else size();kick();return true}
+ return {init,show};
+})();
 function rTaste(){
  $('shelves').innerHTML=SHELVES.map((n,i)=>`<button class="rb shb ${i===shelf?'on':''}" data-act="shelf" data-i="${i}" aria-label="${n}" title="${n}" aria-pressed="${i===shelf}"><svg viewBox="0 0 24 24">${SHI[i]}</svg></button>`).join('');
  SHELVES.forEach((_,i)=>$('shelf-'+i).hidden=i!==shelf);
@@ -827,8 +890,15 @@ function rTaste(){
  for(const [id,on] of [['clSheet',clOpen],['wsSheet',wsOpen],['ofSheet',ofOpen],['lookView',!!viewCur],['ofView',!!oc]]) if($(id).hidden===on) $(id).hidden=!on;
  if(viewCur){$('lookImg').src=IMG[viewCur.id]||'';const lk=viewCur.look&&state.looks.find(o=>o.id===viewCur.id);$('lookMemo').hidden=$('lookDelB').hidden=$('lookSe').hidden=!lk;if(lk)$('lookSe').innerHTML=SEASONS.map((n,i)=>{const on=(lk.se||[]).includes(i);return `<button type="button" class="chip ${on?'on':''}" data-act="lookSe" data-i="${i}" aria-pressed="${on}">${n}</button>`}).join('');if(lk&&document.activeElement!==$('lookMemo'))$('lookMemo').value=lk.m||''}
  if(oc){$('ofBig').innerHTML=collage(oc);$('ofName').textContent=oc.n||'';const on=day().fit===oc.id;$('ofWearB').setAttribute('aria-pressed',on);$('ofWearB').setAttribute('aria-label',on?'오늘 입기 취소':'오늘 입기')}
- $('libKind').innerHTML=['책','영화'].map(k=>`<button type="button" class="chip ${k===kind?'on':''}" data-act="kind" data-k="${k}">${k}</button>`).join('');
- $('libList').innerHTML=state.lib.map((b,i)=>`<div class="item"><div class="t"><h3>${esc(b.t)}${b.ex?'<span class="ex">예시</span>':''}</h3><span class="star">★ ${b.s.toFixed(1)}</span></div><p>${b.k}${b.r?' · '+esc(b.r):''}<button class="x" data-act="dellib" data-i="${i}" title="지우기">${XI}</button></p></div>`).join('');
+ state.lib.forEach(b=>{if(!b.id)b.id=uid()});
+ const lbs=state.lib.slice().sort((a,b)=>(b.d||'')<(a.d||'')?-1:1);
+ if(shelf===1) shelf3d.show($('shelfSlot'),lbs,id=>{lbCur=id;refresh()});
+ $('lbKind').innerHTML=[['책','도서'],['영화','영화']].map(([k,n])=>`<button type="button" class="chip ${k===kind?'on':''}" data-act="kind" data-k="${k}" aria-pressed="${k===kind}">${n}</button>`).join('');
+ $('lbStars').innerHTML=starRow(lbStar);$('lbStars').setAttribute('aria-valuenow',lbStar);
+ $('lbPhotoL').classList.toggle('has',!!lbShot);
+ const lc=lbCur&&state.lib.find(b=>b.id===lbCur);
+ for(const [id,on] of [['lbSheet',lbOpen],['lbView',!!lc]]) if($(id).hidden===on) $(id).hidden=!on;
+ if(lc) $('lbBody').innerHTML=`${lc.img&&IMG[lc.img]?`<img src="${IMG[lc.img]}" alt="" style="display:block;max-width:60%;max-height:38vh;margin:0 auto 14px;border-radius:10px;box-shadow:var(--shadow)">`:''}<b style="font-size:16px;display:block;padding-right:40px">${esc(lc.t)}</b><div class="small" style="margin:2px 0 8px">${lc.k==='책'?'도서':'영화'}${lc.d?' · '+lc.d.replace(/-/g,'.'):''}</div><div class="stars ro">${starRow(lc.s||0)}</div>${lc.r?`<div style="white-space:pre-wrap;margin-top:10px;font-size:14px">${esc(lc.r)}</div>`:''}`;
  $('tripList').innerHTML=state.travel.map((t,i)=>`<div class="item"><div class="t"><h3>${esc(t.p)}${t.ex?'<span class="ex">예시</span>':''}</h3><button class="chip" data-act="stage" data-i="${i}">${STAGES[t.st]}</button></div><p><button class="x" style="padding-left:0" data-act="deltrip" data-i="${i}" title="지우기">${XI}</button></p></div>`).join('');
 }
 
@@ -1063,6 +1133,8 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('[data-act]'); if(!b) return;
  {const a=b.dataset.act,i=+b.dataset.i,k=b.dataset.k;let hit=true;
   if(a==='clTab') clTab=i;
+  else if(a==='lbAdd'){lbOpen=true;lbStar=0;lbShot='';$('lbTitle').value='';$('lbRev').value='';$('lbDate').value=TODAY}
+  else if(a==='lbDel'){const n=state.lib.findIndex(b=>b.id===lbCur);if(n>=0){if(state.lib[n].img)imgDel(state.lib[n].img);state.lib.splice(n,1)}lbCur=null}
   else if(a==='clAdd'){if(clTab===0){clOpen=true;clPick=[clSeason<0?NOWSE:clSeason];clNewCat=clCat||'상의';clShot='';$('clName').value=''}
    else if(clTab===1){ofOpen=true;ofPick=[];ofSe=-1;ofCat='상의'}
    else if(clTab===2){$('lookFile').click();return}
@@ -1115,7 +1187,7 @@ document.addEventListener('click',e=>{
  else if(a==='style') state.style[i]=state.style[i]?0:1;
  else if(a==='shelf') shelf=i;
  else if(a==='kind') kind=b.dataset.k;
- else if(a==='dellib') state.lib.splice(i,1);
+
  else if(a==='stage') state.travel[i].st=(state.travel[i].st+1)%3;
  else if(a==='deltrip') state.travel.splice(i,1);
  else if(a==='delman') state.manual.splice(i,1);
@@ -1188,11 +1260,15 @@ $('budgetForm').addEventListener('submit',e=>{e.preventDefault();
  const b=state.budgets.find(x=>x.n===n), a=digits($('bAmt').value);
  if(b) b.a=a; else state.budgets.push({n,a});
  $('bName').value='';$('bAmt').value='';refresh()});
-$('libStar').addEventListener('input',e=>{$('libStarV').textContent='★ '+(+e.target.value).toFixed(1)});
-$('libForm').addEventListener('submit',e=>{e.preventDefault();
- const t=$('libTitle').value.trim(); if(!t) return;
- state.lib.unshift({k:kind,t,s:+$('libStar').value,r:$('libLine').value.trim()});
- $('libTitle').value='';$('libLine').value='';refresh()});
+$('lbStars').addEventListener('click',e=>{const st=e.target.closest('.st');if(!st)return;const i=[...st.parentNode.children].indexOf(st),b=st.getBoundingClientRect(),v=i+((e.clientX-b.left)<b.width/2?.5:1);lbStar=lbStar===v?0:v;refresh()});
+$('lbStars').addEventListener('keydown',e=>{const k={ArrowLeft:-.5,ArrowRight:.5}[e.key];if(k){e.preventDefault();lbStar=Math.max(0,Math.min(5,lbStar+k));refresh()}});
+$('lbPhoto').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{lbShot=await shrink(f,700)}catch(err){lbShot=''}refresh()});
+$('lbForm').addEventListener('submit',e=>{e.preventDefault();
+ const t=$('lbTitle').value.trim(); if(!t&&!lbShot) return;
+ const b={id:uid(),k:kind,t,d:$('lbDate').value||TODAY,s:lbStar,r:$('lbRev').value.trim()};
+ if(lbShot){b.img=uid();imgPut(b.img,lbShot);lbShot=''}
+ state.lib.push(b);lbOpen=false;refresh()});
+for(const [id,f] of [['lbSheet',()=>lbOpen=false],['lbView',()=>lbCur=null]]) $(id).addEventListener('click',e=>{if(e.target===$(id)){f();refresh()}});
 $('tripForm').addEventListener('submit',e=>{e.preventDefault();
  const p=$('tripPlace').value.trim(); if(!p) return;
  state.travel.push({p,st:0});$('tripPlace').value='';refresh()});
@@ -1215,7 +1291,7 @@ function start(d){
  state.budgets=state.budgets||[];state.events=state.events||[];
  for(const k of ['todos','lib','travel','manual']) state[k]=(state[k]||[]).filter(x=>!x.ex);
  if(!Array.isArray(state.mandal)||state.mandal.length!==8) state.mandal=seedMandal();
- orb.init();cups3d.init();route();
+ orb.init();cups3d.init();shelf3d.init();route();
 }
 window.claude?.hot?.snapshot?.(()=>state);
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
