@@ -553,6 +553,10 @@ html.m #hview{max-height:calc(100dvh - 40px)}
 html.m #shelfSlot{margin:0 -20px}html.m .shelfgl{margin:0;width:100%}
 .zc,.mblk i{white-space:pre-line}
 .zc{overflow-wrap:anywhere}textarea.zc{overflow-y:auto}
+.jph{display:flex;align-items:center;gap:8px;margin-top:10px}
+#jnThumbs,.jpg{display:flex;gap:8px;overflow-x:auto;flex:1;min-width:0}.jpg{margin-top:10px}
+.jt{flex:none;width:56px;height:56px;border-radius:12px;overflow:hidden;border:1px solid var(--cardb)}.jt img{width:100%;height:100%;object-fit:cover;display:block}
+.jpg .jt{width:84px;height:84px;border-radius:14px}
 .vw{width:100%;max-width:340px}
 #ofBig{position:relative;aspect-ratio:3/4;border-radius:20px;overflow:hidden}
 .th{flex:none;width:44px;height:44px;border-radius:12px;overflow:hidden;border:1px solid var(--cardb);margin-right:2px}.th img{width:100%;height:100%;object-fit:cover}
@@ -581,7 +585,8 @@ main{padding-top:14px}
  <div class="grab"></div>
  <div class="small" id="jnDate" style="margin-bottom:4px"></div>
  <div class="moodwrap"><input type="range" class="grad unset" id="moodV" min="0" max="100" value="50" aria-label="기분의 위치"><div class="bubble" id="moodBub" hidden><input id="moodName" maxlength="12" aria-label="기분 이름"></div></div>
- <textarea class="field" id="note" rows="6" maxlength="500" aria-label="일기"></textarea>
+ <textarea class="field" id="note" rows="5" maxlength="500" aria-label="일기"></textarea>
+ <div class="jph"><label class="ib" for="jnPhoto" aria-label="사진 찍거나 고르기" title="사진"><svg viewBox="0 0 24 24"><path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2l1.5-2h6L16.5 7h2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z"/><circle cx="12" cy="13" r="3.5"/></svg></label><input type="file" id="jnPhoto" accept="image/*" multiple hidden><div id="jnThumbs"></div></div>
 </div></div>
 <div class="modal bottom" id="evSheet" hidden><div class="sheet card" role="dialog" aria-modal="true" aria-label="일정 더하기">
  <div class="grab"></div>
@@ -681,7 +686,7 @@ const cups=d=>d.h.water===true?CUPS:Math.max(0,Math.min(CUPS,+d.h.water||0));
 const plan=d=>(d.wo=(d.wo||[]).map(o=>typeof o==='string'?{id:o,d:1}:o));
 const hval=(d,k)=>k==='water'?cups(d)>=CUPS:k==='workout'?d.h.workout===true||(plan(d).length>0&&plan(d).every(o=>o.d)):!!d.h[k];
 const dayScore=d=>HABITS.filter(([k])=>hval(d,k)).length/HABITS.length;
-const touched=d=>dayScore(d)>0||d.moodV!=null||d.spend.length||d.note||d.weather;
+const touched=d=>dayScore(d)>0||d.moodV!=null||d.spend.length||d.note||d.weather||(d.ph&&d.ph.length);
 
 const MPOS=[0,1,2,3,5,6,7,8];
 const mk=(n,t)=>({n,items:Array.from({length:8},(_,i)=>({t:t[i]||'',d:0}))});
@@ -718,6 +723,7 @@ function rToday(){
  $('moodBub').hidden=jd.moodV==null||moodDrag||!(moodShown||jd.moodName);
  if(document.activeElement!==mv) mv.value=jd.moodV==null?50:jd.moodV;
  $('jnDate').textContent=(+jKey.slice(5,7))+'/'+(+jKey.slice(8));
+ $('jnThumbs').innerHTML=(jd.ph||[]).map(id=>IMG[id]?`<button class="jt" data-act="jnPh" data-k="${id}" aria-label="사진 크게 보기"><img src="${IMG[id]}" alt=""></button>`:'').join('');
  if($('jnSheet').hidden===jnOpen){$('jnSheet').hidden=!jnOpen;if(jnOpen)setTimeout(bubPos,30)}
  if($('evSheet').hidden===evOpen){$('evSheet').hidden=!evOpen;if(evOpen)setTimeout(()=>$('evText').focus(),30)}
  for(const [id,f] of [['moodName','moodName'],['note','note']]) if(document.activeElement!==$(id)) $(id).value=jd[f]||'';
@@ -998,7 +1004,7 @@ function rTaste(){
  $('lkSe').innerHTML=SEASONS.map((n,i)=>`<button type="button" class="chip ${lkPick.includes(i)?'on':''}" data-act="lkPick" data-i="${i}" aria-pressed="${lkPick.includes(i)}">${n}</button>`).join('');
  const oc=ofCur&&state.fits.find(o=>o.id===ofCur);
  for(const [id,on] of [['clSheet',clOpen],['wsSheet',wsOpen],['lkSheet',lkOpen],['ofSheet',ofOpen],['ofEdit',ofStep===1],['lookView',!!viewCur],['ofView',!!oc]]) if($(id).hidden===on) $(id).hidden=!on;
- if(viewCur){$('lookImg').src=IMG[viewCur.id]||'';const lk=viewCur.look&&state.looks.find(o=>o.id===viewCur.id);$('lookMemo').hidden=$('lookDelB').hidden=$('lookSe').hidden=!lk;if(lk)$('lookSe').innerHTML=SEASONS.map((n,i)=>{const on=(lk.se||[]).includes(i);return `<button type="button" class="chip ${on?'on':''}" data-act="lookSe" data-i="${i}" aria-pressed="${on}">${n}</button>`}).join('');if(lk&&document.activeElement!==$('lookMemo'))$('lookMemo').value=lk.m||''}
+ if(viewCur){$('lookImg').src=IMG[viewCur.id]||'';const lk=viewCur.look&&state.looks.find(o=>o.id===viewCur.id);$('lookMemo').hidden=$('lookSe').hidden=!lk;$('lookDelB').hidden=!lk&&!viewCur.jn;if(lk)$('lookSe').innerHTML=SEASONS.map((n,i)=>{const on=(lk.se||[]).includes(i);return `<button type="button" class="chip ${on?'on':''}" data-act="lookSe" data-i="${i}" aria-pressed="${on}">${n}</button>`}).join('');if(lk&&document.activeElement!==$('lookMemo'))$('lookMemo').value=lk.m||''}
  if(oc){$('ofBig').innerHTML=collage(oc);$('ofName').textContent=oc.n||'';const on=day().fit===oc.id;$('ofWearB').setAttribute('aria-pressed',on);$('ofWearB').setAttribute('aria-label',on?'오늘 입기 취소':'오늘 입기')}
  state.lib.forEach(b=>{if(!b.id)b.id=uid()});
  const lbs=state.lib.slice().sort((a,b)=>(b.d||'')<(a.d||'')?-1:1);
@@ -1031,13 +1037,13 @@ function rReview(){
  const evOn={};for(const x of state.events){const e=x.end&&x.end>x.date?x.end:x.date;let dt=new Date(x.date+'T00:00:00'),n=0;for(;dkey(dt)<=e&&n<400;dt=addDays(dt,1),n++)(evOn[dkey(dt)]=evOn[dkey(dt)]||[]).push(x)}
  let h=WD.map(w=>`<span>${w}</span>`).join('')+'<i></i>'.repeat(first);
  for(let i=1;i<=n;i++){const k=ym+'-'+pad(i), x=state.days[k], has=!sched&&x&&x.moodV!=null, ev=evOn[k];
-  const dot=sched?(ev?'ev'+(ev.every(o=>o.d)?' dn':''):''):(x&&x.note?'ev':'');
+  const dot=sched?(ev?'ev'+(ev.every(o=>o.d)?' dn':''):''):(x&&(x.note||(x.ph&&x.ph.length))?'ev':'');
   h+=`<button class="${has?'has':''} ${dot} ${k===selDay?'sel':''} ${k===TODAY?'td':''}" ${has?`style="background:${moodColor(x.moodV)};color:var(${look==='mono'&&x.moodV<50?'--ink':'--onmood'})"`:''} data-act="day" data-k="${k}" aria-label="${m+1}월 ${i}일">${i}</button>`}
  $('cal').innerHTML=h;
  if(!sched){
-  const jr=d&&(d.moodV!=null||d.moodName||d.note||d.weather), more=d&&d.note;
+  const jr=d&&(d.moodV!=null||d.moodName||d.note||d.weather||(d.ph&&d.ph.length)), more=d&&(d.note||(d.ph&&d.ph.length));
   $('dayView').innerHTML=jr?`<div class="sw wrow ${jSw?'open':''}" data-sw="j"><span class="swa "><button class="rb" data-act="jnEdit" aria-label="고치기" title="고치기"><svg viewBox="0 0 24 24"><path d="M4.5 19.5h4L19.5 8.5l-4-4-11 11v4zM13.5 6.5l4 4"/></svg></button><button class="rb" data-act="jnDel" aria-label="지우기" title="지우기"><svg viewBox="0 0 24 24"><path d="M5 7.5h14M10 4.5h4M7 7.5l.8 11a1.5 1.5 0 0 0 1.5 1.4h5.4a1.5 1.5 0 0 0 1.5-1.4l.8-11M10.5 11v5.5M13.5 11v5.5"/></svg></button></span><div class="swc"><button class="row acc" data-act="jopen" aria-expanded="${jOpen}" ${more?'':'disabled'}><span>${d.moodV!=null?`<i class="mdot" style="background:${moodColor(d.moodV)}"></i>`:''}${esc(d.moodName||(d.moodV!=null?'기분':'일기'))}</span>${more?'<svg viewBox="0 0 24 24"><path d="m6 9.5 6 6 6-6"/></svg>':''}</button></div></div>`+
-    (jOpen&&more?`<div class="jtxt">${esc(d.note||'')}</div>`:'')
+    (jOpen&&more?`<div class="jtxt">${esc(d.note||'')}${d.ph&&d.ph.length?`<div class="jpg">${d.ph.map(id=>IMG[id]?`<button class="jt" data-act="jnPh" data-k="${id}" aria-label="사진 크게 보기"><img src="${IMG[id]}" alt=""></button>`:'').join('')}</div>`:''}</div>`:'')
    :'';
   return}
  const m0=new Date(sd);m0.setDate(m0.getDate()-((m0.getDay()+6)%7));
@@ -1302,7 +1308,8 @@ document.addEventListener('click',e=>{
   else if(a==='lkPick') lkPick=lkPick.includes(i)?lkPick.filter(x=>x!==i):[...lkPick,i].sort();
   else if(a==='imgOpen') viewCur={id:k};
   else if(a==='lookSe'){const o=viewCur&&state.looks.find(x=>x.id===viewCur.id);if(o){const se=o.se||[];o.se=se.includes(i)?se.filter(x=>x!==i):[...se,i].sort()}}
-  else if(a==='lookDel'){state.looks=state.looks.filter(o=>o.id!==viewCur.id);imgDel(viewCur.id);viewCur=null}
+  else if(a==='lookDel'){if(viewCur.jn){const d=state.days[viewCur.jn];if(d)d.ph=(d.ph||[]).filter(x=>x!==viewCur.id)}else state.looks=state.looks.filter(o=>o.id!==viewCur.id);imgDel(viewCur.id);viewCur=null}
+  else if(a==='jnPh') viewCur={id:k,jn:b.closest('#jnSheet')?jKey:selDay};
   else if(a==='wsDone'){const x=state.wish.find(o=>o.id===k);if(x)x.d=x.d?0:1}
   else if(a==='wsDel'){swOpen=null;const x=state.wish.find(o=>o.id===k);if(x&&x.img)imgDel(x.img);state.wish=state.wish.filter(o=>o.id!==k)}
   else hit=false;
@@ -1317,7 +1324,7 @@ document.addEventListener('click',e=>{
  if(a==='lgcat') lgOpen=lgOpen===b.dataset.k?null:b.dataset.k;
  if(a==='jopen') jOpen=!jOpen;
  if(a==='jnEdit'){jnOpen=true;jKey=selDay;moodShown=false;jSw=null;refresh();return}
- if(a==='jnDel'){const d=state.days[selDay];if(d){delete d.moodV;delete d.moodName;delete d.note;delete d.weather}jSw=null;jOpen=false;refresh();return}
+ if(a==='jnDel'){const d=state.days[selDay];if(d){delete d.moodV;delete d.moodName;delete d.note;delete d.weather;(d.ph||[]).forEach(imgDel);delete d.ph}jSw=null;jOpen=false;refresh();return}
  if(a==='day') jOpen=false;
  if(a==='habit'||a==='hcheck') toggleToday(b.dataset.k);
  else if(a==='cup') drink(i);
@@ -1375,6 +1382,8 @@ $('clForm').addEventListener('submit',e=>{e.preventDefault();
 $('clPhoto').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{clShot=await shrink(f,640,true)}catch(err){clShot=''}refresh()});
 $('clCat').addEventListener('change',e=>{clNewCat=e.target.value});
 $('clBody').addEventListener('change',e=>{const f=e.target.dataset.f;if(!f)return;if(f==='se')clSeason=+e.target.value;else if(f==='lse')lkSeason=+e.target.value;else clCat=e.target.value;refresh()});
+$('jnPhoto').addEventListener('change',async e=>{const fs=[...e.target.files];e.target.value='';const d=day(jKey);d.ph=d.ph||[];
+ for(const f of fs){try{const id=uid();imgPut(id,await shrink(f,1200));d.ph.push(id)}catch(err){}}save();refresh()});
 /* 백업: 기록과 사진을 파일 하나로 내려받고, 그 파일로 되돌린다 */
 let bkPending=null;
 function bkDown(){const data=JSON.stringify({app:'life2027',v:1,at:new Date().toISOString(),state,images:IMG});
