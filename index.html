@@ -561,6 +561,8 @@ html.m #shelfSlot{margin:0 -20px}html.m .shelfgl{margin:0;width:100%}
 #zmBox img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
 #zmRange{accent-color:var(--ink)}
 .ci.cl[data-act]{cursor:pointer}
+#dayView .swa{top:23px}
+#dayView .acc[aria-disabled=true]{cursor:default}
 .vw{width:100%;max-width:340px}
 #ofBig{position:relative;aspect-ratio:3/4;border-radius:20px;overflow:hidden}
 .th{flex:none;width:44px;height:44px;border-radius:12px;overflow:hidden;border:1px solid var(--cardb);margin-right:2px}.th img{width:100%;height:100%;object-fit:cover}
@@ -1049,8 +1051,8 @@ function rReview(){
  $('cal').innerHTML=h;
  if(!sched){
   const jr=d&&(d.moodV!=null||d.moodName||d.note||d.weather||(d.ph&&d.ph.length)), more=d&&(d.note||(d.ph&&d.ph.length));
-  $('dayView').innerHTML=jr?`<div class="sw wrow ${jSw?'open':''}" data-sw="j"><span class="swa "><button class="rb" data-act="jnEdit" aria-label="고치기" title="고치기"><svg viewBox="0 0 24 24"><path d="M4.5 19.5h4L19.5 8.5l-4-4-11 11v4zM13.5 6.5l4 4"/></svg></button><button class="rb" data-act="jnDel" aria-label="지우기" title="지우기"><svg viewBox="0 0 24 24"><path d="M5 7.5h14M10 4.5h4M7 7.5l.8 11a1.5 1.5 0 0 0 1.5 1.4h5.4a1.5 1.5 0 0 0 1.5-1.4l.8-11M10.5 11v5.5M13.5 11v5.5"/></svg></button></span><div class="swc"><button class="row acc" data-act="jopen" aria-expanded="${jOpen}" ${more?'':'disabled'}><span>${d.moodV!=null?`<i class="mdot" style="background:${moodColor(d.moodV)}"></i>`:''}${esc(d.moodName||(d.moodV!=null?'기분':'일기'))}</span>${more?'<svg viewBox="0 0 24 24"><path d="m6 9.5 6 6 6-6"/></svg>':''}</button></div></div>`+
-    (jOpen&&more?`<div class="jtxt">${esc(d.note||'')}${d.ph&&d.ph.length?`<div class="jpg">${d.ph.map(id=>IMG[id]?`<button class="jt" data-act="jnPh" data-k="${id}" aria-label="사진 크게 보기"><img src="${IMG[id]}" alt=""></button>`:'').join('')}</div>`:''}</div>`:'')
+  $('dayView').innerHTML=jr?`<div class="sw wrow ${jSw?'open':''}" data-sw="j"><span class="swa "><button class="rb" data-act="jnEdit" aria-label="고치기" title="고치기"><svg viewBox="0 0 24 24"><path d="M4.5 19.5h4L19.5 8.5l-4-4-11 11v4zM13.5 6.5l4 4"/></svg></button><button class="rb" data-act="jnDel" aria-label="지우기" title="지우기"><svg viewBox="0 0 24 24"><path d="M5 7.5h14M10 4.5h4M7 7.5l.8 11a1.5 1.5 0 0 0 1.5 1.4h5.4a1.5 1.5 0 0 0 1.5-1.4l.8-11M10.5 11v5.5M13.5 11v5.5"/></svg></button></span><div class="swc"><button class="row acc" data-act="jopen" aria-expanded="${jOpen}" ${more?'':'aria-disabled="true"'}><span>${d.moodV!=null?`<i class="mdot" style="background:${moodColor(d.moodV)}"></i>`:''}${esc(d.moodName||(d.moodV!=null?'기분':'일기'))}</span>${more?'<svg viewBox="0 0 24 24"><path d="m6 9.5 6 6 6-6"/></svg>':''}</button>`+
+    (jOpen&&more?`<div class="jtxt">${esc(d.note||'')}${d.ph&&d.ph.length?`<div class="jpg">${d.ph.map(id=>IMG[id]?`<button class="jt" data-act="jnPh" data-k="${id}" aria-label="사진 크게 보기"><img src="${IMG[id]}" alt="" draggable="false"></button>`:'').join('')}</div>`:''}</div>`:'')+`</div></div>`
    :'';
   return}
  const m0=new Date(sd);m0.setDate(m0.getDate()-((m0.getDay()+6)%7));
@@ -1331,7 +1333,7 @@ document.addEventListener('click',e=>{
  if(a==='calAdd'){if(sched){evOpen=true;evEdit=null;$('evText').value='';$('evCat').value='';$('evTime').value='';$('evDate').value=selDay;$('evEnd').value=''}else{jnOpen=true;jKey=selDay;moodShown=false}refresh();return}
  if(a==='lgm') lgOff+=i;
  if(a==='lgcat') lgOpen=lgOpen===b.dataset.k?null:b.dataset.k;
- if(a==='jopen') jOpen=!jOpen;
+ if(a==='jopen'){if(b.getAttribute('aria-disabled')==='true')return;jOpen=!jOpen}
  if(a==='jnEdit'){jnOpen=true;jKey=selDay;moodShown=false;jSw=null;refresh();return}
  if(a==='jnDel'){const d=state.days[selDay];if(d){delete d.moodV;delete d.moodName;delete d.note;delete d.weather;(d.ph||[]).forEach(imgDel);delete d.ph}jSw=null;jOpen=false;refresh();return}
  if(a==='day') jOpen=false;
