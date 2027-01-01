@@ -217,7 +217,7 @@ main{order:1;flex:1 1 0;min-height:0;overflow-y:auto;padding:24px 20px;max-width
  <div class="cols">
   <div class="mmap" id="mmap"></div>
   <div>
-   <div class="split"><h2 id="mTitle" style="font:500 17px var(--body)"></h2><span><span class="small" id="mCount" style="margin-right:14px"></span><button class="txt" data-act="medit" id="mEdit"></button><button class="rb" id="lookBtn" data-look="mono" aria-label="화면 톤 바꾸기" title="파스텔 / 모노" style="margin-left:8px;vertical-align:middle"><svg viewBox="0 0 24 24"><path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5z"/></svg></button></span></div>
+   <div class="split"><h2 id="mTitle" style="font:500 17px var(--body)"></h2><span><span class="small" id="mCount" style="margin-right:14px"></span><button class="txt" data-act="medit" id="mEdit"></button><button class="rb" data-act="bkDown" aria-label="백업 파일 내려받기" title="백업 내려받기" style="margin-left:8px;vertical-align:middle"><svg viewBox="0 0 24 24"><path d="M12 4.5v10M7.5 10.5l4.5 4.5 4.5-4.5M5 19.5h14"/></svg></button><label class="rb" for="bkFile" role="button" tabindex="0" aria-label="백업 파일 불러오기" title="백업 불러오기" style="margin-left:8px;vertical-align:middle;cursor:pointer"><svg viewBox="0 0 24 24"><path d="M12 15.5v-10M7.5 9.5l4.5-4.5 4.5 4.5M5 19.5h14"/></svg></label><input type="file" id="bkFile" accept=".json,application/json" hidden><button class="rb" id="lookBtn" data-look="mono" aria-label="화면 톤 바꾸기" title="파스텔 / 모노" style="margin-left:8px;vertical-align:middle"><svg viewBox="0 0 24 24"><path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5z"/></svg></button></span></div>
    <div class="mzoom" id="mzoom"></div>
   </div>
  </div>
@@ -635,6 +635,10 @@ main{padding-top:14px}
  </form>
  <div class="ofp" style="height:40vh"><div class="ofc" id="wkCatList"></div><div id="wkList" style="flex:1;min-width:0;overflow-y:auto"></div></div>
 </div></div>
+<div class="modal" id="bkModal" hidden><div class="vw"><div class="card" style="padding:20px;background:var(--paper)" role="alertdialog" aria-modal="true" aria-labelledby="bkMsg">
+ <b id="bkMsg" style="display:block;font-size:15px;line-height:1.5"></b><div class="small" id="bkInfo" style="margin-top:6px"></div>
+ <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px"><button class="rb" data-act="bkNo" aria-label="그만두기" title="그만두기"><svg viewBox="0 0 24 24"><path d="m7 7 10 10M17 7 7 17"/></svg></button><button class="rb" data-act="bkYes" id="bkYesB" aria-label="불러오기" title="불러오기"><svg viewBox="0 0 24 24"><path d="m5.5 12.5 4.5 4.5 8.5-10"/></svg></button></div>
+</div></div></div>
 <div class="modal bottom" id="tdModal" hidden><div class="sheet card" role="dialog" aria-modal="true" aria-label="할 일 더하기">
  <div class="grab"></div>
  <form id="tdForm">
@@ -1268,6 +1272,9 @@ const refresh=()=>{save();route()};
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-act]'); if(!b) return;
  {const a=b.dataset.act,i=+b.dataset.i,k=b.dataset.k;let hit=true;
+  if(a==='bkDown'){bkDown();return}
+  if(a==='bkNo'){bkPending=null;$('bkModal').hidden=true;return}
+  if(a==='bkYes'){bkApply();return}
   if(a==='clTab') clTab=i;
   else if(a==='lbAdd'){lbOpen=true;lbStar=0;lbShot='';$('lbTitle').value='';$('lbRev').value='';$('lbDate').value=TODAY}
   else if(a==='lbDel'){const n=state.lib.findIndex(b=>b.id===lbCur);if(n>=0){if(state.lib[n].img)imgDel(state.lib[n].img);state.lib.splice(n,1)}lbCur=null}
@@ -1368,6 +1375,22 @@ $('clForm').addEventListener('submit',e=>{e.preventDefault();
 $('clPhoto').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{clShot=await shrink(f,640,true)}catch(err){clShot=''}refresh()});
 $('clCat').addEventListener('change',e=>{clNewCat=e.target.value});
 $('clBody').addEventListener('change',e=>{const f=e.target.dataset.f;if(!f)return;if(f==='se')clSeason=+e.target.value;else if(f==='lse')lkSeason=+e.target.value;else clCat=e.target.value;refresh()});
+/* 백업: 기록과 사진을 파일 하나로 내려받고, 그 파일로 되돌린다 */
+let bkPending=null;
+function bkDown(){const data=JSON.stringify({app:'life2027',v:1,at:new Date().toISOString(),state,images:IMG});
+ const a=document.createElement('a'),u=URL.createObjectURL(new Blob([data],{type:'application/json'}));
+ a.href=u;a.download='life-backup-'+TODAY+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
+function bkShow(msg,info,canYes){$('bkMsg').textContent=msg;$('bkInfo').textContent=info||'';$('bkYesB').hidden=!canYes;$('bkModal').hidden=false}
+$('bkFile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+ try{const o=JSON.parse(await f.text());if(!o||o.app!=='life2027'||!o.state||typeof o.state!=='object')throw 0;
+  bkPending=o;const n=Object.keys(o.images||{}).length;
+  bkShow('이 기기의 기록을 백업 파일 내용으로 바꿀까요?',(o.at?o.at.slice(0,10).replace(/-/g,'.')+' 백업 · ':'')+'사진 '+n+'장 · 지금 기록은 지워져요',true)}
+ catch(err){bkPending=null;bkShow('백업 파일을 읽지 못했어요','이 앱에서 내려받은 파일인지 확인해 주세요',false)}});
+function bkApply(){const o=bkPending;bkPending=null;$('bkModal').hidden=true;if(!o)return;
+ for(const id of Object.keys(IMG))imgDel(id);
+ for(const [id,v] of Object.entries(o.images||{}))if(typeof v==='string'&&v.startsWith('data:image/'))imgPut(id,v);
+ state=Object.assign(seed(),o.state);state.lib=(state.lib||[]).filter(x=>!x.ex);save();refresh()}
+$('bkModal').addEventListener('click',e=>{if(e.target===$('bkModal')){bkPending=null;$('bkModal').hidden=true}});
 /* 왼쪽으로 밀면 고치기·휴지통이 나온다 */
 function swipeable(body,set){let g=null,moved=false;
  body.addEventListener('pointerdown',e=>{const w=e.target.closest('.sw');moved=false;g=w?{w,x:e.clientX,y:e.clientY}:null});
