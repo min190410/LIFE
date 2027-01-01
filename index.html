@@ -183,16 +183,16 @@ main{order:1;flex:1 1 0;min-height:0;overflow-y:auto;padding:24px 20px;max-width
     </div>
     <div class="card pad" id="spendCard" style="margin-top:12px"><div id="spendList"></div></div>
    </div>
-   <div class="sec" id="calSec">
-    <div class="label">캘린더</div>
+   <div class="sec plain" id="calSec">
+    <div id="calFront">
+    <div class="card pad" id="calCard">
     <button class="modeb" id="calMode" data-act="calmode"></button>
     <button class="modeb" id="calAdd" data-act="calAdd" aria-haspopup="dialog" style="right:58px"><svg viewBox="0 0 24 24"><path d="M12 5.5v13M5.5 12h13"/></svg></button>
-    <div id="calFront">
     <div class="cdate"><div><div class="num" id="calDay"></div><b id="calMonth"></b></div>
      <div style="text-align:right"><span style="display:inline-flex;gap:2px;margin:0 -8px 6px 0"><button class="ib sm" data-act="calm" data-i="-1" aria-label="이전 달"><svg viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></svg></button><button class="ib sm" data-act="calm" data-i="1" aria-label="다음 달"><svg viewBox="0 0 24 24"><path d="m10 6 6 6-6 6"/></svg></button></span></div></div>
     <div class="cal" id="cal"></div>
-    <div id="dayView"></div>
-    <div id="weekView"></div>
+    </div>
+    <div class="card pad" id="calList"><div id="dayView"></div><div id="weekView"></div></div>
     </div>
    </div>
    <div class="sec plain" id="tasteSec">
@@ -519,7 +519,9 @@ select.field:invalid,select.field option[value=""]{color:var(--mute)}
 .wr>span:first-child{color:var(--mute);white-space:nowrap}.wr.dn>span{text-decoration:line-through;color:var(--mute)}
 #calSec.on{display:flex;flex-direction:column;max-height:calc(100dvh - 114px)}
 #calFront{flex:1;min-height:0;display:flex;flex-direction:column}
-#calFront>.cdate,#calFront>.cal{flex:none}
+#calCard{position:relative;flex:none}
+#calList{flex:0 1 auto;min-height:0;display:flex;flex-direction:column;margin-top:12px;padding-top:10px;padding-bottom:6px}
+#calList #weekView{margin-top:0}
 #weekView,#dayView{flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-mask-image:linear-gradient(#000 calc(100% - 16px),transparent);mask-image:linear-gradient(#000 calc(100% - 16px),transparent);padding-bottom:12px}
 #dayView{min-height:46px}
 @media (min-width:960px){html:not(.phone) #calSec.on{display:block;max-height:none}html:not(.phone) #weekView,html:not(.phone) #dayView{overflow:visible;-webkit-mask-image:none;mask-image:none}}
@@ -573,8 +575,14 @@ html.m #shelfSlot{margin:0 -20px}html.m .shelfgl{margin:0;width:100%}
 .cal.jn button{aspect-ratio:3/4.1;align-items:stretch;justify-content:flex-start;gap:3px;padding:5px 3px 3px;border-radius:10px;font-size:11px;background:color-mix(in srgb,var(--paper) 70%,transparent);overflow:hidden}
 .cal.jn button b{font-weight:500;line-height:1;text-align:left;padding-left:3px}
 .cal.jn button.td b{font-weight:800}
-.cal.jn button img{flex:1;min-height:0;width:100%;object-fit:cover;border-radius:3px;border:1.5px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.18);pointer-events:none}
+.cal.jn button img{flex:1;min-height:0;width:100%;object-fit:cover;border-radius:5px;pointer-events:none}
 .cal.jn button.ev::after{left:auto;right:5px;top:6px;bottom:auto;margin:0;width:4px;height:4px}
+.evb{display:flex;flex-direction:column;gap:2px;padding:1px 1px 0}.evb i{display:block;height:6px;border-radius:3px}
+.cdot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:baseline}
+#evCols{display:flex;gap:10px;justify-content:center;padding:14px 0 2px}
+.sw6{width:26px;height:26px;border-radius:50%;border:1px solid var(--line)}.sw6.on{box-shadow:0 0 0 2px var(--paper),0 0 0 3.5px var(--ink)}
+#lookStarB.on svg{fill:currentColor}
+.jt.cv{box-shadow:0 0 0 2px var(--ink)}#jnThumbs{padding:3px}
 .vw{width:100%;max-width:340px}
 #ofBig{position:relative;aspect-ratio:3/4;border-radius:20px;overflow:hidden}
 .th{flex:none;width:44px;height:44px;border-radius:12px;overflow:hidden;border:1px solid var(--cardb);margin-right:2px}.th img{width:100%;height:100%;object-fit:cover}
@@ -612,6 +620,7 @@ main{padding-top:14px}
   <div class="line" style="align-items:flex-end"><label class="fl" style="flex:0 0 30%">구분<input class="field" id="evCat" maxlength="12" list="evCats"><datalist id="evCats"></datalist></label><label class="fl">내용<input class="field" id="evText" maxlength="60"></label><button class="ib" aria-label="저장" title="저장" style="margin-bottom:5px"><svg viewBox="0 0 24 24"><path d="m5.5 12.5 4.5 4.5 8.5-10"/></svg></button></div>
   <div class="line"><label class="fl">시작<input class="field" type="date" id="evDate"></label><label class="fl">끝<input class="field" type="date" id="evEnd"></label></div>
   <div class="line"><label class="fl">시각<input class="field" type="time" id="evTime"></label></div>
+  <div id="evCols" role="group" aria-label="구분 색"></div>
  </form>
 </div></div>
 <div class="modal bottom" id="clSheet" hidden><div class="sheet card" role="dialog" aria-modal="true" aria-label="옷 더하기">
@@ -632,7 +641,7 @@ main{padding-top:14px}
  <form id="ofForm" class="line" style="align-items:center;margin-top:0"><div class="chips" id="ofSeC" style="padding:0;flex:1"></div><button class="ib" aria-label="배치하러 가기" title="다음"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form>
  <div class="ofp"><div class="ofc" id="ofCats"></div><div class="cg" id="ofGrid"></div></div>
 </div></div>
-<div class="modal" id="lookView" hidden><div class="vw"><div style="position:relative"><img id="lookImg" alt="" draggable="false" style="display:block;width:100%;max-height:64vh;object-fit:contain;border-radius:20px"><button class="rb" data-act="lookDel" id="lookDelB" aria-label="지우기" style="position:absolute;top:10px;right:10px"><svg viewBox="0 0 24 24"><path d="m7 7 10 10M17 7 7 17"/></svg></button></div><div id="lookDots"></div><div class="chips" id="lookSe" style="padding:10px 0 0;justify-content:center"></div><textarea class="field" id="lookMemo" rows="2" maxlength="200" aria-label="메모" style="margin-top:10px"></textarea></div></div>
+<div class="modal" id="lookView" hidden><div class="vw"><div style="position:relative"><img id="lookImg" alt="" draggable="false" style="display:block;width:100%;max-height:64vh;object-fit:contain;border-radius:20px"><button class="rb" data-act="jnCover" id="lookStarB" aria-label="대표 사진으로" title="대표 사진" style="position:absolute;top:10px;left:10px" hidden><svg viewBox="0 0 24 24"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg></button><button class="rb" data-act="lookDel" id="lookDelB" aria-label="지우기" style="position:absolute;top:10px;right:10px"><svg viewBox="0 0 24 24"><path d="m7 7 10 10M17 7 7 17"/></svg></button></div><div id="lookDots"></div><div class="chips" id="lookSe" style="padding:10px 0 0;justify-content:center"></div><textarea class="field" id="lookMemo" rows="2" maxlength="200" aria-label="메모" style="margin-top:10px"></textarea></div></div>
 <div class="modal" id="ofEdit" hidden><div class="vw"><div id="ofBoard"></div><div class="split" style="align-items:center;margin-top:10px"><button class="rb" data-act="ofBack" aria-label="옷 다시 고르기" title="옷 다시 고르기"><svg viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></svg></button><span style="display:flex;gap:8px"><button class="rb" data-act="ofRemove" aria-label="고른 옷 빼기" title="고른 옷 빼기"><svg viewBox="0 0 24 24"><path d="M5 7.5h14M10 4.5h4M7 7.5l.8 11a1.5 1.5 0 0 0 1.5 1.4h5.4a1.5 1.5 0 0 0 1.5-1.4l.8-11M10.5 11v5.5M13.5 11v5.5"/></svg></button><button class="rb" data-act="ofSave" aria-label="조합 저장" title="저장"><svg viewBox="0 0 24 24"><path d="m5.5 12.5 4.5 4.5 8.5-10"/></svg></button></span></div></div></div>
 <div class="modal" id="zmView" hidden><div class="vw" style="max-width:260px"><div id="zmBox"><img id="zmImg" alt="" draggable="false"></div><div style="display:flex;align-items:center;gap:10px;margin-top:12px"><input type="range" id="zmRange" min="0.5" max="3" step="0.01" value="1" aria-label="확대 축소" style="flex:1"><button class="rb" data-act="zmSave" aria-label="저장" title="저장"><svg viewBox="0 0 24 24"><path d="m5.5 12.5 4.5 4.5 8.5-10"/></svg></button></div></div></div>
 <div class="modal" id="ofView" hidden><div class="vw"><div id="ofBig"></div><div class="split" style="align-items:center;margin-top:10px;color:#fff"><b id="ofName"></b><span style="display:flex;gap:8px"><button class="rb" data-act="ofWear" id="ofWearB" title="오늘 입기"><svg viewBox="0 0 24 24"><path d="m6 12.5 4 4 8-9"/></svg></button><button class="rb" data-act="ofDel" aria-label="지우기" title="지우기"><svg viewBox="0 0 24 24"><path d="m7 7 10 10M17 7 7 17"/></svg></button></span></div></div></div>
@@ -742,7 +751,8 @@ function rToday(){
  $('moodBub').hidden=jd.moodV==null||moodDrag||!(moodShown||jd.moodName);
  if(document.activeElement!==mv) mv.value=jd.moodV==null?50:jd.moodV;
  $('jnDate').textContent=(+jKey.slice(5,7))+'/'+(+jKey.slice(8));
- $('jnThumbs').innerHTML=(jd.ph||[]).map(id=>IMG[id]?`<button class="jt" data-act="jnPh" data-k="${id}" aria-label="사진 크게 보기"><img src="${IMG[id]}" alt=""></button>`:'').join('');
+ const jcv=jd.cover&&(jd.ph||[]).includes(jd.cover)?jd.cover:(jd.ph||[])[0];
+ $('jnThumbs').innerHTML=(jd.ph||[]).map(id=>IMG[id]?`<button class="jt ${id===jcv?'cv':''}" data-act="jnPh" data-k="${id}" aria-label="사진 크게 보기"><img src="${IMG[id]}" alt=""></button>`:'').join('');
  if($('jnSheet').hidden===jnOpen){$('jnSheet').hidden=!jnOpen;if(jnOpen)setTimeout(bubPos,30)}
  if($('evSheet').hidden===evOpen){$('evSheet').hidden=!evOpen;if(evOpen)setTimeout(()=>$('evText').focus(),30)}
  for(const [id,f] of [['moodName','moodName'],['note','note']]) if(document.activeElement!==$(id)) $(id).value=jd[f]||'';
@@ -1025,7 +1035,7 @@ function rTaste(){
  $('lkSe').innerHTML=SEASONS.map((n,i)=>`<button type="button" class="chip ${lkPick.includes(i)?'on':''}" data-act="lkPick" data-i="${i}" aria-pressed="${lkPick.includes(i)}">${n}</button>`).join('');
  const oc=ofCur&&state.fits.find(o=>o.id===ofCur);
  for(const [id,on] of [['clSheet',clOpen],['wsSheet',wsOpen],['lkSheet',lkOpen],['ofSheet',ofOpen],['ofEdit',ofStep===1],['lookView',!!viewCur],['zmView',!!zm],['ofView',!!oc]]) if($(id).hidden===on) $(id).hidden=!on;
- if(viewCur){$('lookImg').src=IMG[viewCur.id]||'';const lk=viewCur.look&&state.looks.find(o=>o.id===viewCur.id);$('lookMemo').hidden=$('lookSe').hidden=!lk;$('lookDelB').hidden=!lk&&!(viewCur.jn&&viewCur.edit);const vl=viewCur.list||[];$('lookDots').innerHTML=vl.length>1?vl.map(id=>`<i class="${id===viewCur.id?'on':''}"></i>`).join(''):'';if(lk)$('lookSe').innerHTML=SEASONS.map((n,i)=>{const on=(lk.se||[]).includes(i);return `<button type="button" class="chip ${on?'on':''}" data-act="lookSe" data-i="${i}" aria-pressed="${on}">${n}</button>`}).join('');if(lk&&document.activeElement!==$('lookMemo'))$('lookMemo').value=lk.m||''}
+ if(viewCur){$('lookImg').src=IMG[viewCur.id]||'';const lk=viewCur.look&&state.looks.find(o=>o.id===viewCur.id);$('lookMemo').hidden=$('lookSe').hidden=!lk;$('lookDelB').hidden=!lk&&!(viewCur.jn&&viewCur.edit);{const jed=viewCur.jn&&viewCur.edit,jd2=jed&&state.days[viewCur.jn],cv=jd2&&(jd2.cover&&(jd2.ph||[]).includes(jd2.cover)?jd2.cover:(jd2.ph||[])[0]);$('lookStarB').hidden=!jed;$('lookStarB').classList.toggle('on',!!jed&&cv===viewCur.id);$('lookStarB').setAttribute('aria-pressed',!!jed&&cv===viewCur.id)}const vl=viewCur.list||[];$('lookDots').innerHTML=vl.length>1?vl.map(id=>`<i class="${id===viewCur.id?'on':''}"></i>`).join(''):'';if(lk)$('lookSe').innerHTML=SEASONS.map((n,i)=>{const on=(lk.se||[]).includes(i);return `<button type="button" class="chip ${on?'on':''}" data-act="lookSe" data-i="${i}" aria-pressed="${on}">${n}</button>`}).join('');if(lk&&document.activeElement!==$('lookMemo'))$('lookMemo').value=lk.m||''}
  if(oc){$('ofBig').innerHTML=collage(oc);$('ofName').textContent=oc.n||'';const on=day().fit===oc.id;$('ofWearB').setAttribute('aria-pressed',on);$('ofWearB').setAttribute('aria-label',on?'오늘 입기 취소':'오늘 입기')}
  state.lib.forEach(b=>{if(!b.id)b.id=uid()});
  const lbs=state.lib.slice().sort((a,b)=>(b.d||'')<(a.d||'')?-1:1);
@@ -1043,6 +1053,12 @@ function rTaste(){
 let sched=false, lgOpen=null, jOpen=false, lgOff=0;
 const MON=['JANUARY','FEBRUARY','MARCH','APRIL','MAY','JUNE','JULY','AUGUST','SEPTEMBER','OCTOBER','NOVEMBER','DECEMBER'], WDE=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 const catColor=i=>look==='mono'?`rgba(236,236,232,${Math.max(.16,1-i*.17)})`:PAL.pastel.blocks[[0,4,2,3,1,5][i%6]];
+/* 일정 구분마다 색을 하나씩 갖는다: 처음엔 차례로 자동 배정, 일정 판에서 바꿀 수 있다 */
+const EVC={pastel:['#CFDBFF','#DCD3FF','#C6EEDD','#FFDCC2','#FFD3DE','#FFEDB0'],mono:['#F2F2EE','#CFCFCB','#A9A9A6','#858583','#5E5E5C','#3E3E3D']};
+let evCol=null;
+function catIdx(c){if(!state.evc)state.evc={};c=c||'';if(state.evc[c]==null){const used=Object.values(state.evc);let i=0;while(used.includes(i)&&i<5)i++;state.evc[c]=used.length>=6?used.length%6:i}return state.evc[c]}
+const evColor=c=>EVC[look==='mono'?'mono':'pastel'][catIdx(c)%6];
+function evSw(){const cur=evCol!=null?evCol:(state.evc&&state.evc[$('evCat').value.trim()]);$('evCols').innerHTML=EVC[look==='mono'?'mono':'pastel'].map((c,i)=>`<button type="button" class="sw6 ${i===cur?'on':''}" data-act="evCol" data-i="${i}" aria-pressed="${i===cur}" aria-label="색 ${i+1}" style="background:${c}"></button>`).join('')}
 function flipTo(m){const f=$('calSec');
  if(matchMedia('(prefers-reduced-motion:reduce)').matches){sched=m;rReview();return}
  f.style.transition='transform .2s ease-in';f.style.transform='perspective(1100px) rotateY(90deg)';
@@ -1058,12 +1074,14 @@ function rReview(){
  const evOn={};for(const x of state.events){const e=x.end&&x.end>x.date?x.end:x.date;let dt=new Date(x.date+'T00:00:00'),n=0;for(;dkey(dt)<=e&&n<400;dt=addDays(dt,1),n++)(evOn[dkey(dt)]=evOn[dkey(dt)]||[]).push(x)}
  let h=WD.map(w=>`<span>${w}</span>`).join('')+'<i></i>'.repeat(first);
  for(let i=1;i<=n;i++){const k=ym+'-'+pad(i), x=state.days[k], has=!sched&&x&&x.moodV!=null, ev=evOn[k];
-  const ph=!sched&&x&&(x.ph||[]).find(id=>IMG[id]);
-  const dot=sched?(ev?'ev'+(ev.every(o=>o.d)?' dn':''):''):(x&&x.note?'ev':'');
-  h+=`<button class="${has?'has':''} ${dot} ${k===selDay?'sel':''} ${k===TODAY?'td':''}" ${has?`style="background:${moodColor(x.moodV)};color:var(${look==='mono'&&x.moodV<50?'--ink':'--onmood'})"`:''} data-act="day" data-k="${k}" aria-label="${m+1}월 ${i}일">${sched?i:`<b>${i}</b>${ph?`<img src="${IMG[ph]}" alt="" draggable="false">`:''}`}</button>`}
- $('cal').innerHTML=h;$('cal').classList.toggle('jn',!sched);
+  const ph=!sched&&x&&((x.cover&&(x.ph||[]).includes(x.cover)&&IMG[x.cover])?x.cover:(x.ph||[]).find(id=>IMG[id]));
+  const bars=sched&&ev?`<span class="evb">${ev.slice().sort(evSort).slice(0,3).map(o=>`<i style="background:${evColor(o.c)}${o.d?';opacity:.35':''}"></i>`).join('')}</span>`:'';
+  const dot=sched?'':(x&&x.note?'ev':'');
+  h+=`<button class="${has?'has':''} ${dot} ${k===selDay?'sel':''} ${k===TODAY?'td':''}" ${has?`style="background:${moodColor(x.moodV)};color:var(${look==='mono'&&x.moodV<50?'--ink':'--onmood'})"`:''} data-act="day" data-k="${k}" aria-label="${m+1}월 ${i}일"><b>${i}</b>${sched?bars:(ph?`<img src="${IMG[ph]}" alt="" draggable="false">`:'')}</button>`}
+ $('cal').innerHTML=h;$('cal').classList.add('jn');
  if(!sched){
   const jr=d&&(d.moodV!=null||d.moodName||d.note||d.weather||(d.ph&&d.ph.length)), more=d&&(d.note||(d.ph&&d.ph.length));
+  $('calList').hidden=!jr;
   $('dayView').innerHTML=jr?`<div class="sw wrow ${jSw?'open':''}" data-sw="j"><span class="swa "><button class="rb" data-act="jnEdit" aria-label="고치기" title="고치기"><svg viewBox="0 0 24 24"><path d="M4.5 19.5h4L19.5 8.5l-4-4-11 11v4zM13.5 6.5l4 4"/></svg></button><button class="rb" data-act="jnDel" aria-label="지우기" title="지우기"><svg viewBox="0 0 24 24"><path d="M5 7.5h14M10 4.5h4M7 7.5l.8 11a1.5 1.5 0 0 0 1.5 1.4h5.4a1.5 1.5 0 0 0 1.5-1.4l.8-11M10.5 11v5.5M13.5 11v5.5"/></svg></button></span><div class="swc"><button class="row acc" data-act="jopen" aria-expanded="${jOpen}" ${more?'':'aria-disabled="true"'}><span>${d.moodV!=null?`<i class="mdot" style="background:${moodColor(d.moodV)}"></i>`:''}${esc(d.moodName||(d.moodV!=null?'기분':'일기'))}</span>${more?'<svg viewBox="0 0 24 24"><path d="m6 9.5 6 6 6-6"/></svg>':''}</button>`+
     (jOpen&&more?`<div class="jtxt">${esc(d.note||'')}${d.ph&&d.ph.length?`<div class="jpg">${d.ph.map(id=>IMG[id]?`<button class="jt" data-act="jnPh" data-k="${id}" aria-label="사진 크게 보기"><img src="${IMG[id]}" alt="" draggable="false"></button>`:'').join('')}</div>`:''}</div>`:'')+`</div></div>`
    :'';
@@ -1071,7 +1089,8 @@ function rReview(){
  const m0=new Date(sd);m0.setDate(m0.getDate()-((m0.getDay()+6)%7));
  const wk=[],seen=new Set();for(let i=0;i<7;i++){const dt=addDays(m0,i);for(const o of (evOn[dkey(dt)]||[]).slice().sort(evSort))if(!seen.has(o.id)){seen.add(o.id);wk.push([dt,o])}}
  const dlab=k=>{const d=new Date(k+'T00:00:00');return (d.getMonth()+1)+'/'+d.getDate()+' '+WD[d.getDay()]};
- $('weekView').innerHTML=wk.length?`<div class="wr head"><span>날짜</span><span>구분</span><span>내용</span></div>`+wk.map(([dt,o])=>`<div class="sw wrow ${wkOpen===o.id?'open':''}" data-sw="${o.id}"><span class="swa"><button class="rb" data-act="evEdit" data-k="${o.id}" aria-label="고치기" title="고치기"><svg viewBox="0 0 24 24"><path d="M4.5 19.5h4L19.5 8.5l-4-4-11 11v4zM13.5 6.5l4 4"/></svg></button><button class="rb" data-act="evDel" data-k="${o.id}" aria-label="지우기" title="지우기"><svg viewBox="0 0 24 24"><path d="M5 7.5h14M10 4.5h4M7 7.5l.8 11a1.5 1.5 0 0 0 1.5 1.4h5.4a1.5 1.5 0 0 0 1.5-1.4l.8-11M10.5 11v5.5M13.5 11v5.5"/></svg></button></span><div class="swc wr ${o.d?'dn':''}"><span>${o.end&&o.end>o.date?dlab(o.date).split(' ')[0]+' – '+dlab(o.end).split(' ')[0]:dlab(o.date)}</span><span>${esc(o.c||'')}</span><span>${esc(o.t)}${o.time?` <span class="small">${clock(mins(o.time))}</span>`:''}</span></div></div>`).join(''):'';
+ $('weekView').innerHTML=wk.length?`<div class="wr head"><span>날짜</span><span>구분</span><span>내용</span></div>`+wk.map(([dt,o])=>`<div class="sw wrow ${wkOpen===o.id?'open':''}" data-sw="${o.id}"><span class="swa"><button class="rb" data-act="evEdit" data-k="${o.id}" aria-label="고치기" title="고치기"><svg viewBox="0 0 24 24"><path d="M4.5 19.5h4L19.5 8.5l-4-4-11 11v4zM13.5 6.5l4 4"/></svg></button><button class="rb" data-act="evDel" data-k="${o.id}" aria-label="지우기" title="지우기"><svg viewBox="0 0 24 24"><path d="M5 7.5h14M10 4.5h4M7 7.5l.8 11a1.5 1.5 0 0 0 1.5 1.4h5.4a1.5 1.5 0 0 0 1.5-1.4l.8-11M10.5 11v5.5M13.5 11v5.5"/></svg></button></span><div class="swc wr ${o.d?'dn':''}"><span>${o.end&&o.end>o.date?dlab(o.date).split(' ')[0]+' – '+dlab(o.end).split(' ')[0]:dlab(o.date)}</span><span>${o.c?`<i class="cdot" style="background:${evColor(o.c)}"></i>`:''}${esc(o.c||'')}</span><span>${esc(o.t)}${o.time?` <span class="small">${clock(mins(o.time))}</span>`:''}</span></div></div>`).join(''):'';
+ $('calList').hidden=sched?!wk.length:false;evSw();
  $('evCats').innerHTML=[...new Set(state.events.map(o=>o.c).filter(Boolean))].map(c=>`<option value="${esc(c)}">`).join('');
 }
 /* 가계부: 지출 칸 안에서 이번 달 합계와 구분별 예산 대비 지출을 본다 */
@@ -1338,6 +1357,7 @@ document.addEventListener('click',e=>{
   else if(a==='imgOpen') viewCur={id:k};
   else if(a==='lookSe'){const o=viewCur&&state.looks.find(x=>x.id===viewCur.id);if(o){const se=o.se||[];o.se=se.includes(i)?se.filter(x=>x!==i):[...se,i].sort()}}
   else if(a==='lookDel'){if(viewCur.jn){const d=state.days[viewCur.jn];if(d)d.ph=(d.ph||[]).filter(x=>x!==viewCur.id)}else state.looks=state.looks.filter(o=>o.id!==viewCur.id);imgDel(viewCur.id);viewCur=null}
+  else if(a==='jnCover'){const d=viewCur&&viewCur.jn&&state.days[viewCur.jn];if(d)d.cover=viewCur.id}
   else if(a==='jnPh'){const ed=!!b.closest('#jnSheet'),key=ed?jKey:selDay;viewCur={id:k,jn:key,edit:ed,list:((state.days[key]||{}).ph||[]).filter(id=>IMG[id])}}
   else if(a==='wsDone'){const x=state.wish.find(o=>o.id===k);if(x)x.d=x.d?0:1}
   else if(a==='wsDel'){swOpen=null;const x=state.wish.find(o=>o.id===k);if(x&&x.img)imgDel(x.img);state.wish=state.wish.filter(o=>o.id!==k)}
@@ -1346,9 +1366,10 @@ document.addEventListener('click',e=>{
  const a=b.dataset.act, i=+b.dataset.i, d=day();
  const stepTo=cur=>cur===i+1?i:i+1;
  if(a==='calmode'){flipTo(!sched);return}
- if(a==='evEdit'){const o=state.events.find(x=>x.id===b.dataset.k);if(o){evEdit=o.id;evOpen=true;wkOpen=tdSw=null;$('evText').value=o.t;$('evCat').value=o.c||'';$('evDate').value=o.date;$('evEnd').value=o.end||'';$('evTime').value=o.time||''}refresh();return}
+ if(a==='evCol'){evCol=+b.dataset.i;evSw();return}
+ if(a==='evEdit'){evCol=null;const o=state.events.find(x=>x.id===b.dataset.k);if(o){evEdit=o.id;evOpen=true;wkOpen=tdSw=null;$('evText').value=o.t;$('evCat').value=o.c||'';$('evDate').value=o.date;$('evEnd').value=o.end||'';$('evTime').value=o.time||''}refresh();return}
  if(a==='evDel'){state.events=state.events.filter(x=>x.id!==b.dataset.k);wkOpen=null;refresh();return}
- if(a==='calAdd'){if(sched){evOpen=true;evEdit=null;$('evText').value='';$('evCat').value='';$('evTime').value='';$('evDate').value=selDay;$('evEnd').value=''}else{jnOpen=true;jKey=selDay;moodShown=false}refresh();return}
+ if(a==='calAdd'){if(sched){evCol=null;evOpen=true;evEdit=null;$('evText').value='';$('evCat').value='';$('evTime').value='';$('evDate').value=selDay;$('evEnd').value=''}else{jnOpen=true;jKey=selDay;moodShown=false}refresh();return}
  if(a==='lgm') lgOff+=i;
  if(a==='lgcat') lgOpen=lgOpen===b.dataset.k?null:b.dataset.k;
  if(a==='jopen'){if(b.getAttribute('aria-disabled')==='true')return;jOpen=!jOpen}
@@ -1500,7 +1521,9 @@ $('evForm').addEventListener('submit',e=>{e.preventDefault();
  const t=$('evText').value.trim(); if(!t) return;
  const sd=$('evDate').value||selDay, ed=$('evEnd').value, v={t,c:$('evCat').value.trim(),date:sd,end:ed&&ed>sd?ed:'',time:$('evTime').value||''}, old=evEdit&&state.events.find(x=>x.id===evEdit);
  if(old) Object.assign(old,v); else state.events.push({id:uid(),...v,d:0});
+ if(evCol!=null){if(!state.evc)state.evc={};state.evc[v.c]=evCol}else catIdx(v.c);evCol=null;
  $('evText').value='';$('evTime').value='';$('evCat').value='';evOpen=false;evEdit=null;refresh()});
+$('evCat').addEventListener('input',()=>{evCol=null;evSw()});
 for(const [id,f] of [['jnSheet',()=>jnOpen=false],['evSheet',()=>evOpen=false]]) $(id).addEventListener('click',e=>{if(e.target===$(id)){f();refresh()}});
 $('spendForm').addEventListener('submit',e=>{e.preventDefault();
  const n=digits($('amt').value); if(!n) return;
