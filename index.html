@@ -462,7 +462,7 @@ select.field:invalid,select.field option[value=""]{color:var(--mute)}
 .col>div{flex:1;display:flex;flex-direction:column;gap:3%;min-width:0;min-height:0}
 .ct{flex-basis:0!important;min-height:0;display:flex;align-items:center;justify-content:center;font-size:11px;color:#555;text-align:center}
 .ci .ct img,.ct img{position:static;width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply}
-.ci.cl img{object-fit:contain;background:#fff}
+.ci.cl{background:#fff}.ci.cl img{object-fit:contain}
 .baked{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .ofp{display:flex;gap:12px;margin-top:12px;height:46vh}
 .ofc{flex:none;width:92px;white-space:nowrap;display:flex;flex-direction:column;gap:2px;overflow-y:auto}
@@ -982,13 +982,14 @@ function rTaste(){
  if(!state.fits) state.fits=[];
  $('clTabs').innerHTML=[1,0,2,3].map(i=>`<button class="stab ${i===clTab?'on':''}" data-act="clTab" data-i="${i}" aria-pressed="${i===clTab}">${CLTABS[i]}</button>`).join('');
  $('clAddBtn').setAttribute('aria-label',['옷 더하기','조합 만들기','스타일 사진 올리기','구매 희망 더하기'][clTab]);
+ if(state.closet.some(x=>!x.bg&&x.img&&IMG[x.img])) bgFill();
  const zst=x=>x.z||x.ox||x.oy?` style="transform:translate(${x.ox||0}%,${x.oy||0}%) scale(${x.z||1})"`:'';
  const tile=x=>`${x.img&&IMG[x.img]?`<img src="${IMG[x.img]}" alt="" draggable="false"${zst(x)}>`:''}<span>${esc(x.n)}</span>`;
  let h='';
  if(clTab===0){
   const list=state.closet.filter(x=>(clSeason<0||!x.se||!x.se.length||x.se.includes(clSeason))&&(!clCat||x.cat===clCat));
   h=`<div class="line flt"><select class="field" data-f="se" aria-label="계절">${['계절',...SEASONS].map((n,i)=>`<option value="${i-1}" ${i-1===clSeason?'selected':''}>${n}</option>`).join('')}</select><select class="field" data-f="cat" aria-label="구분">${['구분',...CATS].map((n,i)=>`<option value="${i?n:''}" ${(i?n:'')===clCat?'selected':''}>${n}</option>`).join('')}</select></div>`+
-   `<div class="cg">${list.map(x=>`<div class="sw cardsw ${swOpen===x.id?'open':''}" data-sw="${x.id}"><span class="swa v"><button class="rb" data-act="clEdit" data-k="${x.id}" aria-label="고치기" title="고치기"><svg viewBox="0 0 24 24"><path d="M4.5 19.5h4L19.5 8.5l-4-4-11 11v4zM13.5 6.5l4 4"/></svg></button><button class="rb" data-act="clDel" data-k="${x.id}" aria-label="지우기" title="지우기"><svg viewBox="0 0 24 24"><path d="M5 7.5h14M10 4.5h4M7 7.5l.8 11a1.5 1.5 0 0 0 1.5 1.4h5.4a1.5 1.5 0 0 0 1.5-1.4l.8-11M10.5 11v5.5M13.5 11v5.5"/></svg></button></span><div class="swc ci cl" ${x.img&&IMG[x.img]?`data-act="clZoom" data-k="${x.id}" role="button" tabindex="0" aria-label="목록에서 보이는 크기 맞추기"`:''}>${tile(x)}</div></div>`).join('')}</div>`;
+   `<div class="cg">${list.map(x=>`<div class="sw cardsw ${swOpen===x.id?'open':''}" data-sw="${x.id}"><span class="swa v"><button class="rb" data-act="clEdit" data-k="${x.id}" aria-label="고치기" title="고치기"><svg viewBox="0 0 24 24"><path d="M4.5 19.5h4L19.5 8.5l-4-4-11 11v4zM13.5 6.5l4 4"/></svg></button><button class="rb" data-act="clDel" data-k="${x.id}" aria-label="지우기" title="지우기"><svg viewBox="0 0 24 24"><path d="M5 7.5h14M10 4.5h4M7 7.5l.8 11a1.5 1.5 0 0 0 1.5 1.4h5.4a1.5 1.5 0 0 0 1.5-1.4l.8-11M10.5 11v5.5M13.5 11v5.5"/></svg></button></span><div class="swc ci cl" style="background:${x.bg||'#fff'}" ${x.img&&IMG[x.img]?`data-act="clZoom" data-k="${x.id}" role="button" tabindex="0" aria-label="목록에서 보이는 크기 맞추기"`:''}>${tile(x)}</div></div>`).join('')}</div>`;
  }else if(clTab===1){
   const fit=day().fit;
   h=`<div class="cg two">${state.fits.slice().sort((a,b)=>(b.id===fit)-(a.id===fit)).map(o=>`<button class="ci of ${o.id===fit?'pick':''}" data-act="ofOpen" data-k="${o.id}" aria-label="${esc(o.n||'조합')}">${collage(o)}</button>`).join('')}</div>`;
@@ -1005,7 +1006,7 @@ function rTaste(){
  $('ofSeC').innerHTML=SEASONS.map((n,i)=>`<button type="button" class="chip ${i===ofSe?'on':''}" data-act="ofSe" data-i="${i}" aria-pressed="${i===ofSe}">${n}</button>`).join('');
  const pool=state.closet.filter(x=>ofSe<0||!x.se||!x.se.length||x.se.includes(ofSe));
  $('ofCats').innerHTML=CATS.map(c=>{const n=ofPick.filter(id=>{const x=state.closet.find(o=>o.id===id);return x&&x.cat===c}).length;return `<button type="button" class="${c===ofCat?'on':''}" data-act="ofCat" data-k="${c}" aria-pressed="${c===ofCat}">${c}${n?`<i>${n}</i>`:''}</button>`}).join('');
- $('ofGrid').innerHTML=pool.filter(x=>x.cat===ofCat).map(x=>`<button type="button" class="ci cl ${ofPick.includes(x.id)?'sel':''}" data-act="ofToggle" data-k="${x.id}" aria-pressed="${ofPick.includes(x.id)}">${tile(x)}</button>`).join('');
+ $('ofGrid').innerHTML=pool.filter(x=>x.cat===ofCat).map(x=>`<button type="button" class="ci cl ${ofPick.includes(x.id)?'sel':''}" style="background:${x.bg||'#fff'}" data-act="ofToggle" data-k="${x.id}" aria-pressed="${ofPick.includes(x.id)}">${tile(x)}</button>`).join('');
  if(ofStep===1) boardDraw();
  $('lkSe').innerHTML=SEASONS.map((n,i)=>`<button type="button" class="chip ${lkPick.includes(i)?'on':''}" data-act="lkPick" data-i="${i}" aria-pressed="${lkPick.includes(i)}">${n}</button>`).join('');
  const oc=ofCur&&state.fits.find(o=>o.id===ofCur);
@@ -1287,7 +1288,7 @@ document.addEventListener('click',e=>{
   if(a==='bkDown'){bkDown();return}
   if(a==='bkNo'){bkPending=null;$('bkModal').hidden=true;return}
   if(a==='bkYes'){bkApply();return}
-  if(a==='clZoom'){const x=state.closet.find(o=>o.id===k);if(x){zm={id:k,z:x.z||1,ox:x.ox||0,oy:x.oy||0};$('zmImg').src=IMG[x.img]||'';$('zmRange').value=zm.z;zmPaint()}refresh();return}
+  if(a==='clZoom'){const x=state.closet.find(o=>o.id===k);if(x){zm={id:k,z:x.z||1,ox:x.ox||0,oy:x.oy||0};$('zmImg').src=IMG[x.img]||'';$('zmBox').style.background=x.bg||'#fff';$('zmRange').value=zm.z;zmPaint()}refresh();return}
   if(a==='zmSave'){const x=zm&&state.closet.find(o=>o.id===zm.id);if(x){x.z=+zm.z.toFixed(2);x.ox=+zm.ox.toFixed(1);x.oy=+zm.oy.toFixed(1)}zm=null;refresh();return}
   if(a==='clTab') clTab=i;
   else if(a==='lbAdd'){lbOpen=true;lbStar=0;lbShot='';$('lbTitle').value='';$('lbRev').value='';$('lbDate').value=TODAY}
@@ -1385,7 +1386,7 @@ $('tdForm').addEventListener('submit',e=>{e.preventDefault();
 $('clForm').addEventListener('submit',e=>{e.preventDefault();
  const n=$('clName').value.trim(); if(!n&&!clShot&&!clEdit) return;
  const old=clEdit&&state.closet.find(o=>o.id===clEdit), it=old||{id:uid()};Object.assign(it,{n,cat:$('clCat').value,se:clPick.slice().sort()});
- if(clShot){if(it.img)imgDel(it.img);it.img=uid();imgPut(it.img,clShot)}
+ if(clShot){if(it.img)imgDel(it.img);it.img=uid();imgPut(it.img,clShot);delete it.bg}
  if(!old)state.closet.push(it);clEdit=null;clOpen=false;clShot='';$('clName').value='';refresh()});
 $('clPhoto').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{clShot=await shrink(f,640,true)}catch(err){clShot=''}refresh()});
 $('clCat').addEventListener('change',e=>{clNewCat=e.target.value});
@@ -1393,6 +1394,11 @@ $('clBody').addEventListener('change',e=>{const f=e.target.dataset.f;if(!f)retur
 $('jnPhoto').addEventListener('change',async e=>{const fs=[...e.target.files];e.target.value='';const d=day(jKey);d.ph=d.ph||[];
  for(const f of fs){try{const id=uid();imgPut(id,await shrink(f,1200));d.ph.push(id)}catch(err){}}save();refresh()});
 /* 옷 사진이 목록에서 보이는 크기와 자리를 맞춘다: 끌어서 옮기고, 막대나 두 손가락으로 확대·축소 */
+function bgOf(src){return new Promise(ok=>{const im=new Image();im.onload=()=>{try{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d');g.drawImage(im,0,0);
+   const pts=[[2,2],[im.width-3,2],[2,im.height-3],[im.width-3,im.height-3]].map(([x,y])=>g.getImageData(Math.max(0,x),Math.max(0,y),1,1).data);
+   if(pts.some(p=>p[3]<250))return ok('#fff');const a=[0,1,2].map(i=>Math.round(pts.reduce((t,p)=>t+p[i],0)/4));ok(`rgb(${a[0]},${a[1]},${a[2]})`)}catch(e){ok('#fff')}};im.onerror=()=>ok('#fff');im.src=src})}
+let bgBusy=false;
+async function bgFill(){if(bgBusy)return;bgBusy=true;let ch=false;for(const x of state.closet)if(!x.bg&&x.img&&IMG[x.img]){x.bg=await bgOf(IMG[x.img]);ch=true}bgBusy=false;if(ch){save();refresh()}}
 function zmPaint(){if(zm)$('zmImg').style.transform=`translate(${zm.ox}%,${zm.oy}%) scale(${zm.z})`}
 (()=>{const bx=$('zmBox'),pts=new Map();let g=null;const cl=(v,a,b)=>Math.max(a,Math.min(b,v));
  bx.addEventListener('pointerdown',e=>{if(!zm)return;e.preventDefault();try{bx.setPointerCapture(e.pointerId)}catch(err){}pts.set(e.pointerId,[e.clientX,e.clientY]);
