@@ -564,6 +564,9 @@ html.m #shelfSlot{margin:0 -20px}html.m .shelfgl{margin:0;width:100%}
 #dayView .swa{top:23px}
 #dayView .acc[aria-disabled=true]{cursor:default}
 .baked{pointer-events:none}
+#lookImg{touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-user-drag:none}
+#lookDots{display:flex;justify-content:center;gap:6px;margin-top:10px}#lookDots:empty{display:none}
+#lookDots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.45)}#lookDots i.on{background:#fff}
 .vw{width:100%;max-width:340px}
 #ofBig{position:relative;aspect-ratio:3/4;border-radius:20px;overflow:hidden}
 .th{flex:none;width:44px;height:44px;border-radius:12px;overflow:hidden;border:1px solid var(--cardb);margin-right:2px}.th img{width:100%;height:100%;object-fit:cover}
@@ -621,7 +624,7 @@ main{padding-top:14px}
  <form id="ofForm" class="line" style="align-items:center;margin-top:0"><div class="chips" id="ofSeC" style="padding:0;flex:1"></div><button class="ib" aria-label="배치하러 가기" title="다음"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form>
  <div class="ofp"><div class="ofc" id="ofCats"></div><div class="cg" id="ofGrid"></div></div>
 </div></div>
-<div class="modal" id="lookView" hidden><div class="vw"><div style="position:relative"><img id="lookImg" alt="" style="display:block;width:100%;max-height:64vh;object-fit:contain;border-radius:20px"><button class="rb" data-act="lookDel" id="lookDelB" aria-label="지우기" style="position:absolute;top:10px;right:10px"><svg viewBox="0 0 24 24"><path d="m7 7 10 10M17 7 7 17"/></svg></button></div><div class="chips" id="lookSe" style="padding:10px 0 0;justify-content:center"></div><textarea class="field" id="lookMemo" rows="2" maxlength="200" aria-label="메모" style="margin-top:10px"></textarea></div></div>
+<div class="modal" id="lookView" hidden><div class="vw"><div style="position:relative"><img id="lookImg" alt="" draggable="false" style="display:block;width:100%;max-height:64vh;object-fit:contain;border-radius:20px"><button class="rb" data-act="lookDel" id="lookDelB" aria-label="지우기" style="position:absolute;top:10px;right:10px"><svg viewBox="0 0 24 24"><path d="m7 7 10 10M17 7 7 17"/></svg></button></div><div id="lookDots"></div><div class="chips" id="lookSe" style="padding:10px 0 0;justify-content:center"></div><textarea class="field" id="lookMemo" rows="2" maxlength="200" aria-label="메모" style="margin-top:10px"></textarea></div></div>
 <div class="modal" id="ofEdit" hidden><div class="vw"><div id="ofBoard"></div><div class="split" style="align-items:center;margin-top:10px"><button class="rb" data-act="ofBack" aria-label="옷 다시 고르기" title="옷 다시 고르기"><svg viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></svg></button><span style="display:flex;gap:8px"><button class="rb" data-act="ofRemove" aria-label="고른 옷 빼기" title="고른 옷 빼기"><svg viewBox="0 0 24 24"><path d="M5 7.5h14M10 4.5h4M7 7.5l.8 11a1.5 1.5 0 0 0 1.5 1.4h5.4a1.5 1.5 0 0 0 1.5-1.4l.8-11M10.5 11v5.5M13.5 11v5.5"/></svg></button><button class="rb" data-act="ofSave" aria-label="조합 저장" title="저장"><svg viewBox="0 0 24 24"><path d="m5.5 12.5 4.5 4.5 8.5-10"/></svg></button></span></div></div></div>
 <div class="modal" id="zmView" hidden><div class="vw" style="max-width:260px"><div id="zmBox"><img id="zmImg" alt="" draggable="false"></div><div style="display:flex;align-items:center;gap:10px;margin-top:12px"><input type="range" id="zmRange" min="0.5" max="3" step="0.01" value="1" aria-label="확대 축소" style="flex:1"><button class="rb" data-act="zmSave" aria-label="저장" title="저장"><svg viewBox="0 0 24 24"><path d="m5.5 12.5 4.5 4.5 8.5-10"/></svg></button></div></div></div>
 <div class="modal" id="ofView" hidden><div class="vw"><div id="ofBig"></div><div class="split" style="align-items:center;margin-top:10px;color:#fff"><b id="ofName"></b><span style="display:flex;gap:8px"><button class="rb" data-act="ofWear" id="ofWearB" title="오늘 입기"><svg viewBox="0 0 24 24"><path d="m6 12.5 4 4 8-9"/></svg></button><button class="rb" data-act="ofDel" aria-label="지우기" title="지우기"><svg viewBox="0 0 24 24"><path d="m7 7 10 10M17 7 7 17"/></svg></button></span></div></div></div>
@@ -1014,7 +1017,7 @@ function rTaste(){
  $('lkSe').innerHTML=SEASONS.map((n,i)=>`<button type="button" class="chip ${lkPick.includes(i)?'on':''}" data-act="lkPick" data-i="${i}" aria-pressed="${lkPick.includes(i)}">${n}</button>`).join('');
  const oc=ofCur&&state.fits.find(o=>o.id===ofCur);
  for(const [id,on] of [['clSheet',clOpen],['wsSheet',wsOpen],['lkSheet',lkOpen],['ofSheet',ofOpen],['ofEdit',ofStep===1],['lookView',!!viewCur],['zmView',!!zm],['ofView',!!oc]]) if($(id).hidden===on) $(id).hidden=!on;
- if(viewCur){$('lookImg').src=IMG[viewCur.id]||'';const lk=viewCur.look&&state.looks.find(o=>o.id===viewCur.id);$('lookMemo').hidden=$('lookSe').hidden=!lk;$('lookDelB').hidden=!lk&&!viewCur.jn;if(lk)$('lookSe').innerHTML=SEASONS.map((n,i)=>{const on=(lk.se||[]).includes(i);return `<button type="button" class="chip ${on?'on':''}" data-act="lookSe" data-i="${i}" aria-pressed="${on}">${n}</button>`}).join('');if(lk&&document.activeElement!==$('lookMemo'))$('lookMemo').value=lk.m||''}
+ if(viewCur){$('lookImg').src=IMG[viewCur.id]||'';const lk=viewCur.look&&state.looks.find(o=>o.id===viewCur.id);$('lookMemo').hidden=$('lookSe').hidden=!lk;$('lookDelB').hidden=!lk&&!(viewCur.jn&&viewCur.edit);const vl=viewCur.list||[];$('lookDots').innerHTML=vl.length>1?vl.map(id=>`<i class="${id===viewCur.id?'on':''}"></i>`).join(''):'';if(lk)$('lookSe').innerHTML=SEASONS.map((n,i)=>{const on=(lk.se||[]).includes(i);return `<button type="button" class="chip ${on?'on':''}" data-act="lookSe" data-i="${i}" aria-pressed="${on}">${n}</button>`}).join('');if(lk&&document.activeElement!==$('lookMemo'))$('lookMemo').value=lk.m||''}
  if(oc){$('ofBig').innerHTML=collage(oc);$('ofName').textContent=oc.n||'';const on=day().fit===oc.id;$('ofWearB').setAttribute('aria-pressed',on);$('ofWearB').setAttribute('aria-label',on?'오늘 입기 취소':'오늘 입기')}
  state.lib.forEach(b=>{if(!b.id)b.id=uid()});
  const lbs=state.lib.slice().sort((a,b)=>(b.d||'')<(a.d||'')?-1:1);
@@ -1326,7 +1329,7 @@ document.addEventListener('click',e=>{
   else if(a==='imgOpen') viewCur={id:k};
   else if(a==='lookSe'){const o=viewCur&&state.looks.find(x=>x.id===viewCur.id);if(o){const se=o.se||[];o.se=se.includes(i)?se.filter(x=>x!==i):[...se,i].sort()}}
   else if(a==='lookDel'){if(viewCur.jn){const d=state.days[viewCur.jn];if(d)d.ph=(d.ph||[]).filter(x=>x!==viewCur.id)}else state.looks=state.looks.filter(o=>o.id!==viewCur.id);imgDel(viewCur.id);viewCur=null}
-  else if(a==='jnPh') viewCur={id:k,jn:b.closest('#jnSheet')?jKey:selDay};
+  else if(a==='jnPh'){const ed=!!b.closest('#jnSheet'),key=ed?jKey:selDay;viewCur={id:k,jn:key,edit:ed,list:((state.days[key]||{}).ph||[]).filter(id=>IMG[id])}}
   else if(a==='wsDone'){const x=state.wish.find(o=>o.id===k);if(x)x.d=x.d?0:1}
   else if(a==='wsDel'){swOpen=null;const x=state.wish.find(o=>o.id===k);if(x&&x.img)imgDel(x.img);state.wish=state.wish.filter(o=>o.id!==k)}
   else hit=false;
@@ -1418,6 +1421,13 @@ function zmPaint(){if(zm)$('zmImg').style.transform=`translate(${zm.ox}%,${zm.oy
  const up=e=>{pts.delete(e.pointerId);g=null};bx.addEventListener('pointerup',up);bx.addEventListener('pointercancel',up);
  $('zmRange').addEventListener('input',e=>{if(zm){zm.z=+e.target.value;zmPaint()}});
  $('zmView').addEventListener('click',e=>{if(e.target===$('zmView')){zm=null;refresh()}})})();
+/* 사진 크게 보기: 옆으로 넘겨 같은 날의 다른 사진을 본다 */
+(()=>{const im=$('lookImg');let g=null;
+ const go=n=>{const l=viewCur&&viewCur.list;if(!l||l.length<2)return;const i=l.indexOf(viewCur.id)+n;if(i<0||i>=l.length)return;viewCur.id=l[i];refresh()};
+ im.addEventListener('pointerdown',e=>{g={x:e.clientX,y:e.clientY}});
+ im.addEventListener('pointermove',e=>{if(!g)return;const dx=e.clientX-g.x,dy=e.clientY-g.y;if(Math.abs(dx)<36||Math.abs(dx)<Math.abs(dy))return;g=null;go(dx<0?1:-1)});
+ addEventListener('pointerup',()=>{g=null});
+ document.addEventListener('keydown',e=>{if(!viewCur)return;if(e.key==='ArrowRight')go(1);else if(e.key==='ArrowLeft')go(-1)})})();
 /* 백업: 기록과 사진을 파일 하나로 내려받고, 그 파일로 되돌린다 */
 let bkPending=null;
 function bkDown(){const data=JSON.stringify({app:'life2027',v:1,at:new Date().toISOString(),state,images:IMG});
