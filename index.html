@@ -567,6 +567,14 @@ html.m #shelfSlot{margin:0 -20px}html.m .shelfgl{margin:0;width:100%}
 #lookImg{touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-user-drag:none}
 #lookDots{display:flex;justify-content:center;gap:6px;margin-top:10px}#lookDots:empty{display:none}
 #lookDots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.45)}#lookDots i.on{background:#fff}
+/* 저널 달력: 칸 바탕은 그날 기분 색, 안에는 그날의 대표 사진 */
+.cal.jn{gap:4px}
+.cal.jn i{aspect-ratio:3/4.1}
+.cal.jn button{aspect-ratio:3/4.1;align-items:stretch;justify-content:flex-start;gap:3px;padding:5px 3px 3px;border-radius:10px;font-size:11px;background:color-mix(in srgb,var(--paper) 70%,transparent);overflow:hidden}
+.cal.jn button b{font-weight:500;line-height:1;text-align:left;padding-left:3px}
+.cal.jn button.td b{font-weight:800}
+.cal.jn button img{flex:1;min-height:0;width:100%;object-fit:cover;border-radius:3px;border:1.5px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.18);pointer-events:none}
+.cal.jn button.ev::after{left:auto;right:5px;top:6px;bottom:auto;margin:0;width:4px;height:4px}
 .vw{width:100%;max-width:340px}
 #ofBig{position:relative;aspect-ratio:3/4;border-radius:20px;overflow:hidden}
 .th{flex:none;width:44px;height:44px;border-radius:12px;overflow:hidden;border:1px solid var(--cardb);margin-right:2px}.th img{width:100%;height:100%;object-fit:cover}
@@ -1050,9 +1058,10 @@ function rReview(){
  const evOn={};for(const x of state.events){const e=x.end&&x.end>x.date?x.end:x.date;let dt=new Date(x.date+'T00:00:00'),n=0;for(;dkey(dt)<=e&&n<400;dt=addDays(dt,1),n++)(evOn[dkey(dt)]=evOn[dkey(dt)]||[]).push(x)}
  let h=WD.map(w=>`<span>${w}</span>`).join('')+'<i></i>'.repeat(first);
  for(let i=1;i<=n;i++){const k=ym+'-'+pad(i), x=state.days[k], has=!sched&&x&&x.moodV!=null, ev=evOn[k];
-  const dot=sched?(ev?'ev'+(ev.every(o=>o.d)?' dn':''):''):(x&&(x.note||(x.ph&&x.ph.length))?'ev':'');
-  h+=`<button class="${has?'has':''} ${dot} ${k===selDay?'sel':''} ${k===TODAY?'td':''}" ${has?`style="background:${moodColor(x.moodV)};color:var(${look==='mono'&&x.moodV<50?'--ink':'--onmood'})"`:''} data-act="day" data-k="${k}" aria-label="${m+1}월 ${i}일">${i}</button>`}
- $('cal').innerHTML=h;
+  const ph=!sched&&x&&(x.ph||[]).find(id=>IMG[id]);
+  const dot=sched?(ev?'ev'+(ev.every(o=>o.d)?' dn':''):''):(x&&x.note?'ev':'');
+  h+=`<button class="${has?'has':''} ${dot} ${k===selDay?'sel':''} ${k===TODAY?'td':''}" ${has?`style="background:${moodColor(x.moodV)};color:var(${look==='mono'&&x.moodV<50?'--ink':'--onmood'})"`:''} data-act="day" data-k="${k}" aria-label="${m+1}월 ${i}일">${sched?i:`<b>${i}</b>${ph?`<img src="${IMG[ph]}" alt="" draggable="false">`:''}`}</button>`}
+ $('cal').innerHTML=h;$('cal').classList.toggle('jn',!sched);
  if(!sched){
   const jr=d&&(d.moodV!=null||d.moodName||d.note||d.weather||(d.ph&&d.ph.length)), more=d&&(d.note||(d.ph&&d.ph.length));
   $('dayView').innerHTML=jr?`<div class="sw wrow ${jSw?'open':''}" data-sw="j"><span class="swa "><button class="rb" data-act="jnEdit" aria-label="고치기" title="고치기"><svg viewBox="0 0 24 24"><path d="M4.5 19.5h4L19.5 8.5l-4-4-11 11v4zM13.5 6.5l4 4"/></svg></button><button class="rb" data-act="jnDel" aria-label="지우기" title="지우기"><svg viewBox="0 0 24 24"><path d="M5 7.5h14M10 4.5h4M7 7.5l.8 11a1.5 1.5 0 0 0 1.5 1.4h5.4a1.5 1.5 0 0 0 1.5-1.4l.8-11M10.5 11v5.5M13.5 11v5.5"/></svg></button></span><div class="swc"><button class="row acc" data-act="jopen" aria-expanded="${jOpen}" ${more?'':'aria-disabled="true"'}><span>${d.moodV!=null?`<i class="mdot" style="background:${moodColor(d.moodV)}"></i>`:''}${esc(d.moodName||(d.moodV!=null?'기분':'일기'))}</span>${more?'<svg viewBox="0 0 24 24"><path d="m6 9.5 6 6 6-6"/></svg>':''}</button>`+
