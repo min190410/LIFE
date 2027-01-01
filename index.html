@@ -557,6 +557,10 @@ html.m #shelfSlot{margin:0 -20px}html.m .shelfgl{margin:0;width:100%}
 #jnThumbs,.jpg{display:flex;gap:8px;overflow-x:auto;flex:1;min-width:0}.jpg{margin-top:10px}
 .jt{flex:none;width:56px;height:56px;border-radius:12px;overflow:hidden;border:1px solid var(--cardb)}.jt img{width:100%;height:100%;object-fit:cover;display:block}
 .jpg .jt{width:84px;height:84px;border-radius:14px}
+#zmBox{position:relative;aspect-ratio:3/4;border-radius:16px;background:#fff;overflow:hidden;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+#zmBox img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
+#zmRange{accent-color:var(--ink)}
+.ci.cl[data-act]{cursor:pointer}
 .vw{width:100%;max-width:340px}
 #ofBig{position:relative;aspect-ratio:3/4;border-radius:20px;overflow:hidden}
 .th{flex:none;width:44px;height:44px;border-radius:12px;overflow:hidden;border:1px solid var(--cardb);margin-right:2px}.th img{width:100%;height:100%;object-fit:cover}
@@ -616,6 +620,7 @@ main{padding-top:14px}
 </div></div>
 <div class="modal" id="lookView" hidden><div class="vw"><div style="position:relative"><img id="lookImg" alt="" style="display:block;width:100%;max-height:64vh;object-fit:contain;border-radius:20px"><button class="rb" data-act="lookDel" id="lookDelB" aria-label="지우기" style="position:absolute;top:10px;right:10px"><svg viewBox="0 0 24 24"><path d="m7 7 10 10M17 7 7 17"/></svg></button></div><div class="chips" id="lookSe" style="padding:10px 0 0;justify-content:center"></div><textarea class="field" id="lookMemo" rows="2" maxlength="200" aria-label="메모" style="margin-top:10px"></textarea></div></div>
 <div class="modal" id="ofEdit" hidden><div class="vw"><div id="ofBoard"></div><div class="split" style="align-items:center;margin-top:10px"><button class="rb" data-act="ofBack" aria-label="옷 다시 고르기" title="옷 다시 고르기"><svg viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></svg></button><span style="display:flex;gap:8px"><button class="rb" data-act="ofRemove" aria-label="고른 옷 빼기" title="고른 옷 빼기"><svg viewBox="0 0 24 24"><path d="M5 7.5h14M10 4.5h4M7 7.5l.8 11a1.5 1.5 0 0 0 1.5 1.4h5.4a1.5 1.5 0 0 0 1.5-1.4l.8-11M10.5 11v5.5M13.5 11v5.5"/></svg></button><button class="rb" data-act="ofSave" aria-label="조합 저장" title="저장"><svg viewBox="0 0 24 24"><path d="m5.5 12.5 4.5 4.5 8.5-10"/></svg></button></span></div></div></div>
+<div class="modal" id="zmView" hidden><div class="vw" style="max-width:260px"><div id="zmBox"><img id="zmImg" alt="" draggable="false"></div><div style="display:flex;align-items:center;gap:10px;margin-top:12px"><input type="range" id="zmRange" min="0.5" max="3" step="0.01" value="1" aria-label="확대 축소" style="flex:1"><button class="rb" data-act="zmSave" aria-label="저장" title="저장"><svg viewBox="0 0 24 24"><path d="m5.5 12.5 4.5 4.5 8.5-10"/></svg></button></div></div></div>
 <div class="modal" id="ofView" hidden><div class="vw"><div id="ofBig"></div><div class="split" style="align-items:center;margin-top:10px;color:#fff"><b id="ofName"></b><span style="display:flex;gap:8px"><button class="rb" data-act="ofWear" id="ofWearB" title="오늘 입기"><svg viewBox="0 0 24 24"><path d="m6 12.5 4 4 8-9"/></svg></button><button class="rb" data-act="ofDel" aria-label="지우기" title="지우기"><svg viewBox="0 0 24 24"><path d="m7 7 10 10M17 7 7 17"/></svg></button></span></div></div></div>
 <div class="modal bottom" id="lbSheet" hidden><div class="sheet card" role="dialog" aria-modal="true" aria-label="책이나 영화 더하기">
  <div class="grab"></div>
@@ -868,7 +873,7 @@ function rGoals(){
 /* 옷장: 옷(계절·구분별), 닮고 싶은 스타일 사진, 구매 희망 */
 const CLTABS=['옷장','조합','스타일','위시'], SEASONS=['봄','여름','가을','겨울'], CATS=['상의','바지','치마','원피스','아우터','악세서리','신발','잡화'];
 const NOWSE=[3,3,0,0,0,1,1,1,2,2,2,3][NOW.getMonth()];
-let clTab=1, clSeason=-1, clCat='', clNewCat='상의', clOpen=false, wsOpen=false, ofOpen=false, clPick=[], ofPick=[], clShot='', wsShot='', viewCur=null, ofCur=null, jSw=null, spSw=null, bgSw=null, trSw=null, spEdit=null, clEdit=null, wsEdit=null, wkOpen=null, evEdit=null, tdSw=null, tdEdit=null, lkSeason=-1, lkOpen=false, lkPick=[], swOpen=null, ofSe=-1, ofCat='상의';
+let clTab=1, clSeason=-1, clCat='', clNewCat='상의', clOpen=false, wsOpen=false, ofOpen=false, clPick=[], ofPick=[], clShot='', wsShot='', viewCur=null, ofCur=null, zm=null, jSw=null, spSw=null, bgSw=null, trSw=null, spEdit=null, clEdit=null, wsEdit=null, wkOpen=null, evEdit=null, tdSw=null, tdEdit=null, lkSeason=-1, lkOpen=false, lkPick=[], swOpen=null, ofSe=-1, ofCat='상의';
 /* 조합 그림: 고른 옷 사진을 흰 판 위에 왼쪽(옷), 오른쪽(소품·신발)으로 늘어놓는다 */
 const WT={'상의':1.3,'아우터':1.3,'원피스':1.7,'바지':1.2,'치마':1,'신발':1.4}, LEFT=['아우터','상의','원피스','바지','치마'], RIGHT=['악세서리','잡화','신발'];
 /* 고른 옷 사진들을 흰 바탕 한 장의 사진으로 굽는다 */
@@ -977,12 +982,13 @@ function rTaste(){
  if(!state.fits) state.fits=[];
  $('clTabs').innerHTML=[1,0,2,3].map(i=>`<button class="stab ${i===clTab?'on':''}" data-act="clTab" data-i="${i}" aria-pressed="${i===clTab}">${CLTABS[i]}</button>`).join('');
  $('clAddBtn').setAttribute('aria-label',['옷 더하기','조합 만들기','스타일 사진 올리기','구매 희망 더하기'][clTab]);
- const tile=x=>`${x.img&&IMG[x.img]?`<img src="${IMG[x.img]}" alt="">`:''}<span>${esc(x.n)}</span>`;
+ const zst=x=>x.z||x.ox||x.oy?` style="transform:translate(${x.ox||0}%,${x.oy||0}%) scale(${x.z||1})"`:'';
+ const tile=x=>`${x.img&&IMG[x.img]?`<img src="${IMG[x.img]}" alt="" draggable="false"${zst(x)}>`:''}<span>${esc(x.n)}</span>`;
  let h='';
  if(clTab===0){
   const list=state.closet.filter(x=>(clSeason<0||!x.se||!x.se.length||x.se.includes(clSeason))&&(!clCat||x.cat===clCat));
   h=`<div class="line flt"><select class="field" data-f="se" aria-label="계절">${['계절',...SEASONS].map((n,i)=>`<option value="${i-1}" ${i-1===clSeason?'selected':''}>${n}</option>`).join('')}</select><select class="field" data-f="cat" aria-label="구분">${['구분',...CATS].map((n,i)=>`<option value="${i?n:''}" ${(i?n:'')===clCat?'selected':''}>${n}</option>`).join('')}</select></div>`+
-   `<div class="cg">${list.map(x=>`<div class="sw cardsw ${swOpen===x.id?'open':''}" data-sw="${x.id}"><span class="swa v"><button class="rb" data-act="clEdit" data-k="${x.id}" aria-label="고치기" title="고치기"><svg viewBox="0 0 24 24"><path d="M4.5 19.5h4L19.5 8.5l-4-4-11 11v4zM13.5 6.5l4 4"/></svg></button><button class="rb" data-act="clDel" data-k="${x.id}" aria-label="지우기" title="지우기"><svg viewBox="0 0 24 24"><path d="M5 7.5h14M10 4.5h4M7 7.5l.8 11a1.5 1.5 0 0 0 1.5 1.4h5.4a1.5 1.5 0 0 0 1.5-1.4l.8-11M10.5 11v5.5M13.5 11v5.5"/></svg></button></span><div class="swc ci cl">${tile(x)}</div></div>`).join('')}</div>`;
+   `<div class="cg">${list.map(x=>`<div class="sw cardsw ${swOpen===x.id?'open':''}" data-sw="${x.id}"><span class="swa v"><button class="rb" data-act="clEdit" data-k="${x.id}" aria-label="고치기" title="고치기"><svg viewBox="0 0 24 24"><path d="M4.5 19.5h4L19.5 8.5l-4-4-11 11v4zM13.5 6.5l4 4"/></svg></button><button class="rb" data-act="clDel" data-k="${x.id}" aria-label="지우기" title="지우기"><svg viewBox="0 0 24 24"><path d="M5 7.5h14M10 4.5h4M7 7.5l.8 11a1.5 1.5 0 0 0 1.5 1.4h5.4a1.5 1.5 0 0 0 1.5-1.4l.8-11M10.5 11v5.5M13.5 11v5.5"/></svg></button></span><div class="swc ci cl" ${x.img&&IMG[x.img]?`data-act="clZoom" data-k="${x.id}" role="button" tabindex="0" aria-label="목록에서 보이는 크기 맞추기"`:''}>${tile(x)}</div></div>`).join('')}</div>`;
  }else if(clTab===1){
   const fit=day().fit;
   h=`<div class="cg two">${state.fits.slice().sort((a,b)=>(b.id===fit)-(a.id===fit)).map(o=>`<button class="ci of ${o.id===fit?'pick':''}" data-act="ofOpen" data-k="${o.id}" aria-label="${esc(o.n||'조합')}">${collage(o)}</button>`).join('')}</div>`;
@@ -1003,7 +1009,7 @@ function rTaste(){
  if(ofStep===1) boardDraw();
  $('lkSe').innerHTML=SEASONS.map((n,i)=>`<button type="button" class="chip ${lkPick.includes(i)?'on':''}" data-act="lkPick" data-i="${i}" aria-pressed="${lkPick.includes(i)}">${n}</button>`).join('');
  const oc=ofCur&&state.fits.find(o=>o.id===ofCur);
- for(const [id,on] of [['clSheet',clOpen],['wsSheet',wsOpen],['lkSheet',lkOpen],['ofSheet',ofOpen],['ofEdit',ofStep===1],['lookView',!!viewCur],['ofView',!!oc]]) if($(id).hidden===on) $(id).hidden=!on;
+ for(const [id,on] of [['clSheet',clOpen],['wsSheet',wsOpen],['lkSheet',lkOpen],['ofSheet',ofOpen],['ofEdit',ofStep===1],['lookView',!!viewCur],['zmView',!!zm],['ofView',!!oc]]) if($(id).hidden===on) $(id).hidden=!on;
  if(viewCur){$('lookImg').src=IMG[viewCur.id]||'';const lk=viewCur.look&&state.looks.find(o=>o.id===viewCur.id);$('lookMemo').hidden=$('lookSe').hidden=!lk;$('lookDelB').hidden=!lk&&!viewCur.jn;if(lk)$('lookSe').innerHTML=SEASONS.map((n,i)=>{const on=(lk.se||[]).includes(i);return `<button type="button" class="chip ${on?'on':''}" data-act="lookSe" data-i="${i}" aria-pressed="${on}">${n}</button>`}).join('');if(lk&&document.activeElement!==$('lookMemo'))$('lookMemo').value=lk.m||''}
  if(oc){$('ofBig').innerHTML=collage(oc);$('ofName').textContent=oc.n||'';const on=day().fit===oc.id;$('ofWearB').setAttribute('aria-pressed',on);$('ofWearB').setAttribute('aria-label',on?'오늘 입기 취소':'오늘 입기')}
  state.lib.forEach(b=>{if(!b.id)b.id=uid()});
@@ -1281,6 +1287,8 @@ document.addEventListener('click',e=>{
   if(a==='bkDown'){bkDown();return}
   if(a==='bkNo'){bkPending=null;$('bkModal').hidden=true;return}
   if(a==='bkYes'){bkApply();return}
+  if(a==='clZoom'){const x=state.closet.find(o=>o.id===k);if(x){zm={id:k,z:x.z||1,ox:x.ox||0,oy:x.oy||0};$('zmImg').src=IMG[x.img]||'';$('zmRange').value=zm.z;zmPaint()}refresh();return}
+  if(a==='zmSave'){const x=zm&&state.closet.find(o=>o.id===zm.id);if(x){x.z=+zm.z.toFixed(2);x.ox=+zm.ox.toFixed(1);x.oy=+zm.oy.toFixed(1)}zm=null;refresh();return}
   if(a==='clTab') clTab=i;
   else if(a==='lbAdd'){lbOpen=true;lbStar=0;lbShot='';$('lbTitle').value='';$('lbRev').value='';$('lbDate').value=TODAY}
   else if(a==='lbDel'){const n=state.lib.findIndex(b=>b.id===lbCur);if(n>=0){if(state.lib[n].img)imgDel(state.lib[n].img);state.lib.splice(n,1)}lbCur=null}
@@ -1384,6 +1392,18 @@ $('clCat').addEventListener('change',e=>{clNewCat=e.target.value});
 $('clBody').addEventListener('change',e=>{const f=e.target.dataset.f;if(!f)return;if(f==='se')clSeason=+e.target.value;else if(f==='lse')lkSeason=+e.target.value;else clCat=e.target.value;refresh()});
 $('jnPhoto').addEventListener('change',async e=>{const fs=[...e.target.files];e.target.value='';const d=day(jKey);d.ph=d.ph||[];
  for(const f of fs){try{const id=uid();imgPut(id,await shrink(f,1200));d.ph.push(id)}catch(err){}}save();refresh()});
+/* 옷 사진이 목록에서 보이는 크기와 자리를 맞춘다: 끌어서 옮기고, 막대나 두 손가락으로 확대·축소 */
+function zmPaint(){if(zm)$('zmImg').style.transform=`translate(${zm.ox}%,${zm.oy}%) scale(${zm.z})`}
+(()=>{const bx=$('zmBox'),pts=new Map();let g=null;const cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+ bx.addEventListener('pointerdown',e=>{if(!zm)return;e.preventDefault();try{bx.setPointerCapture(e.pointerId)}catch(err){}pts.set(e.pointerId,[e.clientX,e.clientY]);
+  if(pts.size===2){const [p,q]=[...pts.values()];g={m:'pinch',d:Math.hypot(p[0]-q[0],p[1]-q[1]),z:zm.z}}else g={m:'move',x:e.clientX,y:e.clientY,ox:zm.ox,oy:zm.oy,b:bx.getBoundingClientRect()}});
+ bx.addEventListener('pointermove',e=>{if(!zm||!g||!pts.has(e.pointerId))return;pts.set(e.pointerId,[e.clientX,e.clientY]);
+  if(g.m==='pinch'){if(pts.size<2)return;const [p,q]=[...pts.values()];zm.z=cl(g.z*Math.hypot(p[0]-q[0],p[1]-q[1])/g.d,.5,3);$('zmRange').value=zm.z}
+  else{zm.ox=cl(g.ox+(e.clientX-g.x)/g.b.width*100,-100,100);zm.oy=cl(g.oy+(e.clientY-g.y)/g.b.height*100,-100,100)}
+  zmPaint()});
+ const up=e=>{pts.delete(e.pointerId);g=null};bx.addEventListener('pointerup',up);bx.addEventListener('pointercancel',up);
+ $('zmRange').addEventListener('input',e=>{if(zm){zm.z=+e.target.value;zmPaint()}});
+ $('zmView').addEventListener('click',e=>{if(e.target===$('zmView')){zm=null;refresh()}})})();
 /* 백업: 기록과 사진을 파일 하나로 내려받고, 그 파일로 되돌린다 */
 let bkPending=null;
 function bkDown(){const data=JSON.stringify({app:'life2027',v:1,at:new Date().toISOString(),state,images:IMG});
